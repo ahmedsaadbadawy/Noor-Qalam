@@ -1,0 +1,6 @@
+{
+  "name": "نور وقلم — Noor & Qalam",
+  "description": "بوابة تفاعلية ثنائية اللغة تجمع بين الألعاب الحركية، ألغاز الضوء، استوديوهات الخط العربي، والخرائط التاريخية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

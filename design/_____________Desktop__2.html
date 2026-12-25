@@ -1,0 +1,834 @@
+<!DOCTYPE html><html lang="ar"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>استوديو قلم — مصمم الملصقات والخط العربي</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="4d5fa7321c750ac3===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D2A444',
+        'success': '#1B6B46',
+        'on-success': '#FFFFFF',
+        'light-primary': '#004043',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F595C',
+        'light-on-primary-container': '#8ECED1',
+        'light-secondary': '#7B5900',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FCCA66',
+        'light-on-secondary-container': '#412D00',
+        'light-tertiary': '#2A395A',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#415072',
+        'light-on-tertiary-container': '#D9E2FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF9F1',
+        'light-on-background': '#1C1C17',
+        'light-surface': '#FDF9F1',
+        'light-surface-dim': '#DDDAD2',
+        'light-surface-bright': '#FDF9F1',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7F3EB',
+        'light-surface-container': '#F1EDE6',
+        'light-surface-container-high': '#ECE8E0',
+        'light-surface-container-highest': '#E6E2DA',
+        'light-on-surface': '#1C1C17',
+        'light-surface-variant': '#DBE4E4',
+        'light-on-surface-variant': '#3F4849',
+        'light-outline': '#6F7979',
+        'light-outline-variant': '#BFC8C8',
+        'light-inverse-surface': '#31302B',
+        'light-inverse-on-surface': '#F4F0E8',
+        'light-inverse-primary': '#92D1D4',
+        'dark-primary': '#92D1D4',
+        'dark-on-primary': '#003739',
+        'dark-primary-container': '#0F595C',
+        'dark-on-primary-container': '#8ECED1',
+        'dark-secondary': '#F0BF5C',
+        'dark-on-secondary': '#412D00',
+        'dark-secondary-container': '#8A6400',
+        'dark-on-secondary-container': '#FFE9C6',
+        'dark-tertiary': '#B7C6EE',
+        'dark-on-tertiary': '#213050',
+        'dark-tertiary-container': '#415072',
+        'dark-on-tertiary-container': '#D9E2FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#14130F',
+        'dark-on-background': '#E6E2DA',
+        'dark-surface': '#14130F',
+        'dark-surface-dim': '#14130F',
+        'dark-surface-bright': '#3A3934',
+        'dark-surface-container-lowest': '#0F0E0A',
+        'dark-surface-container-low': '#1C1C17',
+        'dark-surface-container': '#20201B',
+        'dark-surface-container-high': '#2B2A25',
+        'dark-surface-container-highest': '#363530',
+        'dark-on-surface': '#E6E2DA',
+        'dark-surface-variant': '#3F4849',
+        'dark-on-surface-variant': '#BFC8C8',
+        'dark-outline': '#899393',
+        'dark-outline-variant': '#3F4849',
+        'dark-inverse-surface': '#E6E2DA',
+        'dark-inverse-on-surface': '#31302B',
+        'dark-inverse-primary': '#24686B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Amiri"', 'sans-serif'],
+        'headline': ['"Amiri"', 'sans-serif'],
+        'title': ['"Cairo"', 'sans-serif'],
+        'body': ['"Cairo"', 'sans-serif'],
+        'label': ['"Cairo"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '54px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .studio-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(0, 64, 67, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 64, 67, 0.06) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div id="appRoot" dir="rtl" class="min-h-screen flex flex-col">
+
+    <!-- Studio Top App Bar -->
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-4 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <a href="../portal-hub/PortalHubDesktop.html" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm hover:border-accent">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+          <span data-i18n="backPortal">البوابة</span>
+        </a>
+        <div class="w-8 h-8 rounded-lg bg-light-primary text-light-secondary-container flex items-center justify-center border border-accent">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">ink_pen</span>
+        </div>
+        <div class="flex flex-col leading-none">
+          <span class="font-headline text-title-md text-light-primary" data-i18n="title">استوديو قلم</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-i18n="subtitle">مصمم الملصقات والخط</span>
+        </div>
+      </div>
+
+      <!-- Center Studio Menu -->
+      <nav aria-label="Studio Menu" class="flex items-center gap-1">
+        <button id="navDesignsBtn" type="button" class="px-3 py-1.5 rounded-lg font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-low" data-i18n="navDesigns">تصميمي</button>
+        <button id="navTemplatesBtn" type="button" class="px-3 py-1.5 rounded-lg font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-low" data-i18n="navTemplates">القوالب</button>
+        <button id="navShareBtn" type="button" class="px-3 py-1.5 rounded-lg font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-low" data-i18n="navShare">مشاركة</button>
+      </nav>
+
+      <!-- Right: Zoom, Undo/Redo, Lang -->
+      <div class="flex items-center gap-2">
+        <div class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-light-surface-container-low border border-light-outline-variant font-mono text-label-sm">
+          <button id="zoomOutBtn" type="button" aria-label="Zoom out" class="px-1 text-light-on-surface hover:text-light-primary">-</button>
+          <span id="zoomLabel" class="px-1 font-bold text-light-on-surface tabular-nums">100%</span>
+          <button id="zoomInBtn" type="button" aria-label="Zoom in" class="px-1 text-light-on-surface hover:text-light-primary">+</button>
+        </div>
+        <div class="inline-flex items-center rounded-lg bg-light-surface-container-low border border-light-outline-variant overflow-hidden">
+          <button id="undoBtn" type="button" title="Undo" class="px-2.5 py-1.5 text-light-on-surface hover:bg-light-surface-container border-e border-light-outline-variant">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">undo</span>
+          </button>
+          <button id="redoBtn" type="button" title="Redo" class="px-2.5 py-1.5 text-light-on-surface hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">redo</span>
+          </button>
+        </div>
+        <button id="previewBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:border-accent">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">visibility</span>
+          <span data-i18n="previewBtn">معاينة</span>
+        </button>
+        <button id="langToggleBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-light-primary text-light-on-primary font-label text-label-sm">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">translate</span>
+          <span id="langToggleLabel">EN</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 4-Pane Studio Workspace -->
+    <main class="flex-1 flex overflow-hidden">
+
+      <!-- 1. Far Start Vertical Tool Rail -->
+      <aside class="w-20 shrink-0 bg-light-surface-container-lowest border-e border-light-outline-variant py-3 flex flex-col items-center gap-2">
+        <button type="button" data-rail="words" class="rail-btn w-16 py-2.5 rounded-xl flex flex-col items-center gap-1 bg-light-primary text-light-on-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">title</span>
+          <span class="font-label text-label-sm leading-tight text-center" data-i18n="railWords">العبارات</span>
+        </button>
+        <button type="button" data-rail="tashkeel" class="rail-btn w-16 py-2.5 rounded-xl flex flex-col items-center gap-1 text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">draw</span>
+          <span class="font-label text-label-sm leading-tight text-center" data-i18n="railTashkeel">التشكيل</span>
+        </button>
+        <button type="button" data-rail="frames" class="rail-btn w-16 py-2.5 rounded-xl flex flex-col items-center gap-1 text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">mosque</span>
+          <span class="font-label text-label-sm leading-tight text-center" data-i18n="railFrames">الإطارات</span>
+        </button>
+        <button type="button" data-rail="backdrop" class="rail-btn w-16 py-2.5 rounded-xl flex flex-col items-center gap-1 text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">palette</span>
+          <span class="font-label text-label-sm leading-tight text-center" data-i18n="railBg">الخلفيات</span>
+        </button>
+      </aside>
+
+      <!-- 2. Assets Library Drawer -->
+      <aside class="w-72 shrink-0 bg-light-surface-container-lowest border-e border-light-outline-variant p-4 flex flex-col gap-5 overflow-y-auto">
+        <!-- Calligraphy Words -->
+        <section id="sec-words" class="flex flex-col gap-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm font-bold text-light-on-surface-variant uppercase tracking-wider" data-i18n="wordsTitle">عبارات خطية</span>
+            <span class="font-mono text-label-sm text-light-primary">6</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" class="phrase-btn px-2.5 py-2.5 rounded-xl bg-light-surface-container-low border border-accent font-headline text-title-md text-light-primary hover:bg-accent/15" data-phrase="نور السماوات والأرض">نور السماوات</button>
+            <button type="button" class="phrase-btn px-2.5 py-2.5 rounded-xl bg-light-surface-container-low border border-light-outline-variant font-headline text-title-md text-light-on-surface hover:border-accent" data-phrase="سلامٌ قولاً من رب رحيم">سلام</button>
+            <button type="button" class="phrase-btn px-2.5 py-2.5 rounded-xl bg-light-surface-container-low border border-light-outline-variant font-headline text-title-md text-light-on-surface hover:border-accent" data-phrase="الحمد لله رب العالمين">الحمد لله</button>
+            <button type="button" class="phrase-btn px-2.5 py-2.5 rounded-xl bg-light-surface-container-low border border-light-outline-variant font-headline text-title-md text-light-on-surface hover:border-accent" data-phrase="صبرٌ جميل">صبر</button>
+            <button type="button" class="phrase-btn px-2.5 py-2.5 rounded-xl bg-light-surface-container-low border border-light-outline-variant font-headline text-title-md text-light-on-surface hover:border-accent" data-phrase="بسم الله الرحمن الرحيم">بسم الله</button>
+            <button type="button" class="phrase-btn px-2.5 py-2.5 rounded-xl bg-light-surface-container-low border border-light-outline-variant font-headline text-title-md text-light-on-surface hover:border-accent" data-phrase="اقرأ باسم ربك">اقرأ</button>
+          </div>
+          <input id="customTextInput" type="text" placeholder="أو اكتب عبارة مخصصة..." class="w-full px-3 py-2 rounded-lg bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface focus:border-accent focus:ring-accent">
+        </section>
+
+        <!-- Tashkeel & Accents -->
+        <section id="sec-tashkeel" class="flex flex-col gap-2.5 pt-3 border-t border-light-outline-variant/60">
+          <span class="font-label text-label-sm font-bold text-light-on-surface-variant uppercase tracking-wider" data-i18n="tashkeelTitle">التشكيل والزخارف</span>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" class="accent-btn py-2 rounded-lg bg-light-surface-container-low border border-light-outline-variant font-headline text-title-md text-light-secondary hover:border-accent" data-accent="✦">✦</button>
+            <button type="button" class="accent-btn py-2 rounded-lg bg-light-surface-container-low border border-light-outline-variant font-headline text-title-md text-light-secondary hover:border-accent" data-accent="۞">۞</button>
+            <button type="button" class="accent-btn py-2 rounded-lg bg-light-surface-container-low border border-light-outline-variant font-headline text-title-md text-light-secondary hover:border-accent" data-accent="❖">❖</button>
+            <button type="button" class="accent-btn py-2 rounded-lg bg-light-surface-container-low border border-light-outline-variant font-headline text-title-md text-light-primary hover:border-accent" data-accent="ـَ">ـَ</button>
+            <button type="button" class="accent-btn py-2 rounded-lg bg-light-surface-container-low border border-light-outline-variant font-headline text-title-md text-light-primary hover:border-accent" data-accent="ـُ">ـُ</button>
+            <button type="button" id="clearAccentBtn" class="py-2 rounded-lg bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant hover:border-light-error" data-i18n="clearAcc">مسح</button>
+          </div>
+        </section>
+
+        <!-- Frames -->
+        <section id="sec-frames" class="flex flex-col gap-2.5 pt-3 border-t border-light-outline-variant/60">
+          <span class="font-label text-label-sm font-bold text-light-on-surface-variant uppercase tracking-wider" data-i18n="framesTitle">الإطارات الإسلامية</span>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-arch="mihrab" class="arch-btn p-2 rounded-xl bg-light-surface-container-low border-2 border-accent flex flex-col items-center gap-1">
+              <span class="w-8 h-10 rounded-t-full border-2 border-light-primary bg-light-surface"></span>
+              <span class="font-label text-label-sm text-light-on-surface" data-i18n="archMihrab">محراب</span>
+            </button>
+            <button type="button" data-arch="rounded" class="arch-btn p-2 rounded-xl bg-light-surface-container-low border border-light-outline-variant flex flex-col items-center gap-1 hover:border-accent">
+              <span class="w-8 h-10 rounded-xl border-2 border-light-primary bg-light-surface"></span>
+              <span class="font-label text-label-sm text-light-on-surface" data-i18n="archRounded">لوحة</span>
+            </button>
+            <button type="button" data-arch="oval" class="arch-btn p-2 rounded-xl bg-light-surface-container-low border border-light-outline-variant flex flex-col items-center gap-1 hover:border-accent">
+              <span class="w-8 h-10 rounded-full border-2 border-light-primary bg-light-surface"></span>
+              <span class="font-label text-label-sm text-light-on-surface" data-i18n="archOval">بيضاوي</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Harmonized Studio Themes -->
+        <section id="sec-backdrop" class="flex flex-col gap-2.5 pt-3 border-t border-light-outline-variant/60">
+          <span class="font-label text-label-sm font-bold text-light-on-surface-variant uppercase tracking-wider" data-i18n="themesTitle">سمات متكاملة</span>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-theme="emerald" class="theme-preset-btn px-2.5 py-2 rounded-xl bg-light-surface-container-low border border-light-outline-variant hover:border-accent flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full bg-light-primary-container border border-accent shrink-0"></span>
+              <span class="font-label text-label-sm text-light-on-surface truncate" data-i18n="themeEmerald">زمردي ملكي</span>
+            </button>
+            <button type="button" data-theme="indigo" class="theme-preset-btn px-2.5 py-2 rounded-xl bg-light-surface-container-low border border-light-outline-variant hover:border-accent flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full bg-light-tertiary border border-accent shrink-0"></span>
+              <span class="font-label text-label-sm text-light-on-surface truncate" data-i18n="themeIndigo">أندلسي نيلي</span>
+            </button>
+            <button type="button" data-theme="gold" class="theme-preset-btn px-2.5 py-2 rounded-xl bg-light-surface-container-low border border-light-outline-variant hover:border-accent flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full bg-light-secondary border border-accent shrink-0"></span>
+              <span class="font-label text-label-sm text-light-on-surface truncate" data-i18n="themeGold">مصحف ذهبي</span>
+            </button>
+            <button type="button" data-theme="saffron" class="theme-preset-btn px-2.5 py-2 rounded-xl bg-light-surface-container-low border border-light-outline-variant hover:border-accent flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full bg-light-secondary-container border border-accent shrink-0"></span>
+              <span class="font-label text-label-sm text-light-on-surface truncate" data-i18n="themeSaffron">رقّ زعفراني</span>
+            </button>
+          </div>
+        </section>
+      </aside>
+
+      <!-- 3. Center Interactive Artboard Canvas -->
+      <section id="artboardSection" class="flex-1 studio-grid-bg bg-light-surface flex flex-col items-center justify-center p-6 relative overflow-hidden">
+        <!-- Alignment Crosshair Guides -->
+        <div id="guideV" class="pointer-events-none absolute inset-y-0 left-1/2 w-px bg-light-primary/15"></div>
+        <div id="guideH" class="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-light-primary/15"></div>
+
+        <!-- Floating Canvas Quick Actions -->
+        <div class="mb-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-surface-container-lowest/95 border border-light-outline-variant shadow-sm z-10">
+          <button id="quickCenterBtn" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full hover:bg-light-surface-container-low font-label text-label-sm text-light-on-surface">
+            <span class="material-symbols-outlined text-[14px] text-light-primary" aria-hidden="true">filter_center_focus</span>
+            <span data-i18n="quickCenter">توسيط</span>
+          </button>
+          <span class="text-light-outline-variant">|</span>
+          <button id="quickZeroRotBtn" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full hover:bg-light-surface-container-low font-label text-label-sm text-light-on-surface">
+            <span class="material-symbols-outlined text-[14px] text-light-primary" aria-hidden="true">straighten</span>
+            <span>0°</span>
+          </button>
+          <span class="text-light-outline-variant">|</span>
+          <button id="toggleGridBtn" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full hover:bg-light-surface-container-low font-label text-label-sm text-light-on-surface">
+            <span class="material-symbols-outlined text-[14px] text-light-primary" aria-hidden="true">grid_on</span>
+            <span data-i18n="quickGrid">الشبكة</span>
+          </button>
+        </div>
+
+        <!-- Poster Frame -->
+        <div id="posterStage" class="transition-transform duration-150 origin-center">
+          <div id="posterFrame" class="w-[370px] h-[490px] rounded-xl bg-light-primary-container p-5 border-2 border-accent shadow-2xl relative overflow-hidden flex items-center justify-center">
+            <!-- Subtle Islamic Geometric Lattice Overlay -->
+            <svg class="pointer-events-none absolute inset-0 w-full h-full text-accent/15" aria-hidden="true">
+              <defs>
+                <pattern id="islamicLattice" width="36" height="36" patternUnits="userSpaceOnUse">
+                  <path d="M18 0 L36 18 L18 36 L0 18 Z" fill="none" stroke="currentColor" stroke-width="0.9"></path>
+                  <circle cx="18" cy="18" r="4" fill="none" stroke="currentColor" stroke-width="0.8"></circle>
+                </pattern>
+              </defs>
+              <rect width="100%" height="100%" fill="url(#islamicLattice)"></rect>
+            </svg>
+            <!-- Ornate Corner Arabesque SVGs -->
+            <svg class="pointer-events-none absolute top-2 start-2 w-12 h-12 text-accent" viewBox="0 0 48 48" fill="none"><path d="M4 44 V14 Q4 4 14 4 H44" stroke="currentColor" stroke-width="2"></path><circle cx="14" cy="14" r="3" fill="currentColor"></circle><path d="M10 26 Q18 18 26 10" stroke="currentColor" stroke-width="1.2"></path></svg>
+            <svg class="pointer-events-none absolute top-2 end-2 w-12 h-12 text-accent -scale-x-100" viewBox="0 0 48 48" fill="none"><path d="M4 44 V14 Q4 4 14 4 H44" stroke="currentColor" stroke-width="2"></path><circle cx="14" cy="14" r="3" fill="currentColor"></circle><path d="M10 26 Q18 18 26 10" stroke="currentColor" stroke-width="1.2"></path></svg>
+            <svg class="pointer-events-none absolute bottom-2 start-2 w-12 h-12 text-accent -scale-y-100" viewBox="0 0 48 48" fill="none"><path d="M4 44 V14 Q4 4 14 4 H44" stroke="currentColor" stroke-width="2"></path><circle cx="14" cy="14" r="3" fill="currentColor"></circle><path d="M10 26 Q18 18 26 10" stroke="currentColor" stroke-width="1.2"></path></svg>
+            <svg class="pointer-events-none absolute bottom-2 end-2 w-12 h-12 text-accent -scale-x-100 -scale-y-100" viewBox="0 0 48 48" fill="none"><path d="M4 44 V14 Q4 4 14 4 H44" stroke="currentColor" stroke-width="2"></path><circle cx="14" cy="14" r="3" fill="currentColor"></circle><path d="M10 26 Q18 18 26 10" stroke="currentColor" stroke-width="1.2"></path></svg>
+
+            <!-- Inner Parchment Arch -->
+            <div id="innerArch" class="w-full h-full rounded-t-full rounded-b-xl bg-light-surface border-2 border-accent p-6 flex flex-col items-center justify-center relative shadow-inner">
+              <div class="w-full h-full rounded-t-full rounded-b-lg border border-accent/45 flex flex-col items-center justify-center gap-7 p-4 relative">
+                <!-- Decorative Top Rosette -->
+                <div id="topRosette" class="text-light-secondary font-headline text-title-lg">۞</div>
+
+                <!-- Interactive Draggable Selection Box -->
+                <div id="selectionBox" class="relative px-4 py-5 border-2 border-light-primary cursor-move select-none transition-transform" style="transform: translate(0px, 0px) scale(1) rotate(0deg);">
+                  <!-- Rotation Handle -->
+                  <div class="sel-handle absolute -top-6 left-1/2 -translate-x-1/2 flex flex-col items-center">
+                    <span class="w-3 h-3 rounded-full bg-light-surface-container-lowest border-2 border-light-primary"></span>
+                    <span class="w-px h-3 bg-light-primary"></span>
+                  </div>
+                  <!-- 4 Corner Handles -->
+                  <span class="sel-handle absolute -top-1.5 -start-1.5 w-2.5 h-2.5 bg-light-surface-container-lowest border-2 border-light-primary"></span>
+                  <span class="sel-handle absolute -top-1.5 -end-1.5 w-2.5 h-2.5 bg-light-surface-container-lowest border-2 border-light-primary"></span>
+                  <span class="sel-handle absolute -bottom-1.5 -start-1.5 w-2.5 h-2.5 bg-light-surface-container-lowest border-2 border-light-primary"></span>
+                  <span class="sel-handle absolute -bottom-1.5 -end-1.5 w-2.5 h-2.5 bg-light-surface-container-lowest border-2 border-light-primary"></span>
+
+                  <p id="posterText" class="font-display text-display-lg text-light-primary leading-snug text-center">نور السماوات والأرض</p>
+                </div>
+
+                <!-- Decorative Bottom Accent -->
+                <div id="bottomAccent" class="text-light-secondary font-headline text-title-md">✦ ✦ ✦</div>
+              </div>
+            </div>
+
+            <!-- Live Position & Size Pill -->
+            <div id="canvasStatusPill" class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-light-on-surface/85 text-light-on-primary font-mono text-label-sm whitespace-nowrap shadow">
+              اسحب للتحريك • الحجم: 100%
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Right Inspector Panel (Layers + Selection Properties + Export) -->
+      <aside class="w-72 shrink-0 bg-light-surface-container-lowest border-s border-light-outline-variant p-4 flex flex-col gap-4 overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <h2 class="font-label text-label-sm font-bold text-light-on-surface uppercase tracking-wider" data-i18n="propsTitle">خصائص التحديد</h2>
+          <span class="font-mono text-label-sm text-light-primary font-bold" id="activeLayerTag">T: Calligraphy</span>
+        </div>
+
+        <!-- Layer Tree -->
+        <div class="rounded-xl bg-light-surface-container-low border border-light-outline-variant p-2.5 flex flex-col gap-1">
+          <button type="button" data-layer="Calligraphy" class="layer-item w-full text-start px-2.5 py-1.5 rounded-lg bg-light-primary/10 border border-light-primary/30 font-label text-label-sm font-bold text-light-primary flex items-center gap-2">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">title</span>
+            <span data-i18n="layerCalligraphy">طبقة الخط العربي</span>
+          </button>
+          <button type="button" data-layer="Arch Frame" class="layer-item w-full text-start px-2.5 py-1.5 rounded-lg hover:bg-light-surface-container font-label text-label-sm text-light-on-surface flex items-center gap-2">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">mosque</span>
+            <span data-i18n="layerArch">إطار المحراب الذهبي</span>
+          </button>
+          <button type="button" data-layer="Backdrop" class="layer-item w-full text-start px-2.5 py-1.5 rounded-lg hover:bg-light-surface-container font-label text-label-sm text-light-on-surface flex items-center gap-2">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">layers</span>
+            <span data-i18n="layerBg">الخلفية والزخارف</span>
+          </button>
+        </div>
+
+        <!-- Properties Controls -->
+        <div class="flex flex-col gap-3">
+          <div class="flex flex-col gap-1">
+            <label for="scriptSelect" class="font-label text-label-sm text-light-on-surface-variant" data-i18n="scriptLabel">نوع الخط</label>
+            <select id="scriptSelect" class="rounded-lg border-light-outline-variant bg-light-surface-container-low font-body text-body-md text-light-on-surface py-1.5">
+              <option value="font-display">الثلث / الأميري (Amiri)</option>
+              <option value="font-body font-bold">النسخ الحديث (Cairo)</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="flex flex-col gap-1">
+              <label for="fillSelect" class="font-label text-label-sm text-light-on-surface-variant" data-i18n="fillLabel">لون الخط</label>
+              <select id="fillSelect" class="rounded-lg border-light-outline-variant bg-light-surface-container-low font-body text-label-sm text-light-on-surface py-1.5">
+                <option value="text-light-primary">زمردي (#004043)</option>
+                <option value="text-light-secondary">ذهبي (#7B5900)</option>
+                <option value="text-light-tertiary">نيلي (#2A395A)</option>
+                <option value="text-light-on-surface">فحمي (#1C1C17)</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="alignSelect" class="font-label text-label-sm text-light-on-surface-variant" data-i18n="alignLabel">المحاذاة</label>
+              <select id="alignSelect" class="rounded-lg border-light-outline-variant bg-light-surface-container-low font-body text-label-sm text-light-on-surface py-1.5">
+                <option value="text-center">وسط</option>
+                <option value="text-start">بداية</option>
+                <option value="text-end">نهاية</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <div class="flex justify-between font-label text-label-sm">
+              <span class="text-light-on-surface-variant" data-i18n="sizeLabel">الحجم</span>
+              <span id="sizeVal" class="font-mono font-bold text-light-primary">100%</span>
+            </div>
+            <input id="sizeRange" type="range" min="70" max="135" value="100" class="accent-light-primary">
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <div class="flex justify-between font-label text-label-sm">
+              <span class="text-light-on-surface-variant" data-i18n="rotLabel">التدوير</span>
+              <span id="rotVal" class="font-mono font-bold text-light-primary">0°</span>
+            </div>
+            <input id="rotRange" type="range" min="-25" max="25" value="0" class="accent-light-primary">
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <div class="flex justify-between font-label text-label-sm">
+              <span class="text-light-on-surface-variant" data-i18n="opacityLabel">الشفافية</span>
+              <span id="opacityVal" class="font-mono font-bold text-light-primary">100%</span>
+            </div>
+            <input id="opacityRange" type="range" min="35" max="100" value="100" class="accent-light-primary">
+          </div>
+        </div>
+
+        <!-- Backdrop Palette Swatches -->
+        <div class="flex flex-col gap-1.5 pt-2 border-t border-light-outline-variant/60">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-i18n="backdropLabel">لوحة ألوان الخلفية</span>
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" data-bg="bg-light-primary-container" class="frame-swatch h-9 rounded-lg bg-light-primary-container border-2 border-accent" aria-label="Teal"></button>
+            <button type="button" data-bg="bg-light-secondary" class="frame-swatch h-9 rounded-lg bg-light-secondary border border-light-outline-variant" aria-label="Gold"></button>
+            <button type="button" data-bg="bg-light-tertiary" class="frame-swatch h-9 rounded-lg bg-light-tertiary border border-light-outline-variant" aria-label="Indigo"></button>
+            <button type="button" data-bg="bg-light-secondary-container" class="frame-swatch h-9 rounded-lg bg-light-secondary-container border border-light-outline-variant" aria-label="Saffron"></button>
+          </div>
+        </div>
+
+        <button id="exportPosterBtn" type="button" class="mt-auto w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-light-primary text-light-on-primary font-label text-label-lg font-bold shadow-sm hover:opacity-95">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">ios_share</span>
+          <span data-i18n="exportBtn">تصدير وحفظ الملصق</span>
+        </button>
+      </aside>
+    </main>
+
+    <!-- Templates / My Designs / Export Modal -->
+    <div id="studioModal" hidden class="fixed inset-0 z-50 bg-light-on-surface/50 flex items-center justify-center p-4">
+      <div class="w-full max-w-md rounded-2xl bg-light-surface border-2 border-accent p-6 flex flex-col gap-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <h3 id="modalTitle" class="font-headline text-title-lg text-light-primary">القوالب الجاهزة</h3>
+          <button id="closeModalBtn" type="button" class="text-light-on-surface-variant hover:text-light-on-surface font-mono">✕</button>
+        </div>
+        <div id="modalBody" class="flex flex-col gap-2.5"></div>
+      </div>
+    </div>
+
+    <div id="studioToast" hidden class="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-light-primary text-light-on-primary font-label text-label-sm shadow-lg"></div>
+  </div>
+
+  <script>
+    (function () {
+      var lang = 'ar';
+      var i18n = {
+        ar: {
+          backPortal: 'البوابة', title: 'استوديو قلم', subtitle: 'مصمم الملصقات والخط',
+          navDesigns: 'تصميمي', navTemplates: 'القوالب', navShare: 'مشاركة', previewBtn: 'معاينة',
+          railWords: 'العبارات', railTashkeel: 'التشكيل', railFrames: 'الإطارات', railBg: 'الخلفيات',
+          wordsTitle: 'عبارات خطية', tashkeelTitle: 'التشكيل والزخارف', clearAcc: 'مسح',
+          framesTitle: 'الإطارات الإسلامية', archMihrab: 'محراب', archRounded: 'لوحة', archOval: 'بيضاوي',
+          themesTitle: 'سمات متكاملة', themeEmerald: 'زمردي ملكي', themeIndigo: 'أندلسي نيلي', themeGold: 'مصحف ذهبي', themeSaffron: 'رقّ زعفراني',
+          quickCenter: 'توسيط', quickGrid: 'الشبكة',
+          propsTitle: 'خصائص التحديد', layerCalligraphy: 'طبقة الخط العربي', layerArch: 'إطار المحراب الذهبي', layerBg: 'الخلفية والزخارف',
+          scriptLabel: 'نوع الخط', fillLabel: 'لون الخط', alignLabel: 'المحاذاة',
+          sizeLabel: 'الحجم', rotLabel: 'التدوير', opacityLabel: 'الشفافية',
+          backdropLabel: 'لوحة ألوان الخلفية', exportBtn: 'تصدير وحفظ الملصق'
+        },
+        en: {
+          backPortal: 'Portal', title: 'QALAM STUDIO', subtitle: 'Calligraphy & Poster Designer',
+          navDesigns: 'My Designs', navTemplates: 'Templates', navShare: 'Share', previewBtn: 'Preview',
+          railWords: 'Words', railTashkeel: 'Tashkeel', railFrames: 'Frames', railBg: 'Colors',
+          wordsTitle: 'Calligraphy Words', tashkeelTitle: 'Tashkeel & Accents', clearAcc: 'Clear',
+          framesTitle: 'Islamic Frames', archMihrab: 'Mihrab', archRounded: 'Panel', archOval: 'Oval',
+          themesTitle: 'Harmonized Themes', themeEmerald: 'Royal Emerald', themeIndigo: 'Andalusi Indigo', themeGold: 'Antique Gold', themeSaffron: 'Saffron Parchment',
+          quickCenter: 'Center', quickGrid: 'Grid',
+          propsTitle: 'Selection Properties', layerCalligraphy: 'Calligraphy Layer', layerArch: 'Gold Arch Frame', layerBg: 'Backdrop & Ornaments',
+          scriptLabel: 'Script', fillLabel: 'Fill Color', alignLabel: 'Align',
+          sizeLabel: 'Scale', rotLabel: 'Rotate', opacityLabel: 'Opacity',
+          backdropLabel: 'Backdrop Swatches', exportBtn: 'Export & Save Poster'
+        }
+      };
+
+      var state = {
+        phrase: 'نور السماوات والأرض',
+        rosette: '۞',
+        arch: 'mihrab',
+        bg: 'bg-light-primary-container',
+        script: 'font-display',
+        fill: 'text-light-primary',
+        align: 'text-center',
+        scale: 100,
+        rotate: 0,
+        opacity: 100,
+        x: 0,
+        y: 0,
+        zoom: 100,
+        preview: false,
+        showGrid: true
+      };
+
+      var history = [JSON.stringify(state)];
+      var historyIdx = 0;
+
+      function pushHistory() {
+        history = history.slice(0, historyIdx + 1);
+        history.push(JSON.stringify(state));
+        historyIdx = history.length - 1;
+      }
+
+      function showToast(msg) {
+        var t = document.getElementById('studioToast');
+        t.textContent = msg;
+        t.hidden = false;
+        clearTimeout(t._tm);
+        t._tm = setTimeout(function () { t.hidden = true; }, 2200);
+      }
+
+      function applyState() {
+        var posterText = document.getElementById('posterText');
+        var posterFrame = document.getElementById('posterFrame');
+        var innerArch = document.getElementById('innerArch');
+        var selectionBox = document.getElementById('selectionBox');
+
+        posterText.textContent = state.phrase;
+        posterText.className = state.script + ' text-display-lg leading-snug ' + state.fill + ' ' + state.align;
+        posterText.style.opacity = (state.opacity / 100).toString();
+
+        document.getElementById('topRosette').textContent = state.rosette;
+        posterFrame.className = 'w-[370px] h-[490px] rounded-xl ' + state.bg + ' p-5 border-2 border-accent shadow-2xl relative overflow-hidden flex items-center justify-center';
+
+        var archShape = state.arch === 'mihrab' ? 'rounded-t-full rounded-b-xl' : (state.arch === 'oval' ? 'rounded-full' : 'rounded-2xl');
+        innerArch.className = 'w-full h-full ' + archShape + ' bg-light-surface border-2 border-accent p-6 flex flex-col items-center justify-center relative shadow-inner';
+
+        selectionBox.style.transform = 'translate(' + state.x + 'px, ' + state.y + 'px) scale(' + (state.scale / 100) + ') rotate(' + state.rotate + 'deg)';
+        document.getElementById('posterStage').style.transform = 'scale(' + (state.zoom / 100) + ')';
+        document.getElementById('zoomLabel').textContent = state.zoom + '%';
+        document.getElementById('sizeVal').textContent = state.scale + '%';
+        document.getElementById('rotVal').textContent = state.rotate + '°';
+        document.getElementById('opacityVal').textContent = state.opacity + '%';
+        document.getElementById('sizeRange').value = state.scale;
+        document.getElementById('rotRange').value = state.rotate;
+        document.getElementById('opacityRange').value = state.opacity;
+        document.getElementById('canvasStatusPill').textContent = (lang === 'ar' ? 'اسحب للتحريك • الحجم: ' : 'Drag to position • Size: ') + state.scale + '%';
+        document.getElementById('canvasStatusPill').hidden = state.preview;
+        selectionBox.className = state.preview
+          ? 'relative px-4 py-5 border-2 border-transparent cursor-pointer select-none transition-transform'
+          : 'relative px-4 py-5 border-2 border-light-primary cursor-move select-none transition-transform';
+        document.querySelectorAll('.sel-handle').forEach(function (h) { h.hidden = state.preview; });
+        document.getElementById('guideV').hidden = !state.showGrid || state.preview;
+        document.getElementById('guideH').hidden = !state.showGrid || state.preview;
+        document.getElementById('artboardSection').classList.toggle('studio-grid-bg', state.showGrid && !state.preview);
+      }
+
+      // Dragging the selection box
+      var box = document.getElementById('selectionBox');
+      var dragging = false, startX = 0, startY = 0, baseX = 0, baseY = 0;
+      box.addEventListener('pointerdown', function (e) {
+        dragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        baseX = state.x;
+        baseY = state.y;
+        box.setPointerCapture(e.pointerId);
+      });
+      box.addEventListener('pointermove', function (e) {
+        if (!dragging) return;
+        state.x = Math.max(-60, Math.min(60, baseX + (e.clientX - startX)));
+        state.y = Math.max(-80, Math.min(80, baseY + (e.clientY - startY)));
+        applyState();
+      });
+      box.addEventListener('pointerup', function () {
+        if (dragging) { dragging = false; pushHistory(); }
+      });
+
+      // Left Rail highlight & scroll
+      document.querySelectorAll('.rail-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.rail-btn').forEach(function (b) {
+            b.className = 'rail-btn w-16 py-2.5 rounded-xl flex flex-col items-center gap-1 text-light-on-surface-variant hover:bg-light-surface-container-low';
+          });
+          btn.className = 'rail-btn w-16 py-2.5 rounded-xl flex flex-col items-center gap-1 bg-light-primary text-light-on-primary';
+          var sec = document.getElementById('sec-' + btn.getAttribute('data-rail'));
+          if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      });
+
+      // Phrases & Custom Input
+      document.querySelectorAll('.phrase-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.phrase = btn.getAttribute('data-phrase');
+          pushHistory();
+          applyState();
+        });
+      });
+      document.getElementById('customTextInput').addEventListener('input', function (e) {
+        if (e.target.value.trim()) {
+          state.phrase = e.target.value;
+          applyState();
+        }
+      });
+
+      // Accents
+      document.querySelectorAll('.accent-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var acc = btn.getAttribute('data-accent');
+          if (acc === 'ـَ' || acc === 'ـُ') {
+            state.phrase = state.phrase + acc;
+          } else {
+            state.rosette = acc;
+          }
+          pushHistory();
+          applyState();
+        });
+      });
+      document.getElementById('clearAccentBtn').addEventListener('click', function () {
+        state.rosette = '';
+        pushHistory();
+        applyState();
+      });
+
+      // Arch Frames
+      document.querySelectorAll('.arch-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.arch = btn.getAttribute('data-arch');
+          document.querySelectorAll('.arch-btn').forEach(function (b) {
+            b.className = 'arch-btn p-2 rounded-xl bg-light-surface-container-low border border-light-outline-variant flex flex-col items-center gap-1 hover:border-accent';
+          });
+          btn.className = 'arch-btn p-2 rounded-xl bg-light-surface-container-low border-2 border-accent flex flex-col items-center gap-1';
+          pushHistory();
+          applyState();
+        });
+      });
+
+      // Swatches
+      document.querySelectorAll('.frame-swatch').forEach(function (sw) {
+        sw.addEventListener('click', function () {
+          state.bg = sw.getAttribute('data-bg');
+          pushHistory();
+          applyState();
+        });
+      });
+
+      // Layer Tree
+      document.querySelectorAll('.layer-item').forEach(function (item) {
+        item.addEventListener('click', function () {
+          document.getElementById('activeLayerTag').textContent = item.getAttribute('data-layer');
+          document.querySelectorAll('.layer-item').forEach(function (l) {
+            l.className = 'layer-item w-full text-start px-2.5 py-1.5 rounded-lg hover:bg-light-surface-container font-label text-label-sm text-light-on-surface flex items-center gap-2';
+          });
+          item.className = 'layer-item w-full text-start px-2.5 py-1.5 rounded-lg bg-light-primary/10 border border-light-primary/30 font-label text-label-sm font-bold text-light-primary flex items-center gap-2';
+        });
+      });
+
+      // Properties Controls
+      document.getElementById('scriptSelect').addEventListener('change', function (e) { state.script = e.target.value; pushHistory(); applyState(); });
+      document.getElementById('fillSelect').addEventListener('change', function (e) { state.fill = e.target.value; pushHistory(); applyState(); });
+      document.getElementById('alignSelect').addEventListener('change', function (e) { state.align = e.target.value; pushHistory(); applyState(); });
+      document.getElementById('sizeRange').addEventListener('input', function (e) { state.scale = parseInt(e.target.value, 10); applyState(); });
+      document.getElementById('rotRange').addEventListener('input', function (e) { state.rotate = parseInt(e.target.value, 10); applyState(); });
+      document.getElementById('opacityRange').addEventListener('input', function (e) { state.opacity = parseInt(e.target.value, 10); applyState(); });
+
+      // Zoom & Undo/Redo
+      document.getElementById('zoomInBtn').addEventListener('click', function () { state.zoom = Math.min(120, state.zoom + 10); applyState(); });
+      document.getElementById('zoomOutBtn').addEventListener('click', function () { state.zoom = Math.max(70, state.zoom - 10); applyState(); });
+      document.getElementById('undoBtn').addEventListener('click', function () {
+        if (historyIdx > 0) { historyIdx--; state = JSON.parse(history[historyIdx]); applyState(); }
+      });
+      document.getElementById('redoBtn').addEventListener('click', function () {
+        if (historyIdx < history.length - 1) { historyIdx++; state = JSON.parse(history[historyIdx]); applyState(); }
+      });
+
+      // Templates & Export Modal
+      document.getElementById('navTemplatesBtn').addEventListener('click', function () {
+        document.getElementById('modalTitle').textContent = lang === 'ar' ? 'قوالب الملصقات الجاهزة' : 'Poster Templates';
+        var body = document.getElementById('modalBody');
+        body.innerHTML = '';
+        [
+          { nameAr: 'محراب النور (زمردي وذهبي)', nameEn: 'Mihrab of Light (Emerald & Gold)', phrase: 'نور السماوات والأرض', bg: 'bg-light-primary-container', arch: 'mihrab', fill: 'text-light-primary' },
+          { nameAr: 'لوحة السلام (نيلي ملكي)', nameEn: 'Peace Panel (Royal Indigo)', phrase: 'سلامٌ قولاً من رب رحيم', bg: 'bg-light-tertiary', arch: 'rounded', fill: 'text-light-tertiary' },
+          { nameAr: 'بيضاوي الحكمة (ذهبي عتيق)', nameEn: 'Wisdom Oval (Antique Gold)', phrase: 'الحمد لله رب العالمين', bg: 'bg-light-secondary', arch: 'oval', fill: 'text-light-secondary' }
+        ].forEach(function (tpl) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'w-full text-start px-4 py-3 rounded-xl bg-light-surface-container-low border border-light-outline-variant hover:border-accent font-label text-label-lg text-light-on-surface';
+          b.textContent = lang === 'ar' ? tpl.nameAr : tpl.nameEn;
+          b.addEventListener('click', function () {
+            state.phrase = tpl.phrase; state.bg = tpl.bg; state.arch = tpl.arch; state.fill = tpl.fill;
+            pushHistory(); applyState();
+            document.getElementById('studioModal').hidden = true;
+          });
+          body.appendChild(b);
+        });
+        document.getElementById('studioModal').hidden = false;
+      });
+
+      document.getElementById('exportPosterBtn').addEventListener('click', function () {
+        try {
+          var saved = JSON.parse(localStorage.getItem('qalamDesigns') || '[]');
+          saved.unshift({ phrase: state.phrase, bg: state.bg, arch: state.arch, date: new Date().toLocaleTimeString() });
+          localStorage.setItem('qalamDesigns', JSON.stringify(saved.slice(0, 6)));
+        } catch (e) {}
+        showToast(lang === 'ar' ? 'تم حفظ الملصق في «تصميمي» بنجاح!' : 'Poster saved to My Designs!');
+      });
+
+      document.getElementById('navDesignsBtn').addEventListener('click', function () {
+        document.getElementById('modalTitle').textContent = lang === 'ar' ? 'تصاميمي المحفوظة' : 'My Saved Designs';
+        var body = document.getElementById('modalBody');
+        body.innerHTML = '';
+        var saved = [];
+        try { saved = JSON.parse(localStorage.getItem('qalamDesigns') || '[]'); } catch (e) {}
+        if (saved.length === 0) {
+          body.innerHTML = '<p class="font-body text-body-md text-light-on-surface-variant">' + (lang === 'ar' ? 'لا توجد تصاميم محفوظة بعد. اضغط «تصدير وحفظ الملصق».' : 'No saved designs yet. Click Export & Save Poster.') + '</p>';
+        } else {
+          saved.forEach(function (d) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'w-full text-start px-4 py-2.5 rounded-xl bg-light-surface-container-low border border-light-outline-variant hover:border-accent font-headline text-title-md text-light-primary';
+            b.textContent = d.phrase;
+            b.addEventListener('click', function () {
+              state.phrase = d.phrase; state.bg = d.bg; state.arch = d.arch;
+              applyState();
+              document.getElementById('studioModal').hidden = true;
+            });
+            body.appendChild(b);
+          });
+        }
+        document.getElementById('studioModal').hidden = false;
+      });
+
+      document.getElementById('navShareBtn').addEventListener('click', function () {
+        showToast(lang === 'ar' ? 'تم نسخ رابط المشاركة للملصق!' : 'Share link copied to clipboard!');
+      });
+
+      document.getElementById('closeModalBtn').addEventListener('click', function () {
+        document.getElementById('studioModal').hidden = true;
+      });
+
+      document.getElementById('langToggleBtn').addEventListener('click', function () {
+        lang = lang === 'ar' ? 'en' : 'ar';
+        document.documentElement.lang = lang;
+        document.getElementById('appRoot').dir = lang === 'ar' ? 'rtl' : 'ltr';
+        document.getElementById('langToggleLabel').textContent = lang === 'ar' ? 'EN' : 'عربي';
+        document.getElementById('customTextInput').placeholder = lang === 'ar' ? 'أو اكتب عبارة مخصصة...' : 'Or type custom Arabic text...';
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          var k = el.getAttribute('data-i18n');
+          if (i18n[lang][k]) el.textContent = i18n[lang][k];
+        });
+        applyState();
+      });
+
+      // Quick Canvas Actions & Preview Mode
+      document.getElementById('previewBtn').addEventListener('click', function () {
+        state.preview = !state.preview;
+        this.classList.toggle('border-accent', state.preview);
+        this.classList.toggle('bg-light-primary/10', state.preview);
+        applyState();
+      });
+      document.getElementById('quickCenterBtn').addEventListener('click', function () {
+        state.x = 0; state.y = 0; pushHistory(); applyState();
+        showToast(lang === 'ar' ? 'تم توسيط الخط في المنتصف' : 'Calligraphy centered');
+      });
+      document.getElementById('quickZeroRotBtn').addEventListener('click', function () {
+        state.rotate = 0; pushHistory(); applyState();
+      });
+      document.getElementById('toggleGridBtn').addEventListener('click', function () {
+        state.showGrid = !state.showGrid; applyState();
+      });
+      var themePresets = {
+        emerald: { bg: 'bg-light-primary-container', fill: 'text-light-primary', arch: 'mihrab' },
+        indigo: { bg: 'bg-light-tertiary', fill: 'text-light-tertiary', arch: 'rounded' },
+        gold: { bg: 'bg-light-secondary', fill: 'text-light-secondary', arch: 'mihrab' },
+        saffron: { bg: 'bg-light-secondary-container', fill: 'text-light-on-surface', arch: 'oval' }
+      };
+      document.querySelectorAll('.theme-preset-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var p = themePresets[btn.getAttribute('data-theme')];
+          if (!p) return;
+          state.bg = p.bg; state.fill = p.fill; state.arch = p.arch;
+          pushHistory(); applyState();
+        });
+      });
+
+      applyState();
+    })();
+  </script>
+
+
+</body></html>

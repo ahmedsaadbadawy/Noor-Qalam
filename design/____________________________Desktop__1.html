@@ -1,0 +1,311 @@
+<!DOCTYPE html><html lang="ar"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>كلمات النور — لوحة الصدارة</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="4d5fa7321c750ac3===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D2A444',
+        'success': '#1B6B46',
+        'on-success': '#FFFFFF',
+        'light-primary': '#004043',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F595C',
+        'light-on-primary-container': '#8ECED1',
+        'light-secondary': '#7B5900',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FCCA66',
+        'light-on-secondary-container': '#412D00',
+        'light-tertiary': '#2A395A',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#415072',
+        'light-on-tertiary-container': '#D9E2FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF9F1',
+        'light-on-background': '#1C1C17',
+        'light-surface': '#FDF9F1',
+        'light-surface-dim': '#DDDAD2',
+        'light-surface-bright': '#FDF9F1',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7F3EB',
+        'light-surface-container': '#F1EDE6',
+        'light-surface-container-high': '#ECE8E0',
+        'light-surface-container-highest': '#E6E2DA',
+        'light-on-surface': '#1C1C17',
+        'light-surface-variant': '#DBE4E4',
+        'light-on-surface-variant': '#3F4849',
+        'light-outline': '#6F7979',
+        'light-outline-variant': '#BFC8C8',
+        'light-inverse-surface': '#31302B',
+        'light-inverse-on-surface': '#F4F0E8',
+        'light-inverse-primary': '#92D1D4',
+        'dark-primary': '#92D1D4',
+        'dark-on-primary': '#003739',
+        'dark-primary-container': '#0F595C',
+        'dark-on-primary-container': '#8ECED1',
+        'dark-secondary': '#F0BF5C',
+        'dark-on-secondary': '#412D00',
+        'dark-secondary-container': '#8A6400',
+        'dark-on-secondary-container': '#FFE9C6',
+        'dark-tertiary': '#B7C6EE',
+        'dark-on-tertiary': '#213050',
+        'dark-tertiary-container': '#415072',
+        'dark-on-tertiary-container': '#D9E2FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#14130F',
+        'dark-on-background': '#E6E2DA',
+        'dark-surface': '#14130F',
+        'dark-surface-dim': '#14130F',
+        'dark-surface-bright': '#3A3934',
+        'dark-surface-container-lowest': '#0F0E0A',
+        'dark-surface-container-low': '#1C1C17',
+        'dark-surface-container': '#20201B',
+        'dark-surface-container-high': '#2B2A25',
+        'dark-surface-container-highest': '#363530',
+        'dark-on-surface': '#E6E2DA',
+        'dark-surface-variant': '#3F4849',
+        'dark-on-surface-variant': '#BFC8C8',
+        'dark-outline': '#899393',
+        'dark-outline-variant': '#3F4849',
+        'dark-inverse-surface': '#E6E2DA',
+        'dark-inverse-on-surface': '#31302B',
+        'dark-inverse-primary': '#24686B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Amiri"', 'sans-serif'],
+        'headline': ['"Amiri"', 'sans-serif'],
+        'title': ['"Cairo"', 'sans-serif'],
+        'body': ['"Cairo"', 'sans-serif'],
+        'label': ['"Cairo"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '54px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div id="appRoot" dir="rtl" class="min-h-screen flex flex-col">
+
+    <!-- Top Header -->
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-4 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="../portal-hub/PortalHubDesktop.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          <span data-i18n="backPortal" data-design-text-token="label-sm">البوابة</span>
+        </a>
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg bg-light-secondary-container/50 border border-accent flex items-center justify-center text-light-secondary">
+            <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <path d="M18 4C13 9 11 16 14 23C16 27 21 30 25 28C21 25 19 20 20 14C21 9 20 6 18 4Z" fill="currentColor" opacity="0.85"></path>
+              <path d="M12 14C15 11 22 11 25 15C27 18 25 23 21 25" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+              <circle cx="18" cy="18" r="2" fill="currentColor"></circle>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-lg text-light-on-surface leading-tight" data-i18n="title" data-design-text-token="title-lg">كلمات النور</span>
+            <span class="font-label text-label-sm text-light-secondary leading-tight" data-i18n="subtitle" data-design-text-token="label-sm">ألغاز الكلمات والخط العربي</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="hidden lg:flex items-center gap-1.5" aria-label="Game Sections">
+        <a href="NoorWordsDesktop.html" class="px-3.5 py-1.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-sm" data-i18n="tabPuzzle">اللغز اليومي</a>
+        <a href="NoorWordsGalleryDesktop.html" class="px-3.5 py-1.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-sm" data-i18n="tabGallery">معرض الخط</a>
+        <a href="NoorWordsLevelsDesktop.html" class="px-3.5 py-1.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-sm" data-i18n="tabLevels">المستويات</a>
+        <a href="NoorWordsLeaderboardDesktop.html" class="px-3.5 py-1.5 rounded-md bg-light-tertiary text-light-on-tertiary font-label text-label-sm" data-i18n="tabLeaders">لوحة الصدارة</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5 tabular-nums">
+        <span id="scoreBadge" class="px-3.5 py-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-mono text-label-sm" data-design-text-token="label-sm">النقاط: 1,280 • المستوى 14</span>
+        <button id="langToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">translate</span>
+          <span id="langToggleLabel" data-design-text-token="label-sm">EN</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Leaderboard Workspace -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-6 py-7 flex flex-col gap-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="font-headline text-headline-md text-light-on-surface" data-i18n="pageTitle">لوحة الصدارة الأسبوعية</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-i18n="pageSub">أعلى اللاعبين في اكتشاف الكلمات وجمع اللوحات الخطية.</p>
+        </div>
+        <a href="NoorWordsDesktop.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-light-primary text-light-on-primary font-label text-label-lg">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bolt</span>
+          <span data-i18n="playDaily">العب اللغز اليومي</span>
+        </a>
+      </div>
+
+      <!-- Top 3 Podium -->
+      <section id="podiumGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></section>
+
+      <!-- Full Rankings Table -->
+      <section class="rounded-2xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 bg-light-surface-container-low border-b border-light-outline-variant grid grid-cols-12 font-label text-label-sm text-light-on-surface-variant">
+          <div class="col-span-2" data-i18n="colRank">الترتيب</div>
+          <div class="col-span-5" data-i18n="colPlayer">اللاعب</div>
+          <div class="col-span-2 text-center" data-i18n="colLevel">المستوى</div>
+          <div class="col-span-3 text-end" data-i18n="colScore">النقاط</div>
+        </div>
+        <div id="ranksList" class="divide-y divide-light-outline-variant"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var lang = 'ar';
+      var i18n = {
+        ar: {
+          backPortal: 'البوابة', title: 'كلمات النور', subtitle: 'ألغاز الكلمات والخط العربي',
+          tabPuzzle: 'اللغز اليومي', tabGallery: 'معرض الخط', tabLevels: 'المستويات', tabLeaders: 'لوحة الصدارة',
+          pageTitle: 'لوحة الصدارة الأسبوعية',
+          pageSub: 'أعلى اللاعبين في اكتشاف الكلمات وجمع اللوحات الخطية.',
+          playDaily: 'العب اللغز اليومي',
+          colRank: 'الترتيب', colPlayer: 'اللاعب', colLevel: 'المستوى', colScore: 'النقاط',
+          scoreBadge: 'النقاط: 1,280 • المستوى 14', youTag: 'أنت'
+        },
+        en: {
+          backPortal: 'Portal', title: 'NOOR WORDS', subtitle: 'Arabic Word & Calligraphy Puzzles',
+          tabPuzzle: 'DAILY PUZZLE', tabGallery: 'CALLIGRAPHY GALLERY', tabLevels: 'LEVELS', tabLeaders: 'LEADERBOARD',
+          pageTitle: 'Weekly Leaderboard',
+          pageSub: 'Top players uncovering words and collecting gilded calligraphy plates.',
+          playDaily: 'Play Daily Puzzle',
+          colRank: 'Rank', colPlayer: 'Player', colLevel: 'Level', colScore: 'Score',
+          scoreBadge: 'SCORE: 1,280 • LEVEL 14', youTag: 'YOU'
+        }
+      };
+
+      var players = [
+        { rank: 1, ar: 'سلمى القاسمي', en: 'Salma Al-Qasimi', level: 16, words: 142, score: '2,450' },
+        { rank: 2, ar: 'عمر المنصور', en: 'Omar Al-Mansoor', level: 15, words: 128, score: '2,120' },
+        { rank: 3, ar: 'ليلى الحسن', en: 'Layla Al-Hassan', level: 15, words: 119, score: '1,890' },
+        { rank: 4, ar: 'أنت (خطّاط النور)', en: 'You (Noor Calligrapher)', level: 14, words: 94, score: '1,280', isMe: true },
+        { rank: 5, ar: 'يوسف الزهراني', en: 'Yousef Al-Zahrani', level: 13, words: 86, score: '1,140' },
+        { rank: 6, ar: 'مريم الدوسري', en: 'Maryam Al-Dosari', level: 12, words: 79, score: '980' }
+      ];
+
+      function renderBoard() {
+        var podium = document.getElementById('podiumGrid');
+        podium.innerHTML = '';
+        players.slice(0, 3).forEach(function (p) {
+          var card = document.createElement('div');
+          var isFirst = p.rank === 1;
+          card.className = 'rounded-2xl p-5 border flex flex-col items-center text-center gap-2 ' +
+            (isFirst ? 'bg-light-tertiary text-light-on-tertiary border-2 border-accent shadow-md' : 'bg-light-surface-container-lowest border-light-outline-variant shadow-sm');
+          card.innerHTML =
+            '<span class="w-10 h-10 rounded-full flex items-center justify-center font-mono text-title-md ' + (isFirst ? 'bg-accent text-light-tertiary' : 'bg-light-secondary-container text-light-on-secondary-container') + '">#' + p.rank + '</span>' +
+            '<span class="font-title text-title-md">' + (lang === 'ar' ? p.ar : p.en) + '</span>' +
+            '<span class="font-mono text-title-lg tabular-nums ' + (isFirst ? 'text-accent' : 'text-light-primary') + '">' + p.score + '</span>' +
+            '<span class="font-label text-label-sm ' + (isFirst ? 'text-light-on-tertiary-container' : 'text-light-on-surface-variant') + '">' + (lang === 'ar' ? ('المستوى ' + p.level + ' • ' + p.words + ' كلمة') : ('Level ' + p.level + ' • ' + p.words + ' words')) + '</span>';
+          podium.appendChild(card);
+        });
+
+        var list = document.getElementById('ranksList');
+        list.innerHTML = '';
+        players.forEach(function (p) {
+          var row = document.createElement('div');
+          row.className = 'px-5 py-3.5 grid grid-cols-12 items-center ' + (p.isMe ? 'bg-light-secondary-container/35' : '');
+          row.innerHTML =
+            '<div class="col-span-2 font-mono text-label-lg tabular-nums text-light-secondary">#' + p.rank + '</div>' +
+            '<div class="col-span-5 flex items-center gap-2">' +
+              '<span class="font-title text-body-lg text-light-on-surface">' + (lang === 'ar' ? p.ar : p.en) + '</span>' +
+              (p.isMe ? '<span class="px-2 py-0.5 rounded-full bg-light-primary/10 text-light-primary border border-light-primary/25 font-label text-label-sm">' + i18n[lang].youTag + '</span>' : '') +
+            '</div>' +
+            '<div class="col-span-2 text-center font-mono text-body-md tabular-nums text-light-on-surface-variant">' + p.level + '</div>' +
+            '<div class="col-span-3 text-end font-mono text-title-md tabular-nums text-light-on-surface">' + p.score + '</div>';
+          list.appendChild(row);
+        });
+      }
+
+      function applyLang() {
+        var root = document.getElementById('appRoot');
+        root.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+        document.documentElement.lang = lang;
+        document.getElementById('langToggleLabel').textContent = lang === 'ar' ? 'EN' : 'عربي';
+        document.getElementById('scoreBadge').textContent = i18n[lang].scoreBadge;
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n');
+          if (i18n[lang][key]) el.textContent = i18n[lang][key];
+        });
+        renderBoard();
+      }
+
+      document.getElementById('langToggleBtn').addEventListener('click', function () {
+        lang = lang === 'ar' ? 'en' : 'ar';
+        applyLang();
+      });
+
+      applyLang();
+    })();
+  </script>
+
+
+</body></html>

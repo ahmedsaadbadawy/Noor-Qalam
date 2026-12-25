@@ -1,0 +1,1004 @@
+<!DOCTYPE html><html lang="ar"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الميزان: خط الزمن</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="4d5fa7321c750ac3===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D2A444',
+        'success': '#1B6B46',
+        'on-success': '#FFFFFF',
+        'light-primary': '#004043',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F595C',
+        'light-on-primary-container': '#8ECED1',
+        'light-secondary': '#7B5900',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FCCA66',
+        'light-on-secondary-container': '#412D00',
+        'light-tertiary': '#2A395A',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#415072',
+        'light-on-tertiary-container': '#D9E2FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF9F1',
+        'light-on-background': '#1C1C17',
+        'light-surface': '#FDF9F1',
+        'light-surface-dim': '#DDDAD2',
+        'light-surface-bright': '#FDF9F1',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7F3EB',
+        'light-surface-container': '#F1EDE6',
+        'light-surface-container-high': '#ECE8E0',
+        'light-surface-container-highest': '#E6E2DA',
+        'light-on-surface': '#1C1C17',
+        'light-surface-variant': '#DBE4E4',
+        'light-on-surface-variant': '#3F4849',
+        'light-outline': '#6F7979',
+        'light-outline-variant': '#BFC8C8',
+        'light-inverse-surface': '#31302B',
+        'light-inverse-on-surface': '#F4F0E8',
+        'light-inverse-primary': '#92D1D4',
+        'dark-primary': '#92D1D4',
+        'dark-on-primary': '#003739',
+        'dark-primary-container': '#0F595C',
+        'dark-on-primary-container': '#8ECED1',
+        'dark-secondary': '#F0BF5C',
+        'dark-on-secondary': '#412D00',
+        'dark-secondary-container': '#8A6400',
+        'dark-on-secondary-container': '#FFE9C6',
+        'dark-tertiary': '#B7C6EE',
+        'dark-on-tertiary': '#213050',
+        'dark-tertiary-container': '#415072',
+        'dark-on-tertiary-container': '#D9E2FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#14130F',
+        'dark-on-background': '#E6E2DA',
+        'dark-surface': '#14130F',
+        'dark-surface-dim': '#14130F',
+        'dark-surface-bright': '#3A3934',
+        'dark-surface-container-lowest': '#0F0E0A',
+        'dark-surface-container-low': '#1C1C17',
+        'dark-surface-container': '#20201B',
+        'dark-surface-container-high': '#2B2A25',
+        'dark-surface-container-highest': '#363530',
+        'dark-on-surface': '#E6E2DA',
+        'dark-surface-variant': '#3F4849',
+        'dark-on-surface-variant': '#BFC8C8',
+        'dark-outline': '#899393',
+        'dark-outline-variant': '#3F4849',
+        'dark-inverse-surface': '#E6E2DA',
+        'dark-inverse-on-surface': '#31302B',
+        'dark-inverse-primary': '#24686B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Amiri"', 'sans-serif'],
+        'headline': ['"Amiri"', 'sans-serif'],
+        'title': ['"Cairo"', 'sans-serif'],
+        'body': ['"Cairo"', 'sans-serif'],
+        'label': ['"Cairo"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '54px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div id="appRoot" dir="rtl" class="min-h-screen flex flex-col">
+
+    <!-- Emerald Header -->
+    <header class="bg-light-primary text-light-on-primary border-b border-light-outline-variant px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <a href="../portal-hub/PortalHubDesktop.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-light-primary-container text-light-on-primary font-label text-label-sm hover:opacity-90">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          <span data-i18n="backPortal" data-design-text-token="label-sm">البوابة</span>
+        </a>
+        <div class="w-9 h-9 rounded-full bg-light-primary-container border border-accent flex items-center justify-center text-light-secondary-container">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">balance</span>
+        </div>
+        <div class="flex flex-col leading-tight">
+          <span class="font-headline text-title-lg text-light-on-primary tracking-wide" data-i18n="title" data-design-text-token="title-lg">الميزان</span>
+          <span class="font-mono text-label-sm text-light-secondary-container" data-i18n="subtitle" data-design-text-token="label-sm">// خط زمن العصر الذهبي</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <nav aria-label="Al-Mizan Sections" class="flex items-center gap-1">
+          <a href="AlMizanDesktop.html" class="px-3.5 py-2 rounded-md font-label text-label-sm bg-light-primary-container text-light-secondary-container border border-accent" data-i18n="tabPlay">اللعب</a>
+          <a href="AlMizanChaptersDesktop.html" class="px-3.5 py-2 rounded-md font-label text-label-sm text-light-on-primary/90 hover:bg-light-primary-container border border-transparent" data-i18n="tabChapters">الفصول والقصص</a>
+          <a href="AlMizanEncyclopediaDesktop.html" class="px-3.5 py-2 rounded-md font-label text-label-sm text-light-on-primary/90 hover:bg-light-primary-container border border-transparent" data-i18n="tabEncyclopedia">الموسوعة والحقائق</a>
+          <a href="AlMizanLeaderboardDesktop.html" class="px-3.5 py-2 rounded-md font-label text-label-sm text-light-on-primary/90 hover:bg-light-primary-container border border-transparent" data-i18n="tabLeaderboard">الصدارة</a>
+        </nav>
+
+        <button id="langToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-light-primary-container text-light-on-primary font-label text-label-sm border border-light-outline-variant/30">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">translate</span>
+          <span id="langToggleLabel" data-design-text-token="label-sm">EN</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Sub-Header Telemetry Strip -->
+    <div class="bg-light-surface-container-low border-b border-light-outline-variant px-6 py-2 flex flex-wrap items-center justify-between gap-3 text-label-sm font-label tabular-nums">
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <button id="openStoryBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent/20 border border-accent text-light-on-secondary-container font-bold hover:bg-accent/30">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_stories</span>
+          <span id="hudChapter">الفصل 01: بيت الحكمة</span>
+        </button>
+        <span id="hudEra" class="font-mono text-light-on-surface-variant">750 – 1050 CE</span>
+        <button id="historianModeBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-accent">
+          <span class="material-symbols-outlined text-[15px] text-light-secondary" aria-hidden="true">military_tech</span>
+          <span id="historianModeLabel" data-i18n="historianOff">تحدي المؤرخ: عادي</span>
+        </button>
+        <div id="chapterDots" class="hidden xl:flex items-center gap-1 px-2" aria-label="Chapter progress"></div>
+      </div>
+      <div class="flex flex-wrap items-center gap-3.5 font-mono">
+        <span class="text-light-on-surface font-bold" id="hudScore">النقاط: 2,450 XP</span>
+        <span class="text-light-outline-variant">|</span>
+        <span class="text-light-secondary font-bold" id="hudStreak">السلسلة: 4 🔥 (×2)</span>
+        <span class="text-light-outline-variant">|</span>
+        <span class="text-light-primary font-bold" id="hudPlaced">البطاقات: 2 / 5</span>
+        <span class="text-light-outline-variant">|</span>
+        <span class="text-light-on-surface-variant font-bold" id="hudTimer">الوقت: 00:00</span>
+      </div>
+    </div>
+
+    <!-- MAIN PLAY WORKSPACE -->
+    <main class="relative flex-1 max-w-7xl w-full mx-auto px-6 py-4 flex flex-col justify-between gap-4">
+
+      <!-- Did You Know? Rotating Historical Fact Strip -->
+      <div class="rounded-xl bg-light-surface-container-low border border-accent/60 px-4 py-2.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-7 h-7 rounded-full bg-accent/25 text-light-on-secondary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">lightbulb</span>
+          </span>
+          <p id="factStripText" class="font-body text-body-md text-light-on-surface truncate">هل تعلم؟ احتوى بيت الحكمة في بغداد على أكثر من 400,000 مخطوطة باللغات العربية واليونانية والسريانية.</p>
+        </div>
+        <button id="nextFactBtn" type="button" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm hover:border-accent">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">refresh</span>
+          <span data-i18n="nextFact">حقيقة أخرى</span>
+        </button>
+      </div>
+
+      <!-- HAND SECTION -->
+      <section class="flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm text-light-on-surface-variant" id="instructionText">اختر بطاقة من يدك ثم ضعها في المكان الصحيح على خط الزمن</span>
+          <h2 class="font-headline text-title-lg text-light-on-surface tracking-wide" data-i18n="handTitle" data-design-text-token="title-lg">البطاقات المتاحة</h2>
+          <span class="font-mono text-label-sm text-light-secondary font-bold" id="handCountBadge">3 متبقية</span>
+        </div>
+        <div id="handGrid" class="grid grid-cols-2 md:grid-cols-3 gap-4 items-center min-h-[196px]"></div>
+      </section>
+
+      <!-- TIMELINE AXIS & SLOTS -->
+      <section class="rounded-2xl bg-light-surface-container-low border border-light-outline-variant p-5 flex flex-col gap-3.5 shadow-sm">
+        <div id="eraMarkers" class="flex items-center justify-between font-mono text-label-sm text-light-on-surface font-bold tabular-nums px-2"></div>
+
+        <div class="relative py-2 px-2">
+          <div class="h-1.5 rounded-full bg-accent/60 w-full"></div>
+          <div id="timelineNodesBar" class="absolute inset-x-2 top-1/2 -translate-y-1/2 flex items-center justify-around pointer-events-none"></div>
+        </div>
+
+        <div id="timelineSlots" class="grid grid-cols-2 md:grid-cols-5 gap-3 items-stretch"></div>
+      </section>
+
+      <!-- BOTTOM ACTION BAR -->
+      <footer class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div class="flex items-center gap-2">
+          <button id="hintBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm hover:border-accent shadow-sm">
+            <span class="material-symbols-outlined text-[18px] text-light-secondary" aria-hidden="true">lightbulb</span>
+            <span data-i18n="hintBtn">تلميح</span>
+          </button>
+
+          <button id="resetBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm hover:border-accent shadow-sm">
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">restart_alt</span>
+            <span data-i18n="resetBtn">إعادة</span>
+          </button>
+
+          <button id="checkBtn" type="button" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-95 shadow-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+            <span data-i18n="checkBtn" data-design-text-token="label-lg">تحقق من الترتيب</span>
+          </button>
+
+          <button id="revealBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm hover:border-accent shadow-sm">
+            <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">menu_book</span>
+            <span data-i18n="revealBtn">كشف القصة والحقيقة</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-light-surface-container-lowest border border-accent/60 text-light-on-surface font-label text-label-sm shadow-sm">
+            <span class="material-symbols-outlined text-[18px] text-accent" aria-hidden="true">workspace_premium</span>
+            <span id="goalPillText">الهدف: رتب 5 اكتشافات من العصر الذهبي</span>
+          </div>
+          <a href="AlMizanChaptersDesktop.html" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-light-primary-container text-light-on-primary font-label text-label-sm hover:opacity-95">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">map</span>
+            <span data-i18n="allChaptersBtn">كل الفصول (6)</span>
+          </a>
+        </div>
+      </footer>
+
+      <!-- Floating Toast -->
+      <div id="mizanToast" hidden class="absolute top-3 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-full bg-light-on-background/90 text-light-surface font-label text-label-sm shadow-lg"></div>
+
+      <!-- Story Prologue Modal -->
+      <div id="storyModal" hidden class="absolute inset-0 z-30 bg-light-on-background/55 flex items-center justify-center p-4">
+        <div class="w-full max-w-lg rounded-2xl bg-light-surface-container-lowest border-2 border-accent p-6 shadow-2xl flex flex-col gap-4">
+          <div class="flex items-center justify-between border-b border-light-outline-variant pb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-full bg-accent/20 text-light-secondary flex items-center justify-center">
+                <span class="material-symbols-outlined text-[22px]">auto_stories</span>
+              </div>
+              <div>
+                <div id="storyChapterTag" class="font-mono text-label-sm text-light-secondary font-bold">الفصل 01</div>
+                <h3 id="storyTitle" class="font-headline text-headline-md text-light-on-surface">بيت الحكمة في بغداد</h3>
+              </div>
+            </div>
+            <button id="closeStoryBtn" type="button" class="w-8 h-8 rounded-lg bg-light-surface-container-low border border-light-outline-variant flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]">close</span>
+            </button>
+          </div>
+          <p id="storyBody" class="font-body text-body-lg text-light-on-surface leading-relaxed"></p>
+          <div class="rounded-xl bg-light-surface-container-low border border-accent/60 p-3.5 flex items-start gap-2.5">
+            <span class="material-symbols-outlined text-[20px] text-light-secondary shrink-0 mt-0.5">tips_and_updates</span>
+            <div>
+              <div class="font-label text-label-sm font-bold text-light-secondary" data-i18n="didYouKnow">هل تعلم؟</div>
+              <p id="storyFact" class="font-body text-body-md text-light-on-surface-variant mt-0.5"></p>
+            </div>
+          </div>
+          <button id="startChapterBtn" type="button" class="w-full py-2.5 rounded-lg bg-light-primary text-light-on-primary font-label text-label-lg font-bold" data-i18n="beginBtn">ابدأ الترتيب</button>
+        </div>
+      </div>
+
+      <!-- Adventure Encounter Modal -->
+      <div id="adventureModal" hidden class="absolute inset-0 z-30 bg-light-on-background/55 flex items-center justify-center p-4">
+        <div class="w-full max-w-lg rounded-2xl bg-light-surface-container-lowest border-2 border-light-primary p-6 shadow-2xl flex flex-col gap-4">
+          <div class="flex items-center gap-3 border-b border-light-outline-variant pb-3">
+            <div class="w-11 h-11 rounded-xl bg-light-primary/10 text-light-primary flex items-center justify-center">
+              <span id="advIcon" class="material-symbols-outlined text-[24px]">history_edu</span>
+            </div>
+            <div>
+              <div class="font-label text-label-sm text-light-secondary font-bold" data-i18n="advTag">مغامرة تاريخية</div>
+              <h3 id="advTitle" class="font-headline text-title-lg text-light-on-surface">مناظرة في بيت الحكمة</h3>
+            </div>
+          </div>
+          <p id="advDesc" class="font-body text-body-md text-light-on-surface leading-relaxed"></p>
+          <div id="advChoices" class="flex flex-col gap-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Card Info / Scholar Lore & Fact Modal -->
+      <div id="infoModal" hidden class="absolute inset-0 z-30 bg-light-on-background/55 flex items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-2xl bg-light-surface-container-lowest border-2 border-accent p-6 shadow-2xl flex flex-col gap-3">
+          <div class="flex items-center justify-between border-b border-light-outline-variant pb-2">
+            <h3 id="infoTitle" class="font-headline text-title-lg text-light-on-surface">قصة الاكتشاف</h3>
+            <button id="closeInfoBtn" type="button" class="text-light-on-surface-variant">
+              <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+          </div>
+          <div id="infoMeta" class="font-mono text-label-sm text-light-primary font-bold"></div>
+          <p id="infoBody" class="font-body text-body-md text-light-on-surface leading-relaxed"></p>
+          <div class="rounded-xl bg-light-surface-container-low border border-accent/60 p-3 flex items-start gap-2">
+            <span class="material-symbols-outlined text-[18px] text-light-secondary shrink-0 mt-0.5">lightbulb</span>
+            <p id="infoFact" class="font-body text-label-sm text-light-on-surface-variant leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Victory Modal -->
+      <div id="resultModal" hidden class="absolute inset-0 z-30 bg-light-on-background/55 flex items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-2xl bg-light-surface-container-lowest border-2 border-accent p-6 shadow-2xl flex flex-col items-center text-center gap-4">
+          <div class="w-14 h-14 rounded-full bg-accent/20 text-light-secondary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[32px]">workspace_premium</span>
+          </div>
+          <h3 id="resTitle" class="font-headline text-headline-md text-light-on-surface">اكتمل خط الزمن! ★★★</h3>
+          <p id="resDesc" class="font-body text-body-md text-light-on-surface-variant"></p>
+          <div class="w-full rounded-xl bg-light-surface-container-low border border-accent/50 p-3 text-start">
+            <div class="font-label text-label-sm font-bold text-light-secondary" data-i18n="didYouKnow">هل تعلم؟</div>
+            <p id="resFact" class="font-body text-label-sm text-light-on-surface-variant mt-0.5"></p>
+          </div>
+          <div class="w-full flex gap-2">
+            <button id="resRetryBtn" type="button" class="flex-1 py-2.5 rounded-lg bg-light-surface-container-low border border-light-outline-variant font-label text-label-lg" data-i18n="retryBtn">إعادة</button>
+            <button id="resNextBtn" type="button" class="flex-1 py-2.5 rounded-lg bg-light-primary text-light-on-primary font-label text-label-lg font-bold" data-i18n="nextChapterBtn">الفصل التالي</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var lang = 'ar';
+      var i18n = {
+        ar: {
+          backPortal: 'البوابة', title: 'الميزان', subtitle: '// خط زمن العصر الذهبي',
+          tabPlay: 'اللعب', tabChapters: 'الفصول والقصص', tabEncyclopedia: 'الموسوعة والحقائق', tabLeaderboard: 'الصدارة',
+          handTitle: 'البطاقات المتاحة', hintBtn: 'تلميح', checkBtn: 'تحقق من الترتيب', revealBtn: 'كشف القصة والحقيقة',
+          beginBtn: 'ابدأ الترتيب', advTag: 'مغامرة تاريخية', retryBtn: 'إعادة', nextChapterBtn: 'الفصل التالي',
+          didYouKnow: 'هل تعلم؟', nextFact: 'حقيقة أخرى', allChaptersBtn: 'كل الفصول (6)',
+          historianOff: 'تحدي المؤرخ: عادي', historianOn: 'تحدي المؤرخ: مُفعّل (+50%)'
+        },
+        en: {
+          backPortal: 'Portal', title: 'AL-MIZAN', subtitle: '// ISLAMIC GOLDEN AGE TIMELINE',
+          tabPlay: 'PLAY', tabChapters: 'CHAPTERS', tabEncyclopedia: 'ENCYCLOPEDIA', tabLeaderboard: 'LEADERBOARD',
+          handTitle: 'HAND', hintBtn: 'HINT', checkBtn: 'CHECK TIMELINE', revealBtn: 'LORE & FACT',
+          beginBtn: 'Begin Timeline', advTag: 'HISTORICAL ADVENTURE', retryBtn: 'Retry', nextChapterBtn: 'Next Chapter',
+          didYouKnow: 'Did You Know?', nextFact: 'Next Fact', allChaptersBtn: 'All Chapters (6)',
+          historianOff: 'Historian Mode: Standard', historianOn: 'Historian Mode: Active (+50%)'
+        }
+      };
+
+      function getCardArt(kind) {
+        var deco = '<path d="M12 40 H44 M196 40 H228" stroke="#D2A444" stroke-width="1" stroke-dasharray="2 3" opacity="0.65"/><circle cx="28" cy="40" r="3" fill="none" stroke="#D2A444" stroke-width="1" opacity="0.65"/><circle cx="212" cy="40" r="3" fill="none" stroke="#D2A444" stroke-width="1" opacity="0.65"/>';
+        if (kind === 'wisdom') {
+          return '<svg viewBox="0 0 240 80" preserveAspectRatio="xMidYMid slice" class="w-full h-full block"><rect width="240" height="80" fill="#F2E5C6"/>' + deco + '<g transform="translate(60,0)"><path d="M15 75 V30 Q60 5 105 30 V75 Z" fill="#E3CE9E" stroke="#7A5922" stroke-width="2"/><rect x="35" y="48" width="50" height="22" rx="3" fill="#FDF9F1" stroke="#7A5922" stroke-width="1.5"/><circle cx="42" cy="38" r="8" fill="#004043"/><circle cx="78" cy="38" r="8" fill="#7B5900"/><path d="M48 56 H72 M48 62 H66" stroke="#7A5922" stroke-width="1.5"/></g></svg>';
+        }
+        if (kind === 'algebra') {
+          return '<svg viewBox="0 0 240 80" preserveAspectRatio="xMidYMid slice" class="w-full h-full block"><rect width="240" height="80" fill="#F2E5C6"/>' + deco + '<g transform="translate(60,0)"><circle cx="92" cy="24" r="14" fill="none" stroke="#D2A444" stroke-width="1.5"/><path d="M84 24 H100 M92 16 V32" stroke="#D2A444" stroke-width="1.2"/><circle cx="52" cy="30" r="13" fill="#004043"/><path d="M36 72 C36 50 68 50 68 72 Z" fill="#1B6B46"/><rect x="26" y="54" width="52" height="18" rx="2" fill="#FDF9F1" stroke="#7A5922" stroke-width="1.5"/><text x="34" y="66" font-size="9" fill="#412D00" font-family="monospace">x²+10x=39</text></g></svg>';
+        }
+        if (kind === 'flight') {
+          return '<svg viewBox="0 0 240 80" preserveAspectRatio="xMidYMid slice" class="w-full h-full block"><rect width="240" height="80" fill="#E7EFE9"/><path d="M0 68 Q120 46 240 70 L240 80 L0 80 Z" fill="#C9A572"/><g transform="translate(60,0)"><path d="M22 36 Q60 12 98 32 Q72 44 60 38 Q48 44 22 36 Z" fill="#FDF9F1" stroke="#7A5922" stroke-width="1.8"/><circle cx="60" cy="30" r="7" fill="#7B5900"/></g></svg>';
+        }
+        if (kind === 'surgery') {
+          return '<svg viewBox="0 0 240 80" preserveAspectRatio="xMidYMid slice" class="w-full h-full block"><rect width="240" height="80" fill="#F2E5C6"/>' + deco + '<g transform="translate(60,0)"><path d="M25 18 L25 60 M40 16 L44 58 M58 18 Q64 40 58 60" stroke="#3F4849" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="88" cy="30" r="10" fill="#004043"/><path d="M74 72 C74 52 102 52 102 72 Z" fill="#FDF9F1" stroke="#7A5922" stroke-width="1.5"/></g></svg>';
+        }
+        if (kind === 'optics') {
+          return '<svg viewBox="0 0 240 80" preserveAspectRatio="xMidYMid slice" class="w-full h-full block"><rect width="240" height="80" fill="#2A395A"/>' + deco + '<g transform="translate(60,0)"><circle cx="26" cy="24" r="9" fill="#FCCA66"/><path d="M35 28 L88 52 M35 22 L88 38" stroke="#FCCA66" stroke-width="1.5" stroke-dasharray="3 2"/><rect x="78" y="28" width="26" height="34" rx="3" fill="#FDF9F1" stroke="#D2A444" stroke-width="2"/></g></svg>';
+        }
+        if (kind === 'astrolabe') {
+          return '<svg viewBox="0 0 240 80" preserveAspectRatio="xMidYMid slice" class="w-full h-full block"><rect width="240" height="80" fill="#F2E5C6"/>' + deco + '<g transform="translate(60,0)"><circle cx="60" cy="42" r="24" fill="#FCCA66" stroke="#7A5922" stroke-width="2.2"/><circle cx="60" cy="42" r="17" fill="none" stroke="#7A5922" stroke-width="1.3"/><path d="M40 42 H80 M60 22 V62" stroke="#412D00" stroke-width="1.5"/><circle cx="60" cy="14" r="4" fill="none" stroke="#7A5922" stroke-width="2"/></g></svg>';
+        }
+        if (kind === 'architecture') {
+          return '<svg viewBox="0 0 240 80" preserveAspectRatio="xMidYMid slice" class="w-full h-full block"><rect width="240" height="80" fill="#E7EFE9"/>' + deco + '<g transform="translate(60,0)"><path d="M20 72 V40 Q40 20 60 40 Q80 20 100 40 V72 Z" fill="#FDF9F1" stroke="#7A5922" stroke-width="2"/><path d="M48 72 V50 Q60 40 72 50 V72 Z" fill="#004043"/><circle cx="60" cy="24" r="6" fill="#D2A444"/></g></svg>';
+        }
+        return '<svg viewBox="0 0 240 80" preserveAspectRatio="xMidYMid slice" class="w-full h-full block"><rect width="240" height="80" fill="#F2E5C6"/>' + deco + '<g transform="translate(60,0)"><rect x="34" y="16" width="52" height="50" rx="4" fill="#004043" stroke="#D2A444" stroke-width="2"/><circle cx="60" cy="41" r="12" fill="none" stroke="#FCCA66" stroke-width="1.8"/><path d="M44 24 H76 M44 58 H76" stroke="#D2A444" stroke-width="1.5"/></g></svg>';
+      }
+
+      var adventures = {
+        mamun: {
+          icon: 'account_balance',
+          titleAr: 'مناظرة في مجلس المأمون', titleEn: 'Debate at Al-Ma’mun’s Court',
+          descAr: 'دعاك الخليفة المأمون لتقديم برهان على قياس محيط الأرض أمام علماء بغداد.',
+          descEn: 'Caliph Al-Ma’mun invites you to defend a measurement of Earth’s circumference before Baghdad scholars.',
+          choices: [
+            { labelAr: 'قدّم الحساب الفلكي الدقيق (+300 XP)', labelEn: 'Present Astronomical Proof (+300 XP)', xp: 300, streak: 1 },
+            { labelAr: 'اطلب مراجعة المخطوطات (+150 XP)', labelEn: 'Consult Ancient Manuscripts (+150 XP)', xp: 150, streak: 0 }
+          ]
+        },
+        manuscript: {
+          icon: 'auto_stories',
+          titleAr: 'إنقاذ مخطوطة نادرة', titleEn: 'Rescue a Rare Manuscript',
+          descAr: 'عُثر على مخطوطة طبية مجهولة التاريخ في مكتبة قرطبة. كيف توثقها؟',
+          descEn: 'An undated medical treatise is found in Cordoba. How will you catalog it?',
+          choices: [
+            { labelAr: 'قارنها بأعمال الزهراوي (+350 XP)', labelEn: 'Cross-reference Al-Zahrawi (+350 XP)', xp: 350, streak: 1 },
+            { labelAr: 'أرسلها إلى بيت الحكمة (+200 XP)', labelEn: 'Send to House of Wisdom (+200 XP)', xp: 200, streak: 0 }
+          ]
+        },
+        observatory: {
+          icon: 'nights_stay',
+          titleAr: 'رصد في مرصد سمرقند', titleEn: 'Samarkand Observatory Sighting',
+          descAr: 'تتاح لك ليلة صافية لضبط الإسطرلاب وتحديث الجداول الفلكية.',
+          descEn: 'A clear night lets you calibrate the brass astrolabe and update star tables.',
+          choices: [
+            { labelAr: 'اضبط زوايا الكواكب (+400 XP)', labelEn: 'Calibrate Star Angles (+400 XP)', xp: 400, streak: 1 },
+            { labelAr: 'دوّن وقت الشروق فقط (+180 XP)', labelEn: 'Log Dawn Horizon Only (+180 XP)', xp: 180, streak: 0 }
+          ]
+        },
+        samarkand: {
+          icon: 'explore',
+          titleAr: 'قوس الرصد العملاق', titleEn: 'The Giant Sextant',
+          descAr: 'في مرصد أولغ بك، تحتاج لحساب ميل محور الأرض بدقة الثانية القوسية.',
+          descEn: 'Inside Ulugh Beg’s observatory, you must measure Earth’s axial tilt to the arc-second.',
+          choices: [
+            { labelAr: 'استخدم القوس الرخامي (+380 XP)', labelEn: 'Use the Marble Sextant (+380 XP)', xp: 380, streak: 1 },
+            { labelAr: 'سجّل قراءات الظهيرة (+200 XP)', labelEn: 'Record Noon Readings (+200 XP)', xp: 200, streak: 0 }
+          ]
+        },
+        cordoba: {
+          icon: 'mosque',
+          titleAr: 'ليلية في قرطبة', titleEn: 'Evening in Cordoba',
+          descAr: 'أضاءت شوارع قرطبة بمصابيح الزيت بينما يبحث العلماء عن مخطوطة ضائعة.',
+          descEn: 'Oil lamps glow along Cordoba’s paved streets as scholars search for a missing treatise.',
+          choices: [
+            { labelAr: 'ابحث في مكتبة الحكم الثاني (+360 XP)', labelEn: 'Search Al-Hakam II’s Library (+360 XP)', xp: 360, streak: 1 },
+            { labelAr: 'اسأل نسّاخي السوق (+190 XP)', labelEn: 'Ask the Market Scribes (+190 XP)', xp: 190, streak: 0 }
+          ]
+        },
+        library: {
+          icon: 'menu_book',
+          titleAr: 'طاحونة ورق سمرقند', titleEn: 'Samarkand Paper Mill',
+          descAr: 'ارتفع الطلب على الكتب في بغداد. كيف تضاعف إنتاج الورق المتين؟',
+          descEn: 'Book demand surges in Baghdad. How will you scale durable paper production?',
+          choices: [
+            { labelAr: 'استخدم الطواحين المائية (+420 XP)', labelEn: 'Build Water-Powered Mills (+420 XP)', xp: 420, streak: 1 },
+            { labelAr: 'استورد ورق البردي (+180 XP)', labelEn: 'Import Papyrus Rolls (+180 XP)', xp: 180, streak: 0 }
+          ]
+        }
+      };
+
+      var chapters = [
+        {
+          id: 1, stars: 0,
+          titleAr: 'الفصل 01: بيت الحكمة في بغداد', titleEn: 'Ch 01: House of Wisdom in Baghdad',
+          era: '750 – 1050 CE',
+          markers: ['700 CE', '800 CE', '900 CE', '1000 CE', '1100 CE'],
+          storyAr: 'في قلب بغداد، يجتمع العلماء والنساخ لترجمة علوم الأمم وابتكار الرياضيات والطيران والطب. رتّب هذه المحطات الخمس في تسلسلها الزمني الصحيح!',
+          storyEn: 'In the heart of Baghdad and Cordoba, scholars pioneer algebra, flight, and surgery. Place all 5 milestones in true chronological order!',
+          factAr: 'احتوى بيت الحكمة في بغداد على أكثر من 400,000 مخطوطة مترجمة ومؤلفة باللغات العربية واليونانية والسريانية.',
+          factEn: 'Baghdad’s House of Wisdom housed over 400,000 manuscripts translated across Arabic, Greek, and Syriac.',
+          adv: 'mamun',
+          cards: [
+            { id: 101, year: 800, yearStr: '800 CE', art: 'wisdom', prePlaced: true, ar: 'تأسيس بيت الحكمة', en: 'House of Wisdom Founded', subAr: 'بغداد • المعرفة', subEn: 'Baghdad • ~800 CE', loreAr: 'مركز علمي عالمي أسسه هارون الرشيد وازدهر في عهد المأمون.', loreEn: 'Major intellectual academy in Abbasid Baghdad.', factAr: 'كان الخليفة المأمون يكافئ المترجمين بوزن كتبهم ذهباً.', factEn: 'Caliph Al-Ma’mun rewarded translators with the weight of their books in gold.' },
+            { id: 102, year: 820, yearStr: '820 CE', art: 'algebra', prePlaced: false, ar: 'الخوارزمي: علم الجبر', en: 'Al-Khwarizmi: Al-Jabr', subAr: 'بغداد • الرياضيات', subEn: 'Baghdad • Mathematics', loreAr: 'ألّف كتاب المختصر في حساب الجبر والمقابلة، أساس الجبر الحديث.', loreEn: 'Authored the foundational treatise on algebra and algorithms.', factAr: 'كلمة "Algorithm" (خوارزمية) مشتقة مباشرة من اسم الخوارزمي.', factEn: 'The English word "Algorithm" derives directly from Al-Khwarizmi’s name.' },
+            { id: 103, year: 875, yearStr: '875 CE', art: 'flight', prePlaced: false, ar: 'عباس بن فرناس: الطيران', en: 'Abbas Ibn Firnas Flight', subAr: 'قرطبة • الهندسة', subEn: 'Cordoba • Aviation', loreAr: 'صمم أجنحة من الحرير والريش وحلّق فوق تلال قرطبة.', loreEn: 'Constructed silk-and-feather wings for a pioneering glide in Cordoba.', factAr: 'بقيت تجربته في التحليق مرجعاً لرواد الطيران بعده بألف عام، وسُميت فوهة على القمر باسمه.', factEn: 'A lunar crater is named after Ibn Firnas in honor of his 9th-century glide.' },
+            { id: 104, year: 964, yearStr: '964 CE', art: 'astrolabe', prePlaced: true, ar: 'كتاب الكواكب الثابتة', en: 'Book of Fixed Stars', subAr: 'شيراز • الفلك', subEn: 'Shiraz • Astronomy', loreAr: 'رصد عبد الرحمن الصوفي النجوم والمجرات بدقة مذهلة.', loreEn: 'Abd al-Rahman al-Sufi’s masterwork charting constellations.', factAr: 'أول من رصد ووصف مجرة المرأة المسلسلة (Andromeda) باسم «سحابة صغيرة».', factEn: 'Al-Sufi was the first astronomer to record the Andromeda Galaxy.' },
+            { id: 105, year: 1000, yearStr: '1000 CE', art: 'surgery', prePlaced: false, ar: 'الزهراوي: الأدوات الجراحية', en: 'Al-Zahrawi: Surgical Tools', subAr: 'قرطبة • الطب', subEn: 'Cordoba • Medicine', loreAr: 'ابتكر أكثر من 200 أداة جراحية في موسوعته «التصريف».', loreEn: 'Illustrated over 200 surgical instruments in Al-Tasrif.', factAr: 'استخدم خيوط أمعاء القطط في الجراحة لأنها تذوب تلقائياً داخل الجسم.', factEn: 'Al-Zahrawi pioneered dissolvable catgut sutures still echoed in modern surgery.' }
+          ]
+        },
+        {
+          id: 2, stars: 0,
+          titleAr: 'الفصل 02: عصر البصريات والطب', titleEn: 'Ch 02: Age of Optics & Medicine',
+          era: '850 – 1100 CE',
+          markers: ['850 CE', '920 CE', '990 CE', '1030 CE', '1100 CE'],
+          storyAr: 'تألق الطب التجريبي وعلم البصريات وقياس الأرض في المشرق والمغرب الإسلامي. ضع كل اكتشاف في موضعه الزمني الدقيق.',
+          storyEn: 'Experimental optics, clinical medicine, and geodesy flourish. Order these breakthroughs from earliest to latest.',
+          factAr: 'أسست فاطمة الفهرية جامعة القرويين عام 859م، وهي أقدم جامعة مستمرة في العالم حتى اليوم.',
+          factEn: 'Founded by Fatima al-Fihri in 859 CE, Al-Qarawiyyin is recognized as the oldest continuously operating university.',
+          adv: 'manuscript',
+          cards: [
+            { id: 201, year: 859, yearStr: '859 CE', art: 'wisdom', prePlaced: true, ar: 'تأسيس جامعة القرويين', en: 'Al-Qarawiyyin Founded', subAr: 'فاس • التعليم', subEn: 'Fez • Education', loreAr: 'أسستها فاطمة الفهرية كأقدم جامعة مستمرة في العالم.', loreEn: 'Founded by Fatima al-Fihri in Fez.', factAr: 'تخرج منها علماء كبار مثل ابن خلدون وابن ميمون.', factEn: 'Scholars like Ibn Khaldun studied within Al-Qarawiyyin’s halls.' },
+            { id: 202, year: 900, yearStr: '900 CE', art: 'surgery', prePlaced: false, ar: 'الرازي: كتاب الحاوي', en: 'Al-Razi: Al-Hawi', subAr: 'الري • الطب', subEn: 'Rayy • Medicine', loreAr: 'ميّز بين الجدري والحصبة ووضع أسس التجارب السريرية.', loreEn: 'Distinguished smallpox from measles with clinical trials.', factAr: 'اختار موقع مستشفى بغداد بتعليق قطع لحم في أحياء المدينة واختيار الأبطأ فساداً.', factEn: 'Al-Razi chose Baghdad’s hospital site by testing where meat stayed fresh longest.' },
+            { id: 203, year: 1021, yearStr: '1021 CE', art: 'optics', prePlaced: false, ar: 'ابن الهيثم: كتاب المناظر', en: 'Ibn al-Haytham: Optics', subAr: 'القاهرة • البصريات', subEn: 'Cairo • Optics', loreAr: 'أثبت أن الرؤية تحدث بانعكاس الضوء إلى العين وأسس المنهج العلمي.', loreEn: 'Proved light enters the eye and pioneered the scientific method.', factAr: 'وصف الغرفة المظلمة (Camera Obscura) التي كانت الأساس لاختراع الكاميرا.', factEn: 'His "camera obscura" experiments laid the foundation for modern photography.' },
+            { id: 204, year: 1025, yearStr: '1025 CE', art: 'book', prePlaced: true, ar: 'ابن سينا: القانون في الطب', en: 'Ibn Sina: Canon of Medicine', subAr: 'أصفهان • الطب', subEn: 'Isfahan • Medicine', loreAr: 'موسوعة طبية اعتمدتها جامعات العالم لقرون.', loreEn: 'Standard medical encyclopedia for centuries.', factAr: 'اقترح الحجر الصحي لمدة 40 يوماً للحد من انتشار الأوبئة.', factEn: 'Ibn Sina proposed 40-day isolation periods to halt contagious diseases.' },
+            { id: 205, year: 1037, yearStr: '1037 CE', art: 'astrolabe', prePlaced: false, ar: 'البيروني: قياس نصف قطر الأرض', en: 'Al-Biruni: Earth Radius', subAr: 'غزنة • الفلك', subEn: 'Ghazna • Geodesy', loreAr: 'حسب نصف قطر الأرض بدقة مدهشة باستخدام الإسطرلاب من قمة جبل.', loreEn: 'Calculated Earth’s radius from a mountain peak with an astrolabe.', factAr: 'بلغت دقة حساب البيروني لمحيط الأرض أكثر من 99% مقارنة بالقياسات الحديثة.', factEn: 'Al-Biruni’s Earth radius calculation was within 1% of modern satellite values.' }
+          ]
+        },
+        {
+          id: 3, stars: 0,
+          titleAr: 'الفصل 03: الآلات والملاحون', titleEn: 'Ch 03: Automata & Navigators',
+          era: '1100 – 1500 CE',
+          markers: ['1100 CE', '1200 CE', '1300 CE', '1400 CE', '1500 CE'],
+          storyAr: 'من الساعة المائية للجزري إلى خرائط الإدريسي ورحلات ابن بطوطة ومرشدات ابن ماجد البحرية.',
+          storyEn: 'From Al-Jazari’s mechanical clocks to Al-Idrisi’s world map and Ibn Majid’s sea guides.',
+          factAr: 'اخترع الجزري عامود المرفق (Crankshaft) الذي لا يزال أساس المحركات الحديثة حتى اليوم.',
+          factEn: 'Al-Jazari invented the crankshaft-connecting rod mechanism used in modern engines.',
+          adv: 'observatory',
+          cards: [
+            { id: 301, year: 1154, yearStr: '1154 CE', art: 'book', prePlaced: true, ar: 'الإدريسي: نزهة المشتاق', en: 'Al-Idrisi: World Map', subAr: 'صقلية • الجغرافيا', subEn: 'Sicily • Geography', loreAr: 'أدق خريطة للعالم في العصور الوسطى.', loreEn: 'Most detailed medieval world atlas.', factAr: 'نقش الإدريسي خريطته الشهيرة على قرص ضخم من الفضة الخالصة.', factEn: 'Al-Idrisi engraved his world map onto a massive silver planisphere.' },
+            { id: 302, year: 1206, yearStr: '1206 CE', art: 'astrolabe', prePlaced: false, ar: 'الجزري: ساعة الفيل', en: 'Al-Jazari: Elephant Clock', subAr: 'ديار بكر • الهندسة', subEn: 'Diyarbakir • Engineering', loreAr: 'ابتكر آليات ميكانيكية وهيدروليكية متقدمة.', loreEn: 'Pioneered mechanical gears and water-powered automata.', factAr: 'جمعت ساعة الفيل رموزاً ثقافية من الهند والصين ومصر واليونان والعالم الإسلامي.', factEn: 'The Elephant Clock combined engineering motifs from five different civilizations.' },
+            { id: 303, year: 1242, yearStr: '1242 CE', art: 'surgery', prePlaced: false, ar: 'ابن النفيس: الدورة الدموية', en: 'Ibn al-Nafis: Circulation', subAr: 'القاهرة • التشريح', subEn: 'Cairo • Anatomy', loreAr: 'أول من وصف الدورة الدموية الصغرى في الرئتين.', loreEn: 'First to describe pulmonary blood circulation.', factAr: 'سبق ابن النفيس الأوروبيين في اكتشاف الدورة الدموية الصغرى بنحو 300 عام.', factEn: 'Ibn al-Nafis described pulmonary circulation 300 years before European anatomists.' },
+            { id: 304, year: 1355, yearStr: '1355 CE', art: 'flight', prePlaced: true, ar: 'ابن بطوطة: تحفة النظار', en: 'Ibn Battuta: Rihla', subAr: 'طنجة • الرحلات', subEn: 'Tangier • Voyages', loreAr: 'رحلة امتدت 29 عاماً عبر ثلاث قارات.', loreEn: '29-year journey spanning three continents.', factAr: 'قطع ابن بطوطة نحو 117,000 كيلومتر، أي ثلاثة أضعاف رحلة ماركو بولو.', factEn: 'Ibn Battuta traveled roughly 117,000 km—nearly three times Marco Polo’s distance.' },
+            { id: 305, year: 1490, yearStr: '1490 CE', art: 'wisdom', prePlaced: false, ar: 'ابن ماجد: الفوائد في أصول البحر', en: 'Ibn Majid: Sea Navigation', subAr: 'جلفار • الملاحة', subEn: 'Julfar • Navigation', loreAr: 'جمع علوم البحار والنجوم في كتاب الفوائد.', loreEn: 'Codified Indian Ocean navigation and star lore.', factAr: 'لُقّب بـ «أسد البحر» وألّف أكثر من 40 كتاباً وأرجوزة في الملاحة.', factEn: 'Known as the "Lion of the Sea," Ibn Majid wrote over 40 navigation treatises.' }
+          ]
+        },
+        {
+          id: 4, stars: 0,
+          titleAr: 'الفصل 04: المراصد والنجوم', titleEn: 'Ch 04: Observatories & Star Charts',
+          era: '880 – 1450 CE',
+          markers: ['880 CE', '1020 CE', '1260 CE', '1350 CE', '1450 CE'],
+          storyAr: 'تسابقت المراصد من الرقة ومراغة إلى سمرقند في حساب طول السنة الشمسية ورسم مسارات الكواكب.',
+          storyEn: 'From Raqqa and Maragha to Samarkand, astronomers refined the solar year and planetary models.',
+          factAr: 'أثبتت مريم الإسطرلابية براعتها في صناعة الإسطرلابات المعقدة في حلب بالقرن العاشر.',
+          factEn: 'Al-Ijliya (Mariam al-Asturlabi) crafted precision astrolabes in 10th-century Aleppo.',
+          adv: 'samarkand',
+          cards: [
+            { id: 401, year: 900, yearStr: '900 CE', art: 'astrolabe', prePlaced: true, ar: 'البتاني: الزيج الصابئ', en: 'Al-Battani: Sabian Zij', subAr: 'الرقة • الفلك', subEn: 'Raqqa • Astronomy', loreAr: 'حسب طول السنة الشمسية بدقة لا تخطئ إلا بدقيقتين.', loreEn: 'Calculated the solar year within 2 minutes of modern accuracy.', factAr: 'استشهد كوبرنيكوس بأرصاد البتاني أكثر من 23 مرة في كتابه الشهير.', factEn: 'Copernicus cited Al-Battani’s astronomical tables over 23 times.' },
+            { id: 402, year: 950, yearStr: '950 CE', art: 'astrolabe', prePlaced: false, ar: 'مريم الإسطرلابية', en: 'Mariam al-Asturlabi', subAr: 'حلب • الفلك', subEn: 'Aleppo • Instruments', loreAr: 'طورت صناعة الإسطرلابات الدقيقة في بلاط سيف الدولة.', loreEn: 'Mastered complex astrolabe engineering in 10th-century Aleppo.', factAr: 'كان الإسطرلاب يعمل كحاسوب فلكي محمول لتحديد الوقت والقبلة والملاحة.', factEn: 'Astrolabes functioned as handheld analog computers for time and navigation.' },
+            { id: 403, year: 1261, yearStr: '1261 CE', art: 'optics', prePlaced: false, ar: 'نصير الدين الطوسي: مرصد مراغة', en: 'Al-Tusi: Maragha Observatory', subAr: 'مراغة • الهندسة الفلكية', subEn: 'Maragha • Planetary Motion', loreAr: 'ابتكر «مزدوجة الطوسي» لتحويل الحركة الدائرية إلى خطية.', loreEn: 'Invented the Tusi-couple geometric theorem for planetary orbits.', factAr: 'ضم مرصد مراغة مكتبة فلكية تحتوي على 400,000 مجلد.', factEn: 'The Maragha observatory featured a library of 400,000 scientific volumes.' },
+            { id: 404, year: 1370, yearStr: '1370 CE', art: 'book', prePlaced: true, ar: 'ابن الشاطر: المزولة الشمسية', en: 'Ibn al-Shatir: Sundial', subAr: 'دمشق • التوقيت', subEn: 'Damascus • Timekeeping', loreAr: 'صمم مزولة شمسية ضخمة في الجامع الأموي بدمشق.', loreEn: 'Built a precision polar-axis sundial for Damascus’s Umayyad Mosque.', factAr: 'تطابقت نماذج ابن الشاطر القمرية والكوكبية مع نماذج عصر النهضة لاحقاً.', factEn: 'Ibn al-Shatir’s planetary geometry closely matched later Renaissance models.' },
+            { id: 405, year: 1437, yearStr: '1437 CE', art: 'architecture', prePlaced: false, ar: 'أولغ بك: زيج سلطاني', en: 'Ulugh Beg: Star Catalog', subAr: 'سمرقند • الفلك', subEn: 'Samarkand • Astronomy', loreAr: 'رصد 992 نجماً في مرصد سمرقند العملاق.', loreEn: 'Cataloged 992 stars using Samarkand’s giant marble sextant.', factAr: 'بلغ ارتفاع قوس الرصد في مرصد سمرقند أكثر من 40 متراً تحت الأرض وفوقها.', factEn: 'Samarkand’s marble sextant arc spanned over 40 meters in radius.' }
+          ]
+        },
+        {
+          id: 5, stars: 0,
+          titleAr: 'الفصل 05: أنوار الأندلس وقرطبة', titleEn: 'Ch 05: Lights of Al-Andalus',
+          era: '820 – 1200 CE',
+          markers: ['820 CE', '920 CE', '1020 CE', '1120 CE', '1200 CE'],
+          storyAr: 'في الأندلس، امتزجت الموسيقى والعمارة والفلسفة والطب لتصنع واحدة من أزهى الحضارات الأوروبية والمتوسطية.',
+          storyEn: 'In Al-Andalus, music, urban engineering, philosophy, and clinical medicine illuminated Europe.',
+          factAr: 'أدخل زرياب في قرطبة نظام الوجبات الثلاث، ومعجون الأسنان، والعود ذي الأوتار الخمسة.',
+          factEn: 'Ziryab introduced three-course dining, toothpaste, and the fifth string on the oud in Cordoba.',
+          adv: 'cordoba',
+          cards: [
+            { id: 501, year: 822, yearStr: '822 CE', art: 'wisdom', prePlaced: true, ar: 'زرياب: مدرسة قرطبة للموسيقى', en: 'Ziryab: Cordoba Conservatory', subAr: 'قرطبة • الفنون', subEn: 'Cordoba • Culture', loreAr: 'أسس أول معهد موسيقي وأضاف الوتر الخامس للعود.', loreEn: 'Founded Europe’s first music conservatory and refined the oud.', factAr: 'ربط زرياب ألوان الملابس بفصول السنة الأربعة كأسلوب ثقافي في قرطبة.', factEn: 'Ziryab popularized seasonal fashion palettes across 9th-century Cordoba.' },
+            { id: 502, year: 936, yearStr: '936 CE', art: 'architecture', prePlaced: false, ar: 'بناء مدينة الزهراء', en: 'Madinat al-Zahra Built', subAr: 'قرطبة • العمارة', subEn: 'Cordoba • Architecture', loreAr: 'مدينة ملكية مرصوفة ومزودة بقنوات المياه العذبة.', loreEn: 'Palatial city engineered with marble aqueducts and terraced gardens.', factAr: 'كانت شوارع قرطبة مضاءة ليلاً بالمصابيح قبل باريس ولندن بقرون.', factEn: 'Cordoba’s streets had public oil-lamp lighting centuries before London or Paris.' },
+            { id: 503, year: 1080, yearStr: '1080 CE', art: 'astrolabe', prePlaced: false, ar: 'الزرقالي: الساعة المائية بطليطلة', en: 'Al-Zarqali: Water Clocks', subAr: 'طليطلة • الفلك', subEn: 'Toledo • Horology', loreAr: 'ابتكر ساعة مائية تحسب أيام الشهر القمري بدقة.', loreEn: 'Engineered Toledo’s twin water clocks tracking lunar phases.', factAr: 'أثرت «جداول طليطلة» للزرقالي في الملاحة الأوروبية لثلاثة قرون.', factEn: 'Al-Zarqali’s Toledan Tables guided European astronomers for 300 years.' },
+            { id: 504, year: 1150, yearStr: '1150 CE', art: 'surgery', prePlaced: true, ar: 'ابن زهر: التيسير في المداواة', en: 'Ibn Zuhr: Experimental Medicine', subAr: 'إشبيلية • الطب', subEn: 'Seville • Medicine', loreAr: 'أول من اختبر الإجراءات الجراحية على الحيوانات قبل الإنسان.', loreEn: 'Pioneered animal testing before human surgical procedures.', factAr: 'وصف ابن زهر التهاب التامور والطفيليات الجلدية بدقة سريرية مبكرة.', factEn: 'Ibn Zuhr was the first to describe pericarditis and scabies mites clinically.' },
+            { id: 505, year: 1180, yearStr: '1180 CE', art: 'book', prePlaced: false, ar: 'ابن رشد: تهافت التهافت', en: 'Ibn Rushd (Averroes)', subAr: 'قرطبة • الفلسفة', subEn: 'Cordoba • Philosophy', loreAr: 'جمع بين الفلسفة العقلانية والطب في شروحات أرسطو.', loreEn: 'Bridged rational philosophy and medicine in Cordoba.', factAr: 'أثارت شروحات ابن رشد حركة فكرية كبرى في جامعات باريس وبولونيا.', factEn: 'Averroes’s commentaries sparked major philosophical debates in medieval Paris.' }
+          ]
+        },
+        {
+          id: 6, stars: 0,
+          titleAr: 'الفصل 06: الورق والمكتبات والعمارة', titleEn: 'Ch 06: Paper, Libraries & Architecture',
+          era: '750 – 1400 CE',
+          markers: ['750 CE', '880 CE', '1000 CE', '1230 CE', '1400 CE'],
+          storyAr: 'من صناعة الورق في سمرقند إلى المكتبات والمدارس الكبرى ومقدمة ابن خلدون في علم الاجتماع.',
+          storyEn: 'From Samarkand’s paper revolution to grand libraries, madrasas, and Ibn Khaldun’s sociology.',
+          factAr: 'انتشر الورق من سمرقند وبغداد إلى الأندلس ومنها إلى أوروبا بديلاً أوفر من الرق والبردي.',
+          factEn: 'Paper-making spread from Samarkand and Baghdad to Al-Andalus, transforming book culture.',
+          adv: 'library',
+          cards: [
+            { id: 601, year: 751, yearStr: '751 CE', art: 'book', prePlaced: true, ar: 'صناعة الورق في سمرقند', en: 'Samarkand Paper Mills', subAr: 'سمرقند • النشر', subEn: 'Samarkand • Publishing', loreAr: 'بداية ثورة الكتب والمخطوطات في العالم الإسلامي.', loreEn: 'Sparked a massive manuscript and book-making revolution.', factAr: 'أدى توفر الورق إلى ظهور سوق الوراقين في بغداد الذي ضم أكثر من مئة دكان.', factEn: 'Affordable paper created Baghdad’s famous Bookmakers’ Street with over 100 shops.' },
+            { id: 602, year: 879, yearStr: '879 CE', art: 'architecture', prePlaced: false, ar: 'جامع أحمد بن طولون', en: 'Ibn Tulun Mosque', subAr: 'القاهرة • العمارة', subEn: 'Cairo • Architecture', loreAr: 'تحفة معمارية بمئذنة ملوية فريدة وعقود مدببة.', loreEn: 'Architectural landmark featuring pointed arches and a spiral minaret.', factAr: 'تأثرت العقود المدببة في العمارة القوطية الأوروبية بنماذج العمارة الإسلامية.', factEn: 'Pointed arches in Islamic architecture later influenced European Gothic cathedrals.' },
+            { id: 603, year: 1005, yearStr: '1005 CE', art: 'wisdom', prePlaced: false, ar: 'دار الحكمة في القاهرة', en: 'Cairo Dar al-Hikma', subAr: 'القاهرة • المكتبات', subEn: 'Cairo • Libraries', loreAr: 'مكتبة عامة مجانية وفرت الورق والأقلام والحبر للباحثين.', loreEn: 'Public academy offering free paper, pens, and ink to all scholars.', factAr: 'كان بإمكان أي قارئ الدخول مجاناً واستعارة المخطوطات والنسخ منها.', factEn: 'Visitors could freely borrow manuscripts and receive complimentary writing supplies.' },
+            { id: 604, year: 1233, yearStr: '1233 CE', art: 'architecture', prePlaced: true, ar: 'المدرسة المستنصرية', en: 'Mustansiriya Madrasa', subAr: 'بغداد • التعليم', subEn: 'Baghdad • Education', loreAr: 'جامعة متكاملة ضمت مستشفى وساعة فلكية وسكناً للطلاب.', loreEn: 'Integrated university with a hospital, astronomical clock, and student housing.', factAr: 'قدمت المدرسة المستنصرية منحاً دراسية ووجبات يومية مجانية لطلابها.', factEn: 'Mustansiriya provided free tuition, medical care, and daily meals to students.' },
+            { id: 605, year: 1377, yearStr: '1377 CE', art: 'book', prePlaced: false, ar: 'ابن خلدون: المقدمة', en: 'Ibn Khaldun: Muqaddimah', subAr: 'تونس • العمران', subEn: 'Tunis • Sociology', loreAr: 'أسس علم الاجتماع وفلسفة التاريخ والعمران البشري.', loreEn: 'Founded sociology, historiography, and economic cycle theory.', factAr: 'وصف ابن خلدون علاقة الضرائب بالإنتاج الاقتصادي في نظريته الشهيرة.', factEn: 'Ibn Khaldun analyzed how taxation rates influence economic productivity.' }
+          ]
+        }
+      ];
+
+      // Load persisted progress if available
+      var saved = {};
+      try { saved = JSON.parse(localStorage.getItem('alMizanProgress') || '{}'); } catch (e) {}
+      if (saved.stars) {
+        chapters.forEach(function (ch) { if (saved.stars[ch.id]) ch.stars = saved.stars[ch.id]; });
+      }
+
+      var params = new URLSearchParams(window.location.search);
+      var reqCh = parseInt(params.get('chapter') || '1', 10);
+      var startCh = chapters.find(function (c) { return c.id === reqCh; }) || chapters[0];
+
+      var activeChapter = startCh;
+      var slots = [];
+      var hand = [];
+      var selectedCardId = null;
+      var score = typeof saved.score === 'number' ? saved.score : 2450;
+      var streak = typeof saved.streak === 'number' ? saved.streak : 4;
+      var advTriggered = false;
+      var historianMode = false;
+      var elapsedSeconds = 0;
+      var timerInterval = null;
+      var factIdx = 0;
+
+      function saveProgress() {
+        var starMap = {};
+        chapters.forEach(function (ch) { starMap[ch.id] = ch.stars; });
+        try {
+          localStorage.setItem('alMizanProgress', JSON.stringify({ score: score, streak: streak, stars: starMap }));
+        } catch (e) {}
+      }
+
+      function formatTime(sec) {
+        var m = Math.floor(sec / 60);
+        var s = sec % 60;
+        return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+      }
+
+      function startTimer() {
+        clearInterval(timerInterval);
+        elapsedSeconds = 0;
+        document.getElementById('hudTimer').textContent = (lang === 'ar' ? 'الوقت: ' : 'TIME: ') + '00:00';
+        timerInterval = setInterval(function () {
+          var anyModalOpen = !document.getElementById('storyModal').hidden ||
+            !document.getElementById('adventureModal').hidden ||
+            !document.getElementById('resultModal').hidden;
+          if (!anyModalOpen) {
+            elapsedSeconds += 1;
+            document.getElementById('hudTimer').textContent = (lang === 'ar' ? 'الوقت: ' : 'TIME: ') + formatTime(elapsedSeconds);
+          }
+        }, 1000);
+      }
+
+      function getAllFacts() {
+        var list = [];
+        chapters.forEach(function (ch) {
+          list.push({ ar: ch.factAr, en: ch.factEn });
+          ch.cards.forEach(function (c) { list.push({ ar: c.factAr, en: c.factEn }); });
+        });
+        return list;
+      }
+      var allFacts = getAllFacts();
+
+      function renderFactStrip() {
+        var f = allFacts[factIdx % allFacts.length];
+        document.getElementById('factStripText').textContent = (lang === 'ar' ? 'هل تعلم؟ ' : 'Did you know? ') + (lang === 'ar' ? f.ar : f.en);
+      }
+
+      var misplacedSet = {};
+
+      function initChapter(ch) {
+        activeChapter = ch;
+        advTriggered = false;
+        selectedCardId = null;
+        misplacedSet = {};
+        var sorted = ch.cards.slice().sort(function (a, b) { return a.year - b.year; });
+        slots = sorted.map(function (c) { return c.prePlaced ? c : null; });
+        hand = ch.cards.filter(function (c) { return !c.prePlaced; });
+        if (hand.length > 0) selectedCardId = hand[0].id;
+        startTimer();
+        renderAll();
+      }
+
+      function showToast(msg) {
+        var el = document.getElementById('mizanToast');
+        el.textContent = msg;
+        el.hidden = false;
+        clearTimeout(el._t);
+        el._t = setTimeout(function () { el.hidden = true; }, 2600);
+      }
+
+      function getMultiplier() {
+        if (streak >= 6) return 3;
+        if (streak >= 3) return 2;
+        return 1;
+      }
+
+      function renderAll() {
+        document.getElementById('hudChapter').textContent = lang === 'ar' ? activeChapter.titleAr : activeChapter.titleEn;
+        document.getElementById('hudEra').textContent = activeChapter.era;
+        document.getElementById('hudScore').textContent = (lang === 'ar' ? 'النقاط: ' : 'SCORE: ') + score.toLocaleString() + ' XP';
+        document.getElementById('hudStreak').textContent = (lang === 'ar' ? 'السلسلة: ' : 'STREAK: ') + streak + ' 🔥 (×' + getMultiplier() + ')';
+        var placedCount = slots.filter(Boolean).length;
+        document.getElementById('hudPlaced').textContent = (lang === 'ar' ? 'البطاقات: ' : 'CARDS: ') + placedCount + ' / ' + slots.length;
+        document.getElementById('handCountBadge').textContent = hand.length + (lang === 'ar' ? ' متبقية' : ' LEFT');
+        document.getElementById('goalPillText').textContent = lang === 'ar'
+          ? ('الهدف: رتب ' + slots.length + ' اكتشافات من العصر الذهبي')
+          : ('Goal: Order ' + slots.length + ' Golden Age discoveries');
+        document.getElementById('hudTimer').textContent = (lang === 'ar' ? 'الوقت: ' : 'TIME: ') + formatTime(elapsedSeconds);
+
+        var dotsEl = document.getElementById('chapterDots');
+        if (dotsEl) {
+          dotsEl.innerHTML = '';
+          chapters.forEach(function (ch) {
+            var dot = document.createElement('button');
+            dot.type = 'button';
+            dot.title = lang === 'ar' ? ch.titleAr : ch.titleEn;
+            dot.className = 'w-6 h-6 rounded-full font-mono text-label-sm font-bold transition-all ' +
+              (ch.id === activeChapter.id
+                ? 'bg-light-primary text-light-on-primary ring-2 ring-accent'
+                : (ch.stars > 0 ? 'bg-success text-light-on-primary' : 'bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:border-accent'));
+            dot.textContent = ch.id;
+            dot.addEventListener('click', function () {
+              initChapter(ch);
+              openStory();
+            });
+            dotsEl.appendChild(dot);
+          });
+        }
+
+        var hBtn = document.getElementById('historianModeBtn');
+        var hLbl = document.getElementById('historianModeLabel');
+        hLbl.textContent = historianMode ? i18n[lang].historianOn : i18n[lang].historianOff;
+        hBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full border ' +
+          (historianMode ? 'border-accent bg-accent/25 text-light-on-secondary-container font-bold' : 'border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-accent');
+
+        var hintBtn = document.getElementById('hintBtn');
+        hintBtn.disabled = historianMode;
+        hintBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm shadow-sm ' +
+          (historianMode ? 'opacity-45 cursor-not-allowed' : 'hover:border-accent');
+
+        renderFactStrip();
+
+        // Era markers
+        var markersEl = document.getElementById('eraMarkers');
+        markersEl.innerHTML = '';
+        activeChapter.markers.forEach(function (m) {
+          var s = document.createElement('span');
+          s.textContent = m;
+          markersEl.appendChild(s);
+        });
+
+        // Hand Cards
+        var handEl = document.getElementById('handGrid');
+        handEl.innerHTML = '';
+        if (hand.length === 0) {
+          var emptyMsg = document.createElement('div');
+          emptyMsg.className = 'col-span-full rounded-xl bg-light-surface-container-low border border-accent/60 p-6 text-center font-title text-title-md text-success';
+          emptyMsg.textContent = lang === 'ar' ? 'وضعت جميع البطاقات! اضغط «تحقق من الترتيب» الآن.' : 'All cards placed! Press CHECK TIMELINE now.';
+          handEl.appendChild(emptyMsg);
+        } else {
+          hand.forEach(function (c, hIdx) {
+            var isSel = c.id === selectedCardId;
+            var card = document.createElement('button');
+            card.type = 'button';
+            card.draggable = true;
+            card.className = 'rounded-xl bg-light-surface-container-lowest p-2.5 text-center flex flex-col gap-2 transition-all relative ' +
+              (isSel ? 'border-2 border-light-primary ring-2 ring-accent shadow-lg -translate-y-0.5' : 'border border-light-outline-variant hover:border-accent hover:-translate-y-0.5 shadow-sm');
+            card.innerHTML =
+              '<span class="absolute top-2 start-2 z-10 w-5 h-5 rounded-full bg-light-surface-container-lowest/90 border border-light-outline-variant font-mono text-label-sm text-light-on-surface flex items-center justify-center shadow-sm">' + (hIdx + 1) + '</span>' +
+              '<div class="w-full h-28 rounded-lg overflow-hidden border border-accent/50 bg-light-surface-container-low">' + getCardArt(c.art) + '</div>' +
+              '<div class="font-title text-title-md text-light-on-surface leading-tight">' + c[lang] + '</div>' +
+              '<div class="font-label text-label-sm text-light-on-surface-variant">' + (lang === 'ar' ? c.subAr : c.subEn) + '</div>';
+            card.addEventListener('click', function () {
+              selectedCardId = c.id;
+              renderAll();
+            });
+            card.addEventListener('dragstart', function () {
+              selectedCardId = c.id;
+            });
+            handEl.appendChild(card);
+          });
+        }
+
+        // Timeline Nodes Bar + Slots
+        var nodesBar = document.getElementById('timelineNodesBar');
+        var slotsEl = document.getElementById('timelineSlots');
+        nodesBar.innerHTML = '';
+        slotsEl.innerHTML = '';
+
+        slots.forEach(function (c, idx) {
+          var isErr = !!misplacedSet[idx];
+          var pin = document.createElement('div');
+          pin.className = 'w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-bold shadow-sm ' +
+            (isErr ? 'bg-light-error text-light-on-error' : (c ? 'bg-success text-light-on-primary' : 'bg-light-surface-container-lowest border-2 border-accent text-light-secondary'));
+          pin.textContent = isErr ? '!' : (c ? '✓' : (idx + 1));
+          nodesBar.appendChild(pin);
+
+          var slot = document.createElement('div');
+          if (c) {
+            slot.className = 'rounded-xl bg-light-surface-container-lowest border-2 ' + (isErr ? 'border-light-error ring-2 ring-light-error/25' : 'border-success') + ' p-2.5 flex flex-col items-center text-center gap-1.5 shadow-sm';
+            slot.innerHTML =
+              '<div class="w-full flex items-center justify-between">' +
+                '<span class="font-mono text-label-sm ' + (isErr ? 'text-light-error' : 'text-success') + ' font-bold">' + (c.prePlaced ? c.yearStr : (isErr ? (lang === 'ar' ? 'خطأ' : 'MOVE') : (lang === 'ar' ? 'موضوعة' : 'PLACED'))) + '</span>' +
+                (!c.prePlaced ? '<button type="button" class="remove-card text-light-on-surface-variant hover:text-light-on-surface text-label-sm font-mono">✕</button>' : '<span class="text-success text-label-sm">★</span>') +
+              '</div>' +
+              '<div class="w-full h-20 rounded-md overflow-hidden border border-accent/50 bg-light-surface-container-low">' + getCardArt(c.art) + '</div>' +
+              '<div class="font-title text-label-lg text-light-on-surface leading-tight">' + c[lang] + '</div>';
+            var remBtn = slot.querySelector('.remove-card');
+            if (remBtn) {
+              remBtn.addEventListener('click', function () {
+                slots[idx] = null;
+                delete misplacedSet[idx];
+                hand.push(c);
+                selectedCardId = c.id;
+                renderAll();
+              });
+            }
+          } else {
+            slot.className = 'rounded-xl bg-light-surface border-2 border-dashed ' + (selectedCardId ? 'border-light-primary bg-accent/10 cursor-pointer hover:bg-accent/20' : 'border-accent') + ' p-3 flex flex-col items-center justify-center text-center gap-1 min-h-[140px] transition-colors';
+            slot.innerHTML =
+              '<span class="material-symbols-outlined text-accent text-[22px]">add_circle</span>' +
+              '<span class="font-label text-label-sm text-light-on-surface font-bold">' + (lang === 'ar' ? 'ضع البطاقة هنا' : 'DROP HERE') + '</span>';
+            slot.addEventListener('click', function () { placeSelectedInSlot(idx); });
+            slot.addEventListener('dragover', function (e) { e.preventDefault(); });
+            slot.addEventListener('dragenter', function () { slot.classList.add('bg-accent/25'); });
+            slot.addEventListener('dragleave', function () { slot.classList.remove('bg-accent/25'); });
+            slot.addEventListener('drop', function (e) { e.preventDefault(); slot.classList.remove('bg-accent/25'); placeSelectedInSlot(idx); });
+          }
+          slotsEl.appendChild(slot);
+        });
+      }
+
+      function placeSelectedInSlot(idx) {
+        if (!selectedCardId) {
+          showToast(lang === 'ar' ? 'اختر بطاقة من الأعلى أولاً!' : 'Select a card from your hand first!');
+          return;
+        }
+        var cardIdx = hand.findIndex(function (x) { return x.id === selectedCardId; });
+        if (cardIdx === -1) return;
+        var card = hand.splice(cardIdx, 1)[0];
+        slots[idx] = card;
+        delete misplacedSet[idx];
+        selectedCardId = hand.length > 0 ? hand[0].id : null;
+        renderAll();
+
+        var placedCount = slots.filter(Boolean).length;
+        if (!advTriggered && placedCount >= 4 && activeChapter.adv) {
+          advTriggered = true;
+          openAdventure(activeChapter.adv);
+        }
+      }
+
+      function openAdventure(key) {
+        var adv = adventures[key];
+        if (!adv) return;
+        document.getElementById('advIcon').textContent = adv.icon;
+        document.getElementById('advTitle').textContent = lang === 'ar' ? adv.titleAr : adv.titleEn;
+        document.getElementById('advDesc').textContent = lang === 'ar' ? adv.descAr : adv.descEn;
+        var wrap = document.getElementById('advChoices');
+        wrap.innerHTML = '';
+        adv.choices.forEach(function (ch) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'w-full text-start px-4 py-3 rounded-xl bg-light-surface-container-low border border-light-outline-variant hover:border-accent font-label text-label-sm text-light-on-surface';
+          b.textContent = lang === 'ar' ? ch.labelAr : ch.labelEn;
+          b.addEventListener('click', function () {
+            score += ch.xp;
+            streak += ch.streak;
+            saveProgress();
+            document.getElementById('adventureModal').hidden = true;
+            renderAll();
+            showToast('+' + ch.xp + ' XP');
+          });
+          wrap.appendChild(b);
+        });
+        document.getElementById('adventureModal').hidden = false;
+      }
+
+      document.getElementById('resetBtn').addEventListener('click', function () {
+        initChapter(activeChapter);
+        showToast(lang === 'ar' ? 'تمت إعادة ضبط الفصل' : 'Chapter reset');
+      });
+
+      document.getElementById('checkBtn').addEventListener('click', function () {
+        if (slots.some(function (s) { return !s; })) {
+          showToast(lang === 'ar' ? 'أكمل وضع جميع البطاقات على خط الزمن أولاً!' : 'Place all remaining cards on the timeline first!');
+          return;
+        }
+        var sorted = activeChapter.cards.slice().sort(function (a, b) { return a.year - b.year; });
+        misplacedSet = {};
+        var ok = true;
+        slots.forEach(function (s, idx) {
+          if (s.id !== sorted[idx].id) {
+            ok = false;
+            if (!s.prePlaced) misplacedSet[idx] = true;
+          }
+        });
+        if (ok) {
+          var mult = getMultiplier();
+          var speedBonus = elapsedSeconds < 60 ? 150 : 0;
+          var modeBonus = historianMode ? 250 : 0;
+          var earned = (500 * mult) + speedBonus + modeBonus;
+          score += earned;
+          streak += 1;
+          activeChapter.stars = 3;
+          saveProgress();
+          renderAll();
+          document.getElementById('resTitle').textContent = lang === 'ar' ? 'أحسنت! خط الزمن صحيح ★★★' : 'Timeline Verified! ★★★';
+          document.getElementById('resDesc').textContent = lang === 'ar'
+            ? ('أتممت «' + activeChapter.titleAr + '» في ' + formatTime(elapsedSeconds) + ' • +' + earned + ' XP')
+            : ('Completed "' + activeChapter.titleEn + '" in ' + formatTime(elapsedSeconds) + ' • +' + earned + ' XP');
+          document.getElementById('resFact').textContent = lang === 'ar' ? activeChapter.factAr : activeChapter.factEn;
+          document.getElementById('resultModal').hidden = false;
+        } else {
+          streak = 0;
+          saveProgress();
+          renderAll();
+          showToast(lang === 'ar' ? 'البطاقات المحددة بالأحمر في غير موضعها — اضغط ✕ لإعادتها.' : 'Red-marked cards are out of order — click ✕ to move.');
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key >= '1' && e.key <= '3') {
+          var idx = parseInt(e.key, 10) - 1;
+          if (hand[idx]) { selectedCardId = hand[idx].id; renderAll(); }
+        } else if (e.key === 'Enter' && document.getElementById('storyModal').hidden && document.getElementById('adventureModal').hidden && document.getElementById('resultModal').hidden) {
+          document.getElementById('checkBtn').click();
+        }
+      });
+
+      document.getElementById('hintBtn').addEventListener('click', function () {
+        if (historianMode) return;
+        var card = hand.find(function (c) { return c.id === selectedCardId; }) || hand[0];
+        if (!card) {
+          showToast(lang === 'ar' ? 'اضغط على تحقق من الترتيب!' : 'Press Check Timeline!');
+          return;
+        }
+        showToast(lang === 'ar'
+          ? ('تلميح: «' + card.ar + '» كان حوالي عام ' + Math.floor(card.year / 50) * 50 + ' م')
+          : ('Hint: "' + card.en + '" occurred around ' + Math.floor(card.year / 50) * 50 + ' CE'));
+      });
+
+      document.getElementById('revealBtn').addEventListener('click', function () {
+        var card = hand.find(function (c) { return c.id === selectedCardId; }) || slots.find(Boolean);
+        if (!card) return;
+        document.getElementById('infoTitle').textContent = card[lang];
+        document.getElementById('infoMeta').textContent = (lang === 'ar' ? card.subAr : card.subEn) + (card.prePlaced ? ' • ' + card.yearStr : '');
+        document.getElementById('infoBody').textContent = lang === 'ar' ? card.loreAr : card.loreEn;
+        document.getElementById('infoFact').textContent = lang === 'ar' ? card.factAr : card.factEn;
+        document.getElementById('infoModal').hidden = false;
+      });
+      document.getElementById('closeInfoBtn').addEventListener('click', function () {
+        document.getElementById('infoModal').hidden = true;
+      });
+
+      document.getElementById('historianModeBtn').addEventListener('click', function () {
+        historianMode = !historianMode;
+        renderAll();
+        showToast(historianMode
+          ? (lang === 'ar' ? 'تحدي المؤرخ مُفعّل: التلميحات معطلة مقابل +250 XP' : 'Historian Mode ON: No hints, +250 XP bonus')
+          : (lang === 'ar' ? 'تمت العودة للوضع العادي' : 'Standard Mode restored'));
+      });
+
+      document.getElementById('nextFactBtn').addEventListener('click', function () {
+        factIdx = (factIdx + 1) % allFacts.length;
+        renderFactStrip();
+      });
+
+      function openStory() {
+        document.getElementById('storyChapterTag').textContent = (lang === 'ar' ? 'الفصل 0' : 'CHAPTER 0') + activeChapter.id;
+        document.getElementById('storyTitle').textContent = lang === 'ar' ? activeChapter.titleAr : activeChapter.titleEn;
+        document.getElementById('storyBody').textContent = lang === 'ar' ? activeChapter.storyAr : activeChapter.storyEn;
+        document.getElementById('storyFact').textContent = lang === 'ar' ? activeChapter.factAr : activeChapter.factEn;
+        document.getElementById('storyModal').hidden = false;
+      }
+      document.getElementById('openStoryBtn').addEventListener('click', openStory);
+      document.getElementById('closeStoryBtn').addEventListener('click', function () { document.getElementById('storyModal').hidden = true; });
+      document.getElementById('startChapterBtn').addEventListener('click', function () { document.getElementById('storyModal').hidden = true; });
+
+      document.getElementById('resRetryBtn').addEventListener('click', function () {
+        document.getElementById('resultModal').hidden = true;
+        initChapter(activeChapter);
+      });
+      document.getElementById('resNextBtn').addEventListener('click', function () {
+        document.getElementById('resultModal').hidden = true;
+        var nextI = (chapters.indexOf(activeChapter) + 1) % chapters.length;
+        initChapter(chapters[nextI]);
+        openStory();
+      });
+
+      document.getElementById('langToggleBtn').addEventListener('click', function () {
+        lang = lang === 'ar' ? 'en' : 'ar';
+        document.documentElement.lang = lang;
+        document.getElementById('appRoot').dir = lang === 'ar' ? 'rtl' : 'ltr';
+        document.getElementById('langToggleLabel').textContent = lang === 'ar' ? 'EN' : 'عربي';
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          var k = el.getAttribute('data-i18n');
+          if (i18n[lang][k]) el.textContent = i18n[lang][k];
+        });
+        renderAll();
+      });
+
+      initChapter(activeChapter);
+    })();
+  </script>
+
+
+</body></html>

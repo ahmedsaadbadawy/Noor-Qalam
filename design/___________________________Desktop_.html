@@ -1,0 +1,617 @@
+<!DOCTYPE html><html lang="ar"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نور وقلم — اختر لعبتك أو رحلة التعلم</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="4d5fa7321c750ac3===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D2A444',
+        'success': '#1B6B46',
+        'on-success': '#FFFFFF',
+        'light-primary': '#004043',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F595C',
+        'light-on-primary-container': '#8ECED1',
+        'light-secondary': '#7B5900',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FCCA66',
+        'light-on-secondary-container': '#412D00',
+        'light-tertiary': '#2A395A',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#415072',
+        'light-on-tertiary-container': '#D9E2FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF9F1',
+        'light-on-background': '#1C1C17',
+        'light-surface': '#FDF9F1',
+        'light-surface-dim': '#DDDAD2',
+        'light-surface-bright': '#FDF9F1',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7F3EB',
+        'light-surface-container': '#F1EDE6',
+        'light-surface-container-high': '#ECE8E0',
+        'light-surface-container-highest': '#E6E2DA',
+        'light-on-surface': '#1C1C17',
+        'light-surface-variant': '#DBE4E4',
+        'light-on-surface-variant': '#3F4849',
+        'light-outline': '#6F7979',
+        'light-outline-variant': '#BFC8C8',
+        'light-inverse-surface': '#31302B',
+        'light-inverse-on-surface': '#F4F0E8',
+        'light-inverse-primary': '#92D1D4',
+        'dark-primary': '#92D1D4',
+        'dark-on-primary': '#003739',
+        'dark-primary-container': '#0F595C',
+        'dark-on-primary-container': '#8ECED1',
+        'dark-secondary': '#F0BF5C',
+        'dark-on-secondary': '#412D00',
+        'dark-secondary-container': '#8A6400',
+        'dark-on-secondary-container': '#FFE9C6',
+        'dark-tertiary': '#B7C6EE',
+        'dark-on-tertiary': '#213050',
+        'dark-tertiary-container': '#415072',
+        'dark-on-tertiary-container': '#D9E2FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#14130F',
+        'dark-on-background': '#E6E2DA',
+        'dark-surface': '#14130F',
+        'dark-surface-dim': '#14130F',
+        'dark-surface-bright': '#3A3934',
+        'dark-surface-container-lowest': '#0F0E0A',
+        'dark-surface-container-low': '#1C1C17',
+        'dark-surface-container': '#20201B',
+        'dark-surface-container-high': '#2B2A25',
+        'dark-surface-container-highest': '#363530',
+        'dark-on-surface': '#E6E2DA',
+        'dark-surface-variant': '#3F4849',
+        'dark-on-surface-variant': '#BFC8C8',
+        'dark-outline': '#899393',
+        'dark-outline-variant': '#3F4849',
+        'dark-inverse-surface': '#E6E2DA',
+        'dark-inverse-on-surface': '#31302B',
+        'dark-inverse-primary': '#24686B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Amiri"', 'sans-serif'],
+        'headline': ['"Amiri"', 'sans-serif'],
+        'title': ['"Cairo"', 'sans-serif'],
+        'body': ['"Cairo"', 'sans-serif'],
+        'label': ['"Cairo"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '54px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div id="appRoot" dir="rtl" class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation Shell -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 shrink-0 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">auto_awesome</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-headline text-title-lg text-light-on-surface leading-tight" data-i18n="brandName" data-design-text-token="title-lg">نور وقلم</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant hidden sm:inline" data-i18n="brandSub" data-design-text-token="label-sm">بوابة الألعاب والتعلّم التفاعلي</span>
+          </div>
+        </div>
+
+        <nav class="hidden md:flex items-center gap-6" aria-label="Primary navigation">
+          <a href="#catalog" class="font-label text-label-lg text-light-primary border-b-2 border-light-primary py-1" data-i18n="navExplore" data-design-text-token="label-lg">المكتبة</a>
+          <a href="../desert-run/DesertRunDesktop.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change" data-i18n="navFeatured" data-design-text-token="label-lg">عدّاء الصحراء</a>
+        </nav>
+
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container tabular-nums">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">stars</span>
+            <span class="font-label text-label-sm" data-i18n="xpBadge" data-design-text-token="label-sm">2,450 نقطة</span>
+          </span>
+
+          <button id="langToggleBtn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-lg hover:bg-light-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">translate</span>
+            <span id="langToggleLabel" data-design-text-token="label-lg">EN</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-6 py-8 flex flex-col gap-10">
+
+      <!-- Hero Spotlight -->
+      <section class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 flex flex-col gap-4">
+          <div class="flex items-center gap-2">
+            <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-3 py-1 rounded-full bg-light-primary-container text-light-on-primary-container">
+              <span class="font-label text-label-sm" data-i18n="heroBadge" data-design-text-token="label-sm">التجربة المميزة • تحكّم بالشخصية</span>
+            </span>
+          </div>
+
+          <h1 class="font-display text-display-lg text-light-on-surface text-balance" data-i18n="heroTitle" data-design-text-token="display-lg">
+            اختر لعبتك أو مسار التعلّم الذي يناسبك
+          </h1>
+
+          <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty" data-i18n="heroDesc" data-design-text-token="body-lg">
+            ثماني تجارب تفاعلية تجمع بين المغامرات الحركية، ألغاز الضوء، استوديوهات الخط العربي، والخرائط التاريخية—جاهزة للعب والتعلّم باللغتين العربية والإنجليزية.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <a href="../desert-run/DesertRunDesktop.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_arrow</span>
+              <span data-i18n="heroCtaPrimary" data-design-text-token="label-lg">العب عدّاء الصحراء الآن</span>
+            </a>
+
+            <a href="#catalog" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-lg hover:bg-light-surface-container transition-colors duration-state-change">
+              <span data-i18n="heroCtaSecondary" data-design-text-token="label-lg">تصفح جميع التجارب (8)</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="relative rounded-lg overflow-hidden border border-light-outline-variant bg-light-surface-container">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDzoAoXV-5b2OiP24qnmid63OJAoh5BKzSDGF-FJXB6Cp2aUIXZFsm8CjhmY13TZZUudP4f9tvNZqbAMNGozTcbSn6Zf0k-KaBRe9ZpQ2IMibxSd1XvG_3TxddpQC4CmKn06Set-f-qLGjZxd-HUVWxtvu6DrXEEXMR_6mq78v5-SGpoX-bBAxmfhGqvmF6dwKpjjE2jC1H78S2GvQZECZxtsnlUbkc1AtBvQoHLZzzFKvwqqVamONdwmE" alt="Desert Run preview" class="w-full aspect-video object-cover" data-stitch-original-src="a0d69813201cb4ad===../../images/thumb_desert_run.jpg">
+            <div class="p-4 flex items-center justify-between gap-3 bg-light-surface-container-lowest border-t border-light-outline-variant">
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-light-on-surface" data-i18n="featuredName" data-design-text-token="title-md">عدّاء الصحراء</span>
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-i18n="featuredHint" data-design-text-token="label-sm">حرّك الشخصية واقفز واجمع الفوانيس</span>
+              </div>
+              <span class="font-mono text-mono-md text-light-secondary tabular-nums" data-design-text-token="mono-md">BEST 24,150</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Filter & Catalog Section -->
+      <section id="catalog" class="flex flex-col gap-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h2 class="font-headline text-headline-lg text-light-on-surface" data-i18n="catalogTitle" data-design-text-token="headline-lg">اختر التجربة</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-i18n="catalogSub" data-design-text-token="body-md">صفّ حسب النوع للوصول السريع إلى الألعاب أو مسارات التعلّم</p>
+          </div>
+
+          <!-- Filter Chips -->
+          <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter experiences">
+            <button type="button" data-filter="all" data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="true" class="filter-chip inline-flex items-center gap-2 px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change">
+              <span data-i18n="filterAll" data-design-text-token="label-lg">الكل (8)</span>
+            </button>
+            <button type="button" data-filter="game" data-component-id="chip-filter-unselected" data-component-type="chip" data-component-variant="filter" aria-pressed="false" class="filter-chip inline-flex items-center gap-2 px-4 py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">stadia_controller</span>
+              <span data-i18n="filterGames" data-design-text-token="label-lg">ألعاب (5)</span>
+            </button>
+            <button type="button" data-filter="learning" data-component-id="chip-filter-unselected" data-component-type="chip" data-component-variant="filter" aria-pressed="false" class="filter-chip inline-flex items-center gap-2 px-4 py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">school</span>
+              <span data-i18n="filterLearning" data-design-text-token="label-lg">تعلّم وإبداع (3)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 8-Card Grid -->
+        <div id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+          <!-- Cards populated by script for clean bilingual switching -->
+        </div>
+      </section>
+    </main>
+
+    <!-- Quick Preview Modal for Experiences -->
+    <div id="previewModal" hidden class="fixed inset-0 z-50 bg-light-inverse-surface/60 flex items-center justify-center p-6">
+      <div class="w-full max-w-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-6 flex flex-col gap-4 shadow-xl">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <span id="modalCategory" class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm"></span>
+            <h3 id="modalTitle" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md"></h3>
+          </div>
+          <button id="closeModalBtn" type="button" aria-label="Close" class="w-9 h-9 rounded-full bg-light-surface-container-low border border-light-outline-variant flex items-center justify-center text-light-on-surface hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <img id="modalImg" src alt class="w-full aspect-video object-cover rounded-lg border border-light-outline-variant">
+        <p id="modalDesc" class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md"></p>
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button id="modalSecondaryBtn" type="button" class="px-4 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant font-label text-label-lg text-light-on-surface" data-i18n="closeBtn" data-design-text-token="label-lg">إغلاق</button>
+          <a id="modalLaunchBtn" href="../desert-run/DesertRunDesktop.html" class="inline-flex items-center gap-2 px-5 py-2 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
+            <span id="modalLaunchText" data-design-text-token="label-lg">ابدأ الآن</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-light-outline-variant bg-light-surface-container-low py-5 px-6">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+        <span class="font-body text-body-md text-light-on-surface-variant" data-i18n="footerCopy" data-design-text-token="body-md">نور وقلم — منصة ألعاب وتعلّم تفاعلية ثنائية اللغة</span>
+        <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-i18n="footerCount" data-design-text-token="label-sm">8 تجارب متاحة</span>
+      </div>
+    </footer>
+  </div>
+
+  <script data-stitch-original-script="a0d69813201cb4ad===../../images/thumb_desert_run.jpg|||47cb27e3e1933fc6===../../images/thumb_noor_light.jpg|||26feafac78ba66ba===../../images/thumb_noor_words.jpg|||7139889245d2fe23===../../images/thumb_qalam_studio.jpg|||7143aafe487c3ade===../../images/thumb_qalam_learn.jpg|||be9ee52bf3905a34===../../images/thumb_qalam_trace.jpg|||5269d15f0918d94b===../../images/thumb_rahmani.jpg|||2ae8c2cc771fdf93===../../images/thumb_al_mizan.jpg">
+    (function () {
+      var lang = 'ar';
+      var activeFilter = 'all';
+
+      var i18n = {
+        ar: {
+          brandName: 'نور وقلم',
+          brandSub: 'بوابة الألعاب والتعلّم التفاعلي',
+          navExplore: 'المكتبة',
+          navFeatured: 'عدّاء الصحراء',
+          xpBadge: '2,450 نقطة',
+          heroBadge: 'التجربة المميزة • تحكّم بالشخصية',
+          heroTitle: 'اختر لعبتك أو مسار التعلّم الذي يناسبك',
+          heroDesc: 'ثماني تجارب تفاعلية تجمع بين المغامرات الحركية، ألغاز الضوء، استوديوهات الخط العربي، والخرائط التاريخية—جاهزة للعب والتعلّم باللغتين العربية والإنجليزية.',
+          heroCtaPrimary: 'العب عدّاء الصحراء الآن',
+          heroCtaSecondary: 'تصفح جميع التجارب (8)',
+          featuredName: 'عدّاء الصحراء',
+          featuredHint: 'حرّك الشخصية واقفز واجمع الفوانيس',
+          catalogTitle: 'اختر التجربة',
+          catalogSub: 'صفّ حسب النوع للوصول السريع إلى الألعاب أو مسارات التعلّم',
+          filterAll: 'الكل (8)',
+          filterGames: 'ألعاب (5)',
+          filterLearning: 'تعلّم وإبداع (3)',
+          closeBtn: 'إغلاق',
+          footerCopy: 'نور وقلم — منصة ألعاب وتعلّم تفاعلية ثنائية اللغة',
+          footerCount: '8 تجارب متاحة'
+        },
+        en: {
+          brandName: 'Noor & Qalam',
+          brandSub: 'Interactive Games & Learning Portal',
+          navExplore: 'Library',
+          navFeatured: 'Desert Run',
+          xpBadge: '2,450 XP',
+          heroBadge: 'Featured • Character Movement',
+          heroTitle: 'Choose Your Game or Learning Journey',
+          heroDesc: 'Eight interactive experiences spanning action runners, light-reflection puzzles, Arabic calligraphy studios, and historical timelines—bilingual in Arabic and English.',
+          heroCtaPrimary: 'Play Desert Run Now',
+          heroCtaSecondary: 'Browse All Experiences (8)',
+          featuredName: 'Desert Run',
+          featuredHint: 'Move your character, jump, and collect lanterns',
+          catalogTitle: 'Choose an Experience',
+          catalogSub: 'Filter by category to jump straight into games or learning studios',
+          filterAll: 'All (8)',
+          filterGames: 'Games (5)',
+          filterLearning: 'Learning & Studio (3)',
+          closeBtn: 'Close',
+          footerCopy: 'Noor & Qalam — Bilingual Interactive Games & Learning',
+          footerCount: '8 Experiences Available'
+        }
+      };
+
+      var items = [
+        {
+          id: 'desert-run',
+          type: 'game',
+          img: 'https://lh3.googleusercontent.com/aida/ALJJyrDzoAoXV-5b2OiP24qnmid63OJAoh5BKzSDGF-FJXB6Cp2aUIXZFsm8CjhmY13TZZUudP4f9tvNZqbAMNGozTcbSn6Zf0k-KaBRe9ZpQ2IMibxSd1XvG_3TxddpQC4CmKn06Set-f-qLGjZxd-HUVWxtvu6DrXEEXMR_6mq78v5-SGpoX-bBAxmfhGqvmF6dwKpjjE2jC1H78S2GvQZECZxtsnlUbkc1AtBvQoHLZzzFKvwqqVamONdwmE',
+          href: '../desert-run/DesertRunDesktop.html',
+          playable: true,
+          ar: {
+            title: 'عدّاء الصحراء',
+            cat: 'لعبة حركة',
+            desc: 'حرّك الفارس والجمل عبر الكثبان الذهبية، اقفز فوق الصخور واجمع الفوانيس المضيئة.',
+            cta: 'ابدأ اللعب'
+          },
+          en: {
+            title: 'Desert Run',
+            cat: 'Action Game',
+            desc: 'Move your camel rider across sunset dunes, leap over rocks, and collect glowing lanterns.',
+            cta: 'Play Now'
+          }
+        },
+        {
+          id: 'noor-light',
+          type: 'game',
+          img: 'https://lh3.googleusercontent.com/aida/ALJJyrCSLWucHAh5Mj_fm9WzA_qlw_vysov9wGFyqyChahMN9kC8pJKUh2KDmI7YJwWbGouwaM9v2Q987oiUdr1C_wiXVxeeh1x14ye6kAqmn30mVGz8r8YQ-ZbxsEo-VZQhQVe6oT0cV9omAb1pN47-W0uTMf9p8XpkYlOdYqjlKjSb2Hy_riaTjl4aIqO8cA-_tpnxVEy9iSEiTZJsgMxicm35Ihkp14W_3VWrQPudbDNEy08vOWTNB2uCu6E',
+          href: '../noor-light/NoorLightDesktop.html',
+          playable: true,
+          ar: {
+            title: 'نور: مسارات الضوء',
+            cat: 'لغز بصري',
+            desc: 'وجّه المرايا والمواشير في الفناء الليلي لإضاءة الفوانيس المعلقة بأقل عدد من الحركات.',
+            cta: 'ابدأ اللعب'
+          },
+          en: {
+            title: 'Noor: Paths of Light',
+            cat: 'Light Puzzle',
+            desc: 'Angle mirrors and prisms in a twilight courtyard to illuminate hanging lanterns.',
+            cta: 'Play Now'
+          }
+        },
+        {
+          id: 'noor-words',
+          type: 'game',
+          img: 'https://lh3.googleusercontent.com/aida/ALJJyrBH9p-QEH4zQ-kl2Che_FGyzeYWVYdYrXRo4gQOQgdLzgoXxY6oRqH5EiRAFjDnbhpCdAiB2iQpfCipQMBJWQ6Quv1j0KWO7GjNuKa1R6GYi4S8iYs0cBL_38IVw96z5wmymrVSCtusEKiTtmXhruljRaoRSh_QeeM1-Q8YkwxqDeQowjKm-PHNjgVau_dJAR4siV0gQkpe03GJyApuKZjGgA9YKm23dWQtdq8goEoU3c_Zhku5HDDiJO4',
+          href: '../noor-words/NoorWordsDesktop.html',
+          playable: true,
+          ar: {
+            title: 'كلمات النور',
+            cat: 'لعبة كلمات',
+            desc: 'ابحث عن الكلمات العربية داخل الشبكة المزخرفة واكشف اللوحة الخطية المخفية.',
+            cta: 'ابدأ اللعب'
+          },
+          en: {
+            title: 'Noor Words',
+            cat: 'Word Search',
+            desc: 'Find Arabic words inside the ornate grid to reveal golden calligraphic medallions.',
+            cta: 'Play Now'
+          }
+        },
+        {
+          id: 'qalam-studio',
+          type: 'learning',
+          img: 'https://lh3.googleusercontent.com/aida/ALJJyrAnNRyuYeLA6KhqC28v8IbMnp0Cqk2Zs77Jie2piOsoKBEhLE4XDCIBAv8PCHkeOPafjhQ7R68qhsqPoicsDLZa3SB1opcvNmNzLHWwJK9TnXgarAF8ep-AK_1TYm25qNJ0B4B5ZjUPYm7V27Yu8e9gsjB294jPRlfQkYSITXAjPTA-9WOp9gaKysLCwFg4EHWceHATR4cyRVBilTwiwgR09OtuDezCWsFVxQbUJQoFVwWpDeJ6DrZ6gZp1QA',
+          href: '../qalam-studio/QalamStudioDesktop.html',
+          playable: true,
+          ar: {
+            title: 'استوديو قلم',
+            cat: 'تصميم خطي',
+            desc: 'صمّم ملصقات الخط العربي مع التشكيل والزخارف والإطارات الذهبية وتصديرها.',
+            cta: 'افتح الاستوديو'
+          },
+          en: {
+            title: 'Qalam Studio',
+            cat: 'Calligraphy Studio',
+            desc: 'Compose Arabic calligraphy posters with tashkeel, ornamental frames, and gold leaf fills.',
+            cta: 'Open Studio'
+          }
+        },
+        {
+          id: 'qalam-learn',
+          type: 'learning',
+          img: 'https://lh3.googleusercontent.com/aida/ALJJyrBiDkYAbYWU5sQIj6_fHsnsNFqaHinCQz4ZJX5sZNF3r4KyApsu5IyUUshOc9mEJvutykQzpI8zjcqf3tsVzGXi7AbvJvT7yAp7_zh9pdjNexEUeUZhYouIprZo-Uf_IyymiSS0QARkVCpx5gWyKSz-2K0Lt9YwDaCXN-mphrk4gGUN3-jA3h1hs-Pc4vcmv-YTR8hMiH9G1L_q7hMGcg_t54I3936ptbKLgTdkfZG4FZd-pkvSEfyJgC3t',
+          href: '../qalam-learn/QalamLearnDesktop.html',
+          playable: true,
+          ar: {
+            title: 'تعلّم قلم',
+            cat: 'تعلّم الخط',
+            desc: 'تدرّب على كتابة الحروف بخط الثلث والنسخ خطوة بخطوة مع شبكة النقاط.',
+            cta: 'ابدأ الدرس'
+          },
+          en: {
+            title: 'Qalam Learn',
+            cat: 'Calligraphy Lesson',
+            desc: 'Practice Thuluth and Naskh letterforms stroke-by-stroke with live nuqta guides.',
+            cta: 'Start Lesson'
+          }
+        },
+        {
+          id: 'qalam-trace',
+          type: 'learning',
+          img: 'https://lh3.googleusercontent.com/aida/ALJJyrDRSiR5hfuUA83L-glLb1fodZprM4WS8WOUt8Xd3kpPIu9Vo_rpC3-ISoVJiXGgmQqNrja_unOiLCx4of8iYNKRgdEvBchpk2Jkeu4HD9FK7s9axf-7ULAtoy5A_c8ou04uzUkbGuEeX_gLnrleuHGk3jXzq3Y7v4s667ERMWG6rQEQvyMNTnH7Bcr3qrytBwSTcq9uu7v2RwR0pN3gbW0t-H_e8WHS5zT602Edhj4QALJIOl2sNPmH25xf',
+          href: '../qalam-trace/QalamTraceDesktop.html',
+          playable: true,
+          ar: {
+            title: 'تتبّع قلم',
+            cat: 'تمرين يومي',
+            desc: 'تمرين يومي لرسم الحروف بقلم القصب مع قياس الدقة واتجاه الحركة.',
+            cta: 'ابدأ التمرين'
+          },
+          en: {
+            title: 'Qalam Trace',
+            cat: 'Daily Practice',
+            desc: 'Daily reed-pen tracing practice across Thuluth, Naskh, Diwani, and Ruqah scripts.',
+            cta: 'Start Practice'
+          }
+        },
+        {
+          id: 'rahmani',
+          type: 'game',
+          img: 'https://lh3.googleusercontent.com/aida/ALJJyrAny3tIFuPf6AJuv5mwoehHX-Ew_DTZWiVtPGoaBzmIeUX_jjZLTkzEcSVtzNCsuL555aVST9o7INGrTPXTupO0L4zbzK-hlUgISoVTurlPzYMc11iJK4niYUKFsgcjy4XPc7s26LOhO4dZZMsubf7QoP9LW-MprKrKM7jTGPKwXKIvICJU7p9lSGjxpP046jpSqhlmDkHLyy4s1IdEN--8cswJtdjeiOPLKo9fVkqpwczOM3YHCw',
+          href: '../rahmani/RahmaniDesktop.html',
+          playable: true,
+          ar: {
+            title: 'رحماني: ملاحو البحار',
+            cat: 'استراتيجية بحرية',
+            desc: 'خطط مسار السفينة الشراعية عبر البحر الأحمر مستفيداً من اتجاهات الرياح.',
+            cta: 'ابدأ اللعب'
+          },
+          en: {
+            title: 'Rahmani: Sea Navigators',
+            cat: 'Navigation Strategy',
+            desc: 'Plot dhow waypoints across the Red Sea while reading wind currents and supplies.',
+            cta: 'Play Now'
+          }
+        },
+        {
+          id: 'al-mizan',
+          type: 'game',
+          img: 'https://lh3.googleusercontent.com/aida/ALJJyrDBgnDmixoYxfemw0K5yNtxe68fw6mXtgnnhcn_LvfhAzOTSQc6jcuVZRd2PeoiW0_CcqB5BEBZwgHkvpozy4I1-cCM49lIgS1KV11KJGukRSq1EZ73S4ENrP5ujXS5zz0I5pOTFNJ7G-wzNeUB5CTw66YNHRtEpV3vSrB8nBq4v81ZSrM5gLVZlhDUNZEmhdiwIijMke-BEhthGSWpNmoxl11715EuZTW0EPIxQ-mPT-KOT0koxrqk',
+          href: '../al-mizan/AlMizanDesktop.html',
+          playable: true,
+          ar: {
+            title: 'الميزان: خط الزمن',
+            cat: 'بطاقات تاريخية',
+            desc: 'اسحب بطاقات العلماء والاختراعات وضعها في مكانها الصحيح على الخط الزمني.',
+            cta: 'ابدأ اللعب'
+          },
+          en: {
+            title: 'Al-Mizan: Golden Age',
+            cat: 'Timeline Cards',
+            desc: 'Place Islamic Golden Age scholars and inventions in chronological order.',
+            cta: 'Play Now'
+          }
+        }
+      ];
+
+      function renderCards() {
+        var grid = document.getElementById('cardsGrid');
+        var filtered = items.filter(function (it) {
+          return activeFilter === 'all' || it.type === activeFilter;
+        });
+        grid.innerHTML = '';
+
+        filtered.forEach(function (it) {
+          var copy = it[lang];
+          var isLearning = it.type === 'learning';
+          var badgeBg = isLearning ? 'bg-success text-on-success' : 'bg-light-primary-container text-light-on-primary-container';
+
+          var card = document.createElement('article');
+          card.setAttribute('data-component-id', 'card-action');
+          card.setAttribute('data-component-type', 'card');
+          card.setAttribute('data-component-variant', 'action');
+          card.className = 'h-full flex flex-col justify-between rounded-lg bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden hover:border-light-primary transition-colors duration-state-change';
+
+          card.innerHTML =
+            '<div class="flex flex-col">' +
+              '<div class="relative">' +
+                '<img src="' + it.img + '" alt="' + copy.title + '" class="w-full aspect-video object-cover">' +
+                '<span class="absolute top-3 start-3 inline-flex items-center px-2.5 py-0.5 rounded-full ' + badgeBg + '">' +
+                  '<span class="font-label text-label-sm" data-design-text-token="label-sm">' + copy.cat + '</span>' +
+                '</span>' +
+              '</div>' +
+              '<div class="p-4 flex flex-col gap-2">' +
+                '<h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">' + copy.title + '</h3>' +
+                '<p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">' + copy.desc + '</p>' +
+              '</div>' +
+            '</div>' +
+            '<footer class="px-4 py-3 border-t border-light-outline-variant bg-light-surface-container-low flex items-center justify-between gap-2">' +
+              (it.playable
+                ? '<a href="' + it.href + '" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">' +
+                    '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>' +
+                    '<span data-design-text-token="label-lg">' + copy.cta + '</span>' +
+                  '</a>'
+                : '<button type="button" data-preview-id="' + it.id + '" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="preview-trigger w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-lg hover:bg-light-surface-container transition-colors duration-state-change">' +
+                    '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>' +
+                    '<span data-design-text-token="label-lg">' + copy.cta + '</span>' +
+                  '</button>') +
+            '</footer>';
+
+          grid.appendChild(card);
+        });
+
+        var triggers = grid.querySelectorAll('.preview-trigger');
+        triggers.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            openModal(btn.getAttribute('data-preview-id'));
+          });
+        });
+      }
+
+      function openModal(id) {
+        var found = items.find(function (x) { return x.id === id; });
+        if (!found) return;
+        var copy = found[lang];
+        document.getElementById('modalCategory').textContent = copy.cat;
+        document.getElementById('modalTitle').textContent = copy.title;
+        document.getElementById('modalImg').src = found.img;
+        document.getElementById('modalImg').alt = copy.title;
+        document.getElementById('modalDesc').textContent = copy.desc;
+        document.getElementById('modalLaunchText').textContent = lang === 'ar' ? 'جرّب عدّاء الصحراء' : 'Try Desert Run';
+        document.getElementById('previewModal').hidden = false;
+      }
+
+      function closeModal() {
+        document.getElementById('previewModal').hidden = true;
+      }
+
+      function applyLanguage() {
+        document.documentElement.lang = lang;
+        document.getElementById('appRoot').dir = lang === 'ar' ? 'rtl' : 'ltr';
+        document.getElementById('langToggleLabel').textContent = lang === 'ar' ? 'EN' : 'عربي';
+        var nodes = document.querySelectorAll('[data-i18n]');
+        nodes.forEach(function (el) {
+          var key = el.getAttribute('data-i18n');
+          if (i18n[lang][key]) el.textContent = i18n[lang][key];
+        });
+        renderCards();
+      }
+
+      document.getElementById('langToggleBtn').addEventListener('click', function () {
+        lang = lang === 'ar' ? 'en' : 'ar';
+        applyLanguage();
+      });
+
+      document.querySelectorAll('.filter-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          activeFilter = chip.getAttribute('data-filter');
+          document.querySelectorAll('.filter-chip').forEach(function (c) {
+            var isSelected = c === chip;
+            c.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+            if (isSelected) {
+              c.className = 'filter-chip inline-flex items-center gap-2 px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change';
+            } else {
+              c.className = 'filter-chip inline-flex items-center gap-2 px-4 py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container font-label text-label-lg transition-colors duration-state-change';
+            }
+          });
+          renderCards();
+        });
+      });
+
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+      document.getElementById('modalSecondaryBtn').addEventListener('click', closeModal);
+
+      applyLanguage();
+    })();
+  </script>
+
+
+</body></html>

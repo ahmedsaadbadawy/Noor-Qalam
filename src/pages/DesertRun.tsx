@@ -1,0 +1,1053 @@
+import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { useApp } from '../context/AppContext';
+import { Icon } from '../components/Icon';
+import { playSound } from '../utils/sound';
+
+type SkyMode = 'auto' | 'dawn' | 'day' | 'sunset' | 'night';
+
+interface Star {
+  x: number;
+  y: number;
+  r: number;
+  p: number;
+}
+interface Cloud {
+  x: number;
+  y: number;
+  w: number;
+  s: number;
+}
+interface Lantern {
+  x: number;
+  y: number;
+  bob: number;
+  collected: boolean;
+}
+interface Rock {
+  x: number;
+  w: number;
+  h: number;
+  kind: 'rock' | 'stele';
+}
+interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  color: string;
+}
+
+const W = 1280;
+const H = 720;
+const GROUND_Y = 540;
+const BASE_WORLD_SPEED = 6.2;
+
+const SPEED_PRESETS = [
+  { value: 0.6, ar: 'بطيء', en: 'Slow' },
+  { value: 1.0, ar: 'عادي', en: 'Normal' },
+  { value: 1.5, ar: 'سريع', en: 'Fast' },
+  { value: 2.0, ar: 'فائق', en: 'Turbo' },
+];
+
+function getEffectiveHour(mode: SkyMode): number {
+  if (mode === 'dawn') return 6;
+  if (mode === 'day') return 12;
+  if (mode === 'sunset') return 18;
+  if (mode === 'night') return 22;
+  return new Date().getHours();
+}
+
+function getSkyPalette(hour: number) {
+  if (hour >= 5 && hour < 8) {
+    return {
+      labelAr: 'الفجر',
+      labelEn: 'Dawn',
+      top: '#1e2c4a',
+      mid: '#7a4f62',
+      low: '#f0b67f',
+      sun: '#ffe3a8',
+      isNight: false,
+      duneFar: '#8e624c',
+      duneMid: '#c48356',
+      duneNear: '#dba168',
+    };
+  }
+  if (hour >= 8 && hour < 16) {
+    return {
+      labelAr: 'النهار',
+      labelEn: 'Day',
+      top: '#1e5f8c',
+      mid: '#5a9ec9',
+      low: '#f5dfb8',
+      sun: '#fff3c4',
+      isNight: false,
+      duneFar: '#a87d4f',
+      duneMid: '#d1a05f',
+      duneNear: '#e6bd7a',
+    };
+  }
+  if (hour >= 16 && hour < 19) {
+    return {
+      labelAr: 'الغروب',
+      labelEn: 'Sunset',
+      top: '#1c2440',
+      mid: '#9c453a',
+      low: '#f2a65a',
+      sun: '#ffd27d',
+      isNight: false,
+      duneFar: '#703d34',
+      duneMid: '#ab603d',
+      duneNear: '#d48d55',
+    };
+  }
+  return {
+    labelAr: 'الليل',
+    labelEn: 'Night',
+    top: '#081221',
+    mid: '#142a46',
+    low: '#2a425e',
+    sun: '#f9e7b2',
+    isNight: true,
+    duneFar: '#27303f',
+    duneMid: '#3a3b45',
+    duneNear: '#514742',
+  };
+}
+
+export const DesertRun: React.FC = () => {
+  const {
+    lang,
+    soundEnabled,
+    toggleSound,
+    navigate,
+    desertBest,
+    setDesertBest,
+    desertSpeed,
+    setDesertSpeed,
+    desertAutoRamp,
+    setDesertAutoRamp,
+    addXp,
+  } = useApp();
+  const isAr = lang === 'ar';
+
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [skyMode, setSkyMode] = useState<SkyMode>('sunset');
+  const [paused, setPaused] = useState(false);
+  const [hudScore, setHudScore] = useState(0);
+  const [hudLanterns, setHudLanterns] = useState(0);
+  const [hudLiveSpeed, setHudLiveSpeed] = useState(desertSpeed);
+  const [hudDashReady, setHudDashReady] = useState(true);
+
+  const skyModeRef = useRef<SkyMode>(skyMode);
+  const pausedRef = useRef(paused);
+  const speedSettingRef = useRef(desertSpeed);
+  const autoRampRef = useRef(desertAutoRamp);
+
+  useEffect(() => {
+    skyModeRef.current = skyMode;
+  }, [skyMode]);
+  useEffect(() => {
+    pausedRef.current = paused;
+  }, [paused]);
+  useEffect(() => {
+    speedSettingRef.current = desertSpeed;
+    if (!desertAutoRamp) {
+      setHudLiveSpeed(desertSpeed);
+    }
+  }, [desertSpeed, desertAutoRamp]);
+  useEffect(() => {
+    autoRampRef.current = desertAutoRamp;
+  }, [desertAutoRamp]);
+
+  const stateRef = useRef({
+    score: 0,
+    lanternsCount: 0,
+    rampBonus: 0,
+    scroll: 0,
+    frame: 0,
+    player: { x: 320, y: GROUND_Y - 62, vy: 0, onGround: true, dashTimer: 0, dashCooldown: 0 },
+    keys: new Set<string>(),
+    stars: Array.from({ length: 55 }, (_, i) => ({
+      x: (i * 97) % W,
+      y: 28 + ((i * 53) % 210),
+      r: 0.9 + (i % 3) * 0.65,
+      p: i * 0.7,
+    })) as Star[],
+    clouds: Array.from({ length: 5 }, (_, i) => ({
+      x: i * 290 + 60,
+      y: 75 + (i % 3) * 44,
+      w: 110 + (i % 3) * 35,
+      s: 0.25 + (i % 2) * 0.12,
+    })) as Cloud[],
+    lanterns: [
+      { x: 640, y: GROUND_Y - 120, bob: 0.4, collected: false },
+      { x: 910, y: GROUND_Y - 165, bob: 1.8, collected: false },
+      { x: 1180, y: GROUND_Y - 110, bob: 3.1, collected: false },
+    ] as Lantern[],
+    rocks: [
+      { x: 780, w: 38, h: 34, kind: 'rock' },
+      { x: 1120, w: 30, h: 48, kind: 'stele' },
+    ] as Rock[],
+    particles: [] as Particle[],
+  });
+
+  const bestRef = useRef(desertBest);
+  useEffect(() => {
+    bestRef.current = desertBest;
+  }, [desertBest]);
+
+  const triggerJump = useCallback(() => {
+    const p = stateRef.current.player;
+    if (p.onGround) {
+      p.vy = -13.5;
+      p.onGround = false;
+      playSound('jump');
+      for (let i = 0; i < 6; i++) {
+        stateRef.current.particles.push({
+          x: p.x + 10 + (Math.random() - 0.5) * 32,
+          y: GROUND_Y - 6,
+          vx: -1.5 - Math.random() * 2,
+          vy: -1 - Math.random() * 2.5,
+          life: 24,
+          color: '#fcca66',
+        });
+      }
+    }
+  }, []);
+
+  const triggerDash = useCallback(() => {
+    const p = stateRef.current.player;
+    if (p.dashCooldown <= 0) {
+      p.dashTimer = 22;
+      p.dashCooldown = 65;
+      playSound('dash');
+      for (let i = 0; i < 10; i++) {
+        stateRef.current.particles.push({
+          x: p.x - 10,
+          y: p.y + 18 + (Math.random() - 0.5) * 28,
+          vx: -4 - Math.random() * 3,
+          vy: (Math.random() - 0.5) * 2,
+          life: 22,
+          color: '#ffd97d',
+        });
+      }
+    }
+  }, []);
+
+  const resetRun = useCallback(() => {
+    const s = stateRef.current;
+    if (s.score > 0) {
+      addXp(Math.min(120, Math.floor(s.score / 25)));
+    }
+    playSound('click');
+    s.score = 0;
+    s.lanternsCount = 0;
+    s.rampBonus = 0;
+    s.scroll = 0;
+    s.player = { x: 320, y: GROUND_Y - 62, vy: 0, onGround: true, dashTimer: 0, dashCooldown: 0 };
+    s.lanterns = [
+      { x: 640, y: GROUND_Y - 120, bob: 0.4, collected: false },
+      { x: 910, y: GROUND_Y - 165, bob: 1.8, collected: false },
+      { x: 1180, y: GROUND_Y - 110, bob: 3.1, collected: false },
+    ];
+    s.rocks = [
+      { x: 780, w: 38, h: 34, kind: 'rock' },
+      { x: 1120, w: 30, h: 48, kind: 'stele' },
+    ];
+    s.particles = [];
+    setHudScore(0);
+    setHudLanterns(0);
+    setHudLiveSpeed(speedSettingRef.current);
+    setPaused(false);
+  }, [addXp]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+        e.preventDefault();
+      }
+      stateRef.current.keys.add(e.code);
+      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+        triggerJump();
+      } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+        triggerDash();
+      } else if (e.code === 'KeyP') {
+        setPaused((prev) => !prev);
+      } else if (e.key === '[') {
+        setDesertSpeed(speedSettingRef.current - 0.1);
+        playSound('click');
+      } else if (e.key === ']') {
+        setDesertSpeed(speedSettingRef.current + 0.1);
+        playSound('click');
+      }
+    };
+    const onKeyUp = (e: KeyboardEvent) => {
+      stateRef.current.keys.delete(e.code);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+    };
+  }, [triggerJump, triggerDash, setDesertSpeed]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let rafId = 0;
+
+    const drawPalm = (x: number, y: number, scale: number, sway: number) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      ctx.strokeStyle = '#3b281c';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(sway * 0.4, -46, sway, -88);
+      ctx.stroke();
+      ctx.translate(sway, -88);
+      const angles = [-2.5, -2.0, -1.4, -0.7, -0.15, 0.35];
+      angles.forEach((a) => {
+        ctx.save();
+        ctx.rotate(a);
+        ctx.fillStyle = '#1b4738';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(22, -11, 44, 2);
+        ctx.quadraticCurveTo(22, -2, 0, 0);
+        ctx.fill();
+        ctx.restore();
+      });
+      ctx.restore();
+    };
+
+    const drawPalace = (offset: number, isNight: boolean) => {
+      const baseX = ((offset % 1600) + 1600) % 1600;
+      const drawAt = (ox: number) => {
+        ctx.save();
+        ctx.translate(ox, GROUND_Y - 122);
+        ctx.fillStyle = isNight ? '#1b2638' : '#5e3d2d';
+        ctx.fillRect(0, 48, 300, 74);
+        ctx.fillRect(36, 16, 228, 34);
+        ctx.beginPath();
+        ctx.arc(150, 16, 46, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = '#d2a444';
+        ctx.fillRect(148, -42, 4, 14);
+        ctx.beginPath();
+        ctx.arc(150, -44, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = isNight ? '#1b2638' : '#5e3d2d';
+        ctx.beginPath();
+        ctx.arc(76, 48, 22, Math.PI, 0);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(224, 48, 22, Math.PI, 0);
+        ctx.fill();
+        ctx.fillRect(-16, -34, 18, 156);
+        ctx.fillRect(298, -34, 18, 156);
+        ctx.beginPath();
+        ctx.arc(-7, -34, 9, Math.PI, 0);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(307, -34, 9, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = isNight ? '#fcca66' : 'rgba(252,202,102,0.55)';
+        for (let i = 0; i < 5; i++) {
+          const wx = 34 + i * 54;
+          ctx.beginPath();
+          ctx.arc(wx + 12, 82, 12, Math.PI, 0);
+          ctx.fillRect(wx, 82, 24, 24);
+          ctx.fill();
+        }
+        ctx.restore();
+      };
+      drawAt(baseX - 200);
+      drawAt(baseX + 1400 - 200);
+    };
+
+    const drawCamelAndRider = (x: number, y: number, frame: number, dashing: boolean, speedMult: number) => {
+      const gallop = Math.sin(frame * 0.24 * Math.max(0.6, speedMult));
+      const bob = Math.abs(gallop) * 4;
+      ctx.save();
+      ctx.translate(x, y - bob);
+
+      if (dashing) {
+        const aura = ctx.createRadialGradient(0, 12, 10, 0, 12, 72);
+        aura.addColorStop(0, 'rgba(252, 202, 102, 0.55)');
+        aura.addColorStop(1, 'rgba(252, 202, 102, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(0, 12, 72, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.beginPath();
+      ctx.ellipse(0, GROUND_Y - y + bob + 2, 46, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#9c6838';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-26, 22);
+      ctx.lineTo(-34 - gallop * 14, 58);
+      ctx.moveTo(22, 22);
+      ctx.lineTo(14 + gallop * 14, 58);
+      ctx.stroke();
+
+      ctx.fillStyle = '#c98e52';
+      ctx.beginPath();
+      ctx.ellipse(0, 16, 42, 21, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(-4, 0, 20, 18, 0, Math.PI, 0);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(30, 8);
+      ctx.quadraticCurveTo(48, -12, 56, -24);
+      ctx.lineTo(66, -22);
+      ctx.quadraticCurveTo(56, 2, 38, 22);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(66, -23, 12, 7, 0.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#b97e43';
+      ctx.lineWidth = 7.5;
+      ctx.beginPath();
+      ctx.moveTo(-18, 24);
+      ctx.lineTo(-14 + gallop * 16, 60);
+      ctx.moveTo(28, 22);
+      ctx.lineTo(38 - gallop * 16, 60);
+      ctx.stroke();
+
+      ctx.fillStyle = '#8b1e28';
+      ctx.beginPath();
+      ctx.roundRect(-24, -10, 42, 20, 6);
+      ctx.fill();
+      ctx.fillStyle = '#d2a444';
+      ctx.fillRect(-24, 4, 42, 4);
+
+      ctx.fillStyle = '#0f595c';
+      ctx.beginPath();
+      ctx.roundRect(-14, -36, 20, 30, 6);
+      ctx.fill();
+      ctx.fillStyle = '#fdf9f1';
+      ctx.beginPath();
+      ctx.arc(-4, -44, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#d2a444';
+      ctx.fillRect(-13, -46, 18, 4);
+
+      ctx.strokeStyle = '#d2a444';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(-10, -34);
+      ctx.bezierCurveTo(
+        -32,
+        -32 + Math.sin(frame * 0.25) * 6,
+        -52,
+        -22 - Math.cos(frame * 0.22) * 8,
+        -68,
+        -28 + Math.sin(frame * 0.3) * 7
+      );
+      ctx.stroke();
+
+      ctx.restore();
+    };
+
+    const tick = () => {
+      const s = stateRef.current;
+      const palette = getSkyPalette(getEffectiveHour(skyModeRef.current));
+
+      const ramp = autoRampRef.current ? Math.min(0.6, s.rampBonus) : 0;
+      const effectiveMultiplier = Math.min(2.6, speedSettingRef.current + ramp);
+      const baseSpeed = BASE_WORLD_SPEED * effectiveMultiplier;
+
+      if (!pausedRef.current) {
+        s.frame++;
+        if (autoRampRef.current) {
+          s.rampBonus = Math.min(0.6, s.score * 0.00004);
+        } else {
+          s.rampBonus = 0;
+        }
+
+        const moveSpeed = s.player.dashTimer > 0 ? baseSpeed * 1.75 : baseSpeed;
+        s.scroll += moveSpeed;
+        s.score += moveSpeed * 0.14;
+
+        if (s.keys.has('ArrowLeft') || s.keys.has('KeyA')) s.player.x = Math.max(120, s.player.x - 5.5);
+        if (s.keys.has('ArrowRight') || s.keys.has('KeyD')) s.player.x = Math.min(540, s.player.x + 5.5);
+
+        s.player.vy += 0.68;
+        s.player.y += s.player.vy;
+        if (s.player.y >= GROUND_Y - 62) {
+          s.player.y = GROUND_Y - 62;
+          s.player.vy = 0;
+          s.player.onGround = true;
+        }
+
+        if (s.player.dashTimer > 0) s.player.dashTimer--;
+        if (s.player.dashCooldown > 0) s.player.dashCooldown--;
+
+        s.clouds.forEach((c) => {
+          c.x -= c.s + moveSpeed * 0.04;
+          if (c.x < -200) c.x = W + 160;
+        });
+
+        s.lanterns.forEach((l) => {
+          l.x -= moveSpeed;
+          l.bob += 0.06;
+          if (l.x < -60) {
+            l.x = W + 120 + Math.random() * 240;
+            l.y = GROUND_Y - 105 - Math.random() * 110;
+            l.collected = false;
+          }
+          if (!l.collected) {
+            const ly = l.y + Math.sin(l.bob) * 8;
+            const dx = s.player.x + 12 - l.x;
+            const dy = s.player.y + 8 - ly;
+            if (Math.hypot(dx, dy) < 58) {
+              l.collected = true;
+              s.lanternsCount++;
+              s.score += 150;
+              playSound('coin');
+              for (let i = 0; i < 12; i++) {
+                s.particles.push({
+                  x: l.x,
+                  y: ly,
+                  vx: (Math.random() - 0.5) * 6,
+                  vy: (Math.random() - 0.5) * 6,
+                  life: 28,
+                  color: i % 2 === 0 ? '#fcca66' : '#ffffff',
+                });
+              }
+            }
+          }
+        });
+
+        s.rocks.forEach((r) => {
+          r.x -= moveSpeed;
+          if (r.x < -80) {
+            r.x = W + 180 + Math.random() * 320;
+            r.kind = Math.random() > 0.5 ? 'rock' : 'stele';
+            r.h = r.kind === 'stele' ? 48 : 32;
+            r.w = r.kind === 'stele' ? 28 : 40;
+          }
+          const dx = Math.abs(s.player.x - r.x);
+          const hitY = s.player.y + 52 > GROUND_Y - r.h;
+          if (dx < 32 && hitY) {
+            if (s.player.dashTimer > 0) {
+              s.score += 80;
+              r.x = -90;
+              playSound('coin');
+              for (let i = 0; i < 8; i++) {
+                s.particles.push({
+                  x: s.player.x + 25,
+                  y: GROUND_Y - 22,
+                  vx: 2 + Math.random() * 4,
+                  vy: -2 - Math.random() * 4,
+                  life: 24,
+                  color: '#dba168',
+                });
+              }
+            } else {
+              playSound('hit');
+              s.rampBonus = Math.max(0, s.rampBonus - 0.12);
+              s.player.vy = -8;
+              s.player.onGround = false;
+              r.x = -90;
+            }
+          }
+        });
+
+        s.particles.forEach((pt) => {
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          pt.life--;
+        });
+        s.particles = s.particles.filter((pt) => pt.life > 0);
+
+        if (s.frame % 6 === 0) {
+          const rounded = Math.floor(s.score);
+          setHudScore(rounded);
+          setHudLanterns(s.lanternsCount);
+          setHudLiveSpeed(Number(effectiveMultiplier.toFixed(1)));
+          setHudDashReady(s.player.dashCooldown <= 0);
+          if (rounded > bestRef.current) {
+            bestRef.current = rounded;
+            setDesertBest(rounded);
+          }
+        }
+      }
+
+      // Render sky & desert layers
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+      skyGrad.addColorStop(0, palette.top);
+      skyGrad.addColorStop(0.55, palette.mid);
+      skyGrad.addColorStop(1, palette.low);
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      const starAlpha = palette.isNight ? 0.95 : 0.25;
+      s.stars.forEach((st) => {
+        const twinkle = 0.55 + Math.sin(s.frame * 0.04 + st.p) * 0.45;
+        ctx.fillStyle = `rgba(255, 244, 214, ${starAlpha * twinkle})`;
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.save();
+      if (palette.isNight) {
+        ctx.fillStyle = palette.sun;
+        ctx.beginPath();
+        ctx.arc(980, 130, 38, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = palette.top;
+        ctx.beginPath();
+        ctx.arc(994, 120, 34, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        const glow = ctx.createRadialGradient(940, 220, 24, 940, 220, 210);
+        glow.addColorStop(0, 'rgba(255, 232, 168, 0.75)');
+        glow.addColorStop(1, 'rgba(255, 232, 168, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(940, 220, 210, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = palette.sun;
+        ctx.beginPath();
+        ctx.arc(940, 220, 48, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.fillStyle = palette.isNight ? 'rgba(255,255,255,0.06)' : 'rgba(255,244,225,0.32)';
+      s.clouds.forEach((c) => {
+        ctx.beginPath();
+        ctx.ellipse(c.x, c.y, c.w * 0.5, 18, 0, 0, Math.PI * 2);
+        ctx.ellipse(c.x - 28, c.y + 6, c.w * 0.34, 14, 0, 0, Math.PI * 2);
+        ctx.ellipse(c.x + 30, c.y + 6, c.w * 0.34, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.fillStyle = palette.duneFar;
+      ctx.beginPath();
+      ctx.moveTo(0, GROUND_Y);
+      for (let x = 0; x <= W; x += 24) {
+        ctx.lineTo(x, GROUND_Y - 84 + Math.sin((x + s.scroll * 0.14) * 0.0065) * 32);
+      }
+      ctx.lineTo(W, H);
+      ctx.lineTo(0, H);
+      ctx.fill();
+
+      drawPalace(-s.scroll * 0.22, palette.isNight);
+
+      ctx.fillStyle = palette.duneMid;
+      ctx.beginPath();
+      ctx.moveTo(0, GROUND_Y + 40);
+      for (let x = 0; x <= W; x += 20) {
+        ctx.lineTo(x, GROUND_Y - 28 + Math.sin((x + s.scroll * 0.4) * 0.009) * 22);
+      }
+      ctx.lineTo(W, H);
+      ctx.lineTo(0, H);
+      ctx.fill();
+
+      for (let i = 0; i < 4; i++) {
+        const px = ((((i * 390 - s.scroll * 0.58) % 1560) + 1560) % 1560) - 120;
+        drawPalm(px, GROUND_Y + 8, 0.85 + (i % 2) * 0.25, Math.sin(s.frame * 0.03 + i) * 7);
+      }
+
+      const groundGrad = ctx.createLinearGradient(0, GROUND_Y - 8, 0, H);
+      groundGrad.addColorStop(0, palette.duneNear);
+      groundGrad.addColorStop(1, palette.duneFar);
+      ctx.fillStyle = groundGrad;
+      ctx.fillRect(0, GROUND_Y - 6, W, H - GROUND_Y + 6);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 9; i++) {
+        const rx = ((((i * 170 - s.scroll) % 1530) + 1530) % 1530) - 120;
+        ctx.beginPath();
+        ctx.moveTo(rx, GROUND_Y + 34 + (i % 3) * 32);
+        ctx.quadraticCurveTo(rx + 45, GROUND_Y + 28 + (i % 3) * 32, rx + 90, GROUND_Y + 34 + (i % 3) * 32);
+        ctx.stroke();
+      }
+
+      s.rocks.forEach((r) => {
+        ctx.save();
+        ctx.translate(r.x, GROUND_Y);
+        if (r.kind === 'stele') {
+          ctx.fillStyle = '#5c4132';
+          ctx.beginPath();
+          ctx.roundRect(-r.w / 2, -r.h, r.w, r.h, [10, 10, 2, 2]);
+          ctx.fill();
+          ctx.fillStyle = '#d2a444';
+          ctx.fillRect(-5, -r.h + 12, 10, 3);
+          ctx.fillRect(-3, -r.h + 20, 6, 12);
+        } else {
+          ctx.fillStyle = '#6c4d3a';
+          ctx.beginPath();
+          ctx.moveTo(-r.w / 2, 0);
+          ctx.lineTo(-r.w * 0.3, -r.h);
+          ctx.lineTo(r.w * 0.28, -r.h * 0.85);
+          ctx.lineTo(r.w / 2, 0);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.strokeStyle = '#335f43';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-r.w / 2 - 4, 2);
+        ctx.lineTo(-r.w / 2 - 9, -11);
+        ctx.moveTo(-r.w / 2, 2);
+        ctx.lineTo(-r.w / 2 + 2, -13);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      s.lanterns.forEach((l) => {
+        if (l.collected) return;
+        const ly = l.y + Math.sin(l.bob) * 8;
+        const glow = ctx.createRadialGradient(l.x, ly, 4, l.x, ly, 36);
+        glow.addColorStop(0, 'rgba(255, 224, 130, 0.9)');
+        glow.addColorStop(1, 'rgba(255, 200, 80, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(l.x, ly, 36, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#7b5900';
+        ctx.beginPath();
+        ctx.moveTo(l.x, ly - 18);
+        ctx.lineTo(l.x + 12, ly - 8);
+        ctx.lineTo(l.x + 10, ly + 12);
+        ctx.lineTo(l.x, ly + 18);
+        ctx.lineTo(l.x - 10, ly + 12);
+        ctx.lineTo(l.x - 12, ly - 8);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#fff3c4';
+        ctx.beginPath();
+        ctx.arc(l.x, ly + 1, 7, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      drawCamelAndRider(s.player.x, s.player.y, s.frame, s.player.dashTimer > 0, effectiveMultiplier);
+
+      s.particles.forEach((pt) => {
+        ctx.globalAlpha = Math.max(0, pt.life / 28);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [setDesertBest]);
+
+  const palette = getSkyPalette(getEffectiveHour(skyMode));
+
+  return (
+    <div className="min-h-screen bg-[#0c141d] text-white flex flex-col">
+      {/* Top Bar */}
+      <header className="bg-[#0e1a24]/95 border-b border-accent/30 px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => {
+              playSound('click');
+              navigate('/');
+            }}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold cursor-pointer whitespace-nowrap"
+          >
+            <Icon name={isAr ? 'arrow_forward' : 'arrow_back'} size={15} />
+            {isAr ? 'البوابة' : 'Portal'}
+          </button>
+          <div className="font-display font-bold text-lg text-accent whitespace-nowrap">
+            {isAr ? 'عدّاء الصحراء' : 'Desert Run'}
+          </div>
+        </div>
+
+        {/* Sky Mode Selector */}
+        <div className="hidden lg:flex items-center gap-1 bg-black/30 p-1 rounded-lg border border-white/10">
+          {(
+            [
+              { id: 'auto', ar: 'تلقائي', en: 'Live' },
+              { id: 'dawn', ar: 'فجر', en: 'Dawn' },
+              { id: 'day', ar: 'نهار', en: 'Day' },
+              { id: 'sunset', ar: 'غروب', en: 'Sunset' },
+              { id: 'night', ar: 'ليل', en: 'Night' },
+            ] as const
+          ).map((m) => (
+            <button
+              key={m.id}
+              onClick={() => {
+                playSound('click');
+                setSkyMode(m.id);
+              }}
+              className={`px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap ${
+                skyMode === m.id ? 'bg-accent text-[#281b00]' : 'text-white/75 hover:text-white'
+              }`}
+            >
+              {isAr ? m.ar : m.en}
+            </button>
+          ))}
+        </div>
+
+        {/* Score & Sound */}
+        <div className="flex items-center gap-2 font-mono text-xs tabular-nums">
+          <span className="text-white/85">
+            {hudScore.toLocaleString()}
+          </span>
+          <span className="text-white/30">·</span>
+          <span className="hidden sm:inline text-accent font-bold">
+            BEST {desertBest.toLocaleString()}
+          </span>
+          <button
+            onClick={toggleSound}
+            aria-label={soundEnabled ? 'Mute' : 'Unmute'}
+            className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer ms-1"
+          >
+            <Icon name={soundEnabled ? 'volume_up' : 'volume_off'} size={15} />
+          </button>
+        </div>
+      </header>
+
+      {/* Mobile Sky Mode Bar */}
+      <div className="lg:hidden bg-[#0a131b] border-b border-white/10 px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        {(
+          [
+            { id: 'auto', ar: 'تلقائي', en: 'Live' },
+            { id: 'dawn', ar: 'فجر', en: 'Dawn' },
+            { id: 'day', ar: 'نهار', en: 'Day' },
+            { id: 'sunset', ar: 'غروب', en: 'Sunset' },
+            { id: 'night', ar: 'ليل', en: 'Night' },
+          ] as const
+        ).map((m) => (
+          <button
+            key={m.id}
+            onClick={() => {
+              playSound('click');
+              setSkyMode(m.id);
+            }}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+              skyMode === m.id ? 'bg-accent text-[#281b00]' : 'text-white/75 bg-white/5'
+            }`}
+          >
+            {isAr ? m.ar : m.en}
+          </button>
+        ))}
+      </div>
+
+      {/* Main Stage */}
+      <main className="flex-1 flex flex-col items-center justify-center p-3 sm:p-5 gap-4">
+        <div className="relative w-full max-w-[1280px] aspect-[16/9] rounded-2xl overflow-hidden border border-accent/40 shadow-2xl bg-black animate-fade-up">
+          <canvas ref={canvasRef} width={W} height={H} className="w-full h-full block" />
+
+          {/* Unobtrusive Top Telemetry */}
+          <div className="absolute top-3 start-3 flex flex-wrap items-center gap-3 px-3.5 py-1.5 rounded-lg bg-black/50 backdrop-blur-sm border border-white/15 text-xs font-mono tabular-nums pointer-events-none">
+            <span className="inline-flex items-center gap-1 text-accent font-bold">
+              <Icon name="flare" size={14} />
+              {hudLanterns}
+            </span>
+            <span className="text-white/35">|</span>
+            <span className="inline-flex items-center gap-1 text-emerald-300 font-bold">
+              <Icon name="speed" size={14} />
+              {hudLiveSpeed.toFixed(1)}×
+            </span>
+            <span className="text-white/35 hidden sm:inline">|</span>
+            <span className="hidden sm:inline text-white/80 font-body">
+              {isAr ? palette.labelAr : palette.labelEn}
+            </span>
+            <span className="text-white/35 hidden md:inline">|</span>
+            <span className={`hidden md:inline font-body ${hudDashReady ? 'text-light-secondary-container' : 'text-white/45'}`}>
+              {hudDashReady
+                ? isAr ? 'الاندفاع جاهز' : 'Dash ready'
+                : isAr ? 'جاري الشحن' : 'Recharging'}
+            </span>
+          </div>
+
+          {paused && (
+            <div className="absolute inset-0 bg-black/55 backdrop-blur-sm flex items-center justify-center">
+              <div className="bg-[#12202c] border border-accent/50 rounded-2xl p-6 text-center space-y-4 max-w-xs w-full shadow-2xl animate-modal-pop">
+                <Icon name="pause_circle" size={40} className="text-accent mx-auto" />
+                <h2 className="font-display text-2xl font-bold">
+                  {isAr ? 'اللعبة متوقفة مؤقتاً' : 'Paused'}
+                </h2>
+                <div className="flex gap-2 justify-center">
+                  <button
+                    onClick={() => {
+                      playSound('click');
+                      setPaused(false);
+                    }}
+                    className="px-5 py-2 rounded-lg bg-accent text-[#281b00] font-bold text-sm cursor-pointer"
+                  >
+                    {isAr ? 'استئناف' : 'Resume'}
+                  </button>
+                  <button
+                    onClick={resetRun}
+                    className="px-5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold text-sm cursor-pointer"
+                  >
+                    {isAr ? 'إعادة' : 'Reset'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Dedicated Speed Control Panel (Presets + Fine Slider + Auto-Ramp) */}
+        <section className="w-full max-w-[1280px] rounded-2xl bg-[#12202c] border border-accent/35 p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 sm:gap-4 animate-fade-up" style={{ animationDelay: '70ms' }}>
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <div className="flex items-center gap-2 text-xs font-bold text-accent whitespace-nowrap">
+              <Icon name="sliders" size={16} />
+              <span>{isAr ? 'التحكم بالسرعة' : 'Speed Control'}</span>
+            </div>
+
+            <div className="flex items-center gap-1 bg-black/30 p-1 rounded-xl border border-white/10 overflow-x-auto no-scrollbar max-w-full">
+              {SPEED_PRESETS.map((preset) => {
+                const active = Math.abs(desertSpeed - preset.value) < 0.06;
+                return (
+                  <button
+                    key={preset.value}
+                    onClick={() => {
+                      setDesertSpeed(preset.value);
+                      playSound('click');
+                    }}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors whitespace-nowrap ${
+                      active
+                        ? 'bg-accent text-[#281b00]'
+                        : 'text-white/75 hover:text-white hover:bg-white/10'
+                    }`}
+                  >
+                    {isAr ? preset.ar : preset.en}{' '}
+                    <span className="font-mono text-[11px] opacity-80">{preset.value.toFixed(1)}×</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-4 flex-1 lg:max-w-md">
+            <label className="flex items-center gap-3 flex-1 text-xs font-mono">
+              <span className="text-white/60 whitespace-nowrap">0.4×</span>
+              <input
+                type="range"
+                min={0.4}
+                max={2.2}
+                step={0.1}
+                value={desertSpeed}
+                onChange={(e) => setDesertSpeed(Number(e.target.value))}
+                className="w-full accent-[#D2A444] cursor-pointer"
+                aria-label={isAr ? 'شريط سرعة اللعبة' : 'Game speed slider'}
+              />
+              <span className="text-accent font-bold w-11 text-end tabular-nums">
+                {desertSpeed.toFixed(1)}×
+              </span>
+            </label>
+
+            <label className="inline-flex items-center gap-2 text-xs font-semibold text-white/85 cursor-pointer whitespace-nowrap">
+              <input
+                type="checkbox"
+                checked={desertAutoRamp}
+                onChange={(e) => {
+                  setDesertAutoRamp(e.target.checked);
+                  playSound('click');
+                }}
+                className="accent-[#D2A444] w-4 h-4 cursor-pointer"
+              />
+              <span>{isAr ? 'تسارع تدريجي' : 'Auto-Ramp'}</span>
+            </label>
+          </div>
+        </section>
+
+        {/* Touch & Action Controls */}
+        <div className="w-full max-w-[1280px] flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-2">
+            <button
+              onPointerDown={() => stateRef.current.keys.add('ArrowLeft')}
+              onPointerUp={() => stateRef.current.keys.delete('ArrowLeft')}
+              onPointerCancel={() => stateRef.current.keys.delete('ArrowLeft')}
+              onPointerLeave={() => stateRef.current.keys.delete('ArrowLeft')}
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center gap-1.5 text-sm font-semibold cursor-pointer active:scale-95 touch-none"
+            >
+              <Icon name="arrow_back" size={16} />
+              {isAr ? 'يسار' : 'Left'}
+            </button>
+            <button
+              onPointerDown={() => stateRef.current.keys.add('ArrowRight')}
+              onPointerUp={() => stateRef.current.keys.delete('ArrowRight')}
+              onPointerCancel={() => stateRef.current.keys.delete('ArrowRight')}
+              onPointerLeave={() => stateRef.current.keys.delete('ArrowRight')}
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center gap-1.5 text-sm font-semibold cursor-pointer active:scale-95 touch-none"
+            >
+              {isAr ? 'يمين' : 'Right'}
+              <Icon name="arrow_forward" size={16} />
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={triggerJump}
+              className="min-h-[44px] px-5 sm:px-6 py-2 rounded-xl bg-accent hover:bg-[#c39535] text-[#281b00] font-bold text-sm flex items-center gap-1.5 shadow-md cursor-pointer active:scale-95"
+            >
+              <Icon name="arrow_upward" size={16} />
+              {isAr ? 'قفز (Space)' : 'Jump (Space)'}
+            </button>
+            <button
+              onClick={triggerDash}
+              className="min-h-[44px] px-4 sm:px-5 py-2 rounded-xl bg-light-primary hover:bg-light-primary-container border border-accent/40 text-white font-bold text-sm flex items-center gap-1.5 cursor-pointer active:scale-95"
+            >
+              <Icon name="bolt" size={16} className="text-accent" />
+              {isAr ? 'اندفاع (Shift)' : 'Dash (Shift)'}
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => {
+                playSound('click');
+                setPaused((p) => !p);
+              }}
+              className="min-h-[42px] px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center gap-1.5 text-sm font-semibold cursor-pointer"
+            >
+              <Icon name={paused ? 'play_arrow' : 'pause'} size={16} />
+              {paused ? (isAr ? 'متابعة' : 'Resume') : isAr ? 'إيقاف' : 'Pause'}
+            </button>
+            <button
+              onClick={resetRun}
+              className="min-h-[42px] px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center gap-1.5 text-sm font-semibold cursor-pointer"
+            >
+              <Icon name="restart_alt" size={16} />
+              {isAr ? 'إعادة' : 'Reset'}
+            </button>
+          </div>
+        </div>
+
+        <p className="text-[11px] text-white/55 text-center">
+          {isAr
+            ? 'اختصارات لوحة المفاتيح: Space للقفز · Shift للاندفاع · P للإيقاف المؤقت · [ / ] لخفض ورفع السرعة'
+            : 'Keyboard shortcuts: Space Jump · Shift Dash · P Pause · [ / ] Decrease or Increase Speed'}
+        </p>
+      </main>
+    </div>
+  );
+};
