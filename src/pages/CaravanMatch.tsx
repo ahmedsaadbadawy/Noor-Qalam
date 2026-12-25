@@ -6,85 +6,394 @@ import { playSound } from '../utils/sound';
 const SIZE = 8;
 
 type GemType = 0 | 1 | 2 | 3 | 4 | 5;
-type SpecialType = 'none' | 'row' | 'col' | 'star';
+type SpecialType = 'none' | 'row' | 'col' | 'bomb' | 'star';
 
 interface Cell {
   id: number;
   type: GemType;
   special: SpecialType;
+  isNew?: boolean;
 }
 
-const GEM_META: Array<{ nameAr: string; nameEn: string; bg: string; color: string; glow: string }> = [
-  { nameAr: 'فانوس ذهبي', nameEn: 'Lantern', bg: '#78350f', color: '#fcca66', glow: '#f59e0b' },
-  { nameAr: 'هلال ياقوتي', nameEn: 'Crescent', bg: '#1e3a8a', color: '#7dd3fc', glow: '#38bdf8' },
-  { nameAr: 'قارورة عطر', nameEn: 'Vial', bg: '#701a75', color: '#f472b6', glow: '#ec4899' },
-  { nameAr: 'زمرّد الواحة', nameEn: 'Emerald', bg: '#064e3b', color: '#34d399', glow: '#10b981' },
-  { nameAr: 'عقيق القافلة', nameEn: 'Carnelian', bg: '#7f1d1d', color: '#fb7185', glow: '#ef4444' },
-  { nameAr: 'بلاط إزنيق', nameEn: 'Zellige', bg: '#312e81', color: '#c084fc', glow: '#8b5cf6' },
+interface GemMeta {
+  nameAr: string;
+  nameEn: string;
+  color: string;
+  glow: string;
+  ring: string;
+}
+
+const GEM_META: GemMeta[] = [
+  { nameAr: 'فانوس ذهبي', nameEn: 'Palace Lantern', color: '#fcca66', glow: '#f59e0b', ring: 'rgba(252,202,102,0.55)' },
+  { nameAr: 'هلال الياقوت الأزرق', nameEn: 'Sapphire Crescent', color: '#7dd3fc', glow: '#0ea5e9', ring: 'rgba(56,189,248,0.55)' },
+  { nameAr: 'قارورة عطر الورد', nameEn: 'Ruby Flacon', color: '#f9a8d4', glow: '#ec4899', ring: 'rgba(244,114,182,0.55)' },
+  { nameAr: 'زمرّد الواحة', nameEn: 'Oasis Emerald', color: '#6ee7b7', glow: '#10b981', ring: 'rgba(52,211,153,0.55)' },
+  { nameAr: 'عقيق الشمس', nameEn: 'Imperial Ruby', color: '#fda4af', glow: '#f43f5e', ring: 'rgba(251,113,133,0.55)' },
+  { nameAr: 'نجمة إزنيق الملكية', nameEn: 'Lapis Star', color: '#c4b5fd', glow: '#8b5cf6', ring: 'rgba(167,139,250,0.55)' },
 ];
 
-const GemSvg: React.FC<{ type: GemType; special: SpecialType }> = ({ type, special }) => {
-  return (
-    <svg viewBox="0 0 64 64" className="w-full h-full drop-shadow">
-      {special === 'star' ? (
-        <g>
-          <circle cx="32" cy="32" r="24" fill="#1e1b4b" stroke="#fcca66" strokeWidth="3" />
+/** Shared SVG gradients & filters mounted once so all 64 tiles look jewel-cut with zero duplicate IDs */
+const GemDefs: React.FC = () => (
+  <svg width="0" height="0" className="absolute pointer-events-none" aria-hidden="true">
+    <defs>
+      {/* Brass / Gold Trim */}
+      <linearGradient id="cm-gold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#fffbeb" />
+        <stop offset="35%" stopColor="#fcca66" />
+        <stop offset="75%" stopColor="#d97706" />
+        <stop offset="100%" stopColor="#92400e" />
+      </linearGradient>
+
+      {/* 0: Golden Lantern */}
+      <radialGradient id="cm-g0-core" cx="50%" cy="42%" r="55%">
+        <stop offset="0%" stopColor="#ffffff" />
+        <stop offset="35%" stopColor="#fef08a" />
+        <stop offset="75%" stopColor="#f59e0b" />
+        <stop offset="100%" stopColor="#b45309" />
+      </radialGradient>
+
+      {/* 1: Sapphire Crescent */}
+      <radialGradient id="cm-g1-disc" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stopColor="#7dd3fc" />
+        <stop offset="45%" stopColor="#0284c7" />
+        <stop offset="85%" stopColor="#1e3a8a" />
+        <stop offset="100%" stopColor="#0f172a" />
+      </radialGradient>
+      <linearGradient id="cm-g1-moon" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#ffffff" />
+        <stop offset="55%" stopColor="#fef3c7" />
+        <stop offset="100%" stopColor="#fde68a" />
+      </linearGradient>
+
+      {/* 2: Ruby Perfume Flacon */}
+      <linearGradient id="cm-g2-body" x1="0.15" y1="0" x2="0.85" y2="1">
+        <stop offset="0%" stopColor="#fbcfe8" />
+        <stop offset="30%" stopColor="#ec4899" />
+        <stop offset="75%" stopColor="#be185d" />
+        <stop offset="100%" stopColor="#701a75" />
+      </linearGradient>
+
+      {/* 3: Oasis Emerald Cut */}
+      <linearGradient id="cm-g3-outer" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#a7f3d0" />
+        <stop offset="30%" stopColor="#10b981" />
+        <stop offset="70%" stopColor="#047857" />
+        <stop offset="100%" stopColor="#064e3b" />
+      </linearGradient>
+      <linearGradient id="cm-g3-inner" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#ecfdf5" stopOpacity="0.92" />
+        <stop offset="50%" stopColor="#34d399" stopOpacity="0.55" />
+        <stop offset="100%" stopColor="#065f46" stopOpacity="0.85" />
+      </linearGradient>
+
+      {/* 4: Imperial Ruby Diamond */}
+      <linearGradient id="cm-g4-top" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#ffe4e6" />
+        <stop offset="35%" stopColor="#fb7185" />
+        <stop offset="75%" stopColor="#e11d48" />
+        <stop offset="100%" stopColor="#881337" />
+      </linearGradient>
+
+      {/* 5: Lapis Star Medallion */}
+      <radialGradient id="cm-g5-bg" cx="35%" cy="28%" r="72%">
+        <stop offset="0%" stopColor="#a78bfa" />
+        <stop offset="45%" stopColor="#6d28d9" />
+        <stop offset="85%" stopColor="#312e81" />
+        <stop offset="100%" stopColor="#1e1b4b" />
+      </radialGradient>
+
+      {/* Special Starburst Supernova */}
+      <radialGradient id="cm-star-aura" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stopColor="#ffffff" />
+        <stop offset="30%" stopColor="#fde047" />
+        <stop offset="60%" stopColor="#ec4899" />
+        <stop offset="85%" stopColor="#38bdf8" />
+        <stop offset="100%" stopColor="#312e81" stopOpacity="0" />
+      </radialGradient>
+      <linearGradient id="cm-star-ray" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#fffbeb" />
+        <stop offset="50%" stopColor="#fcca66" />
+        <stop offset="100%" stopColor="#f472b6" />
+      </linearGradient>
+
+      {/* Nova Bomb */}
+      <radialGradient id="cm-bomb-ring" cx="50%" cy="50%" r="50%">
+        <stop offset="55%" stopColor="#f97316" stopOpacity="0" />
+        <stop offset="78%" stopColor="#fb923c" stopOpacity="0.85" />
+        <stop offset="100%" stopColor="#fef08a" stopOpacity="0" />
+      </radialGradient>
+
+      {/* Specular shine */}
+      <linearGradient id="cm-spec" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#ffffff" stopOpacity="0.85" />
+        <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+      </linearGradient>
+    </defs>
+  </svg>
+);
+
+const GemSvg: React.FC<{ type: GemType; special: SpecialType }> = React.memo(({ type, special }) => {
+  if (special === 'star') {
+    return (
+      <svg viewBox="0 0 64 64" className="w-full h-full drop-shadow-[0_0_10px_rgba(252,202,102,0.9)]">
+        <circle cx="32" cy="32" r="30" fill="url(#cm-star-aura)" />
+        <g className="origin-center animate-cm-spin-slow">
           <path
-            d="M32 6 L39 23 L57 25 L43 37 L47 55 L32 45 L17 55 L21 37 L7 25 L25 23 Z"
-            fill="#fcca66"
+            d="M32 3 L38 22 L58 14 L43 29 L61 32 L43 35 L58 50 L38 42 L32 61 L26 42 L6 50 L21 35 L3 32 L21 29 L6 14 L26 22 Z"
+            fill="url(#cm-star-ray)"
+            stroke="#fffbeb"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
           />
-          <circle cx="32" cy="32" r="7" fill="#fffbeb" />
         </g>
-      ) : (
+        <circle cx="32" cy="32" r="10.5" fill="#1e1b4b" stroke="#fde047" strokeWidth="2.5" />
+        <circle cx="32" cy="32" r="6" fill="#ffffff" />
+        <circle cx="29" cy="29" r="2" fill="#fde047" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg viewBox="0 0 64 64" className="w-full h-full drop-shadow-[0_3px_5px_rgba(0,0,0,0.45)]">
+      {/* Fiery halo if bomb */}
+      {special === 'bomb' && (
         <>
-          {type === 0 && (
-            <g>
-              <path d="M24 12 H40 L46 26 L38 52 H26 L18 26 Z" fill="#f59e0b" stroke="#fef3c7" strokeWidth="2.5" />
-              <rect x="26" y="7" width="12" height="5" rx="2" fill="#fcca66" />
-              <circle cx="32" cy="32" r="8" fill="#fef3c7" />
-            </g>
-          )}
-          {type === 1 && (
-            <g>
-              <circle cx="32" cy="32" r="21" fill="#0284c7" stroke="#e0f2fe" strokeWidth="2" />
-              <path d="M36 16 A16 16 0 1 0 36 48 A12 12 0 1 1 36 16 Z" fill="#fef3c7" />
-            </g>
-          )}
-          {type === 2 && (
-            <g>
-              <polygon points="32,8 52,24 44,54 20,54 12,24" fill="#db2777" stroke="#fce7f3" strokeWidth="2.5" />
-              <polygon points="32,16 42,26 37,46 27,46 22,26" fill="#f9a8d4" opacity="0.7" />
-            </g>
-          )}
-          {type === 3 && (
-            <g>
-              <polygon points="32,8 52,22 52,42 32,56 12,42 12,22" fill="#059669" stroke="#d1fae5" strokeWidth="2.5" />
-              <polygon points="32,16 43,25 43,39 32,48 21,39 21,25" fill="#6ee7b7" opacity="0.75" />
-            </g>
-          )}
-          {type === 4 && (
-            <g>
-              <polygon points="32,7 54,32 32,57 10,32" fill="#dc2626" stroke="#fee2e2" strokeWidth="2.5" />
-              <polygon points="32,18 43,32 32,46 21,32" fill="#fca5a5" opacity="0.7" />
-            </g>
-          )}
-          {type === 5 && (
-            <g>
-              <rect x="13" y="13" width="38" height="38" rx="9" fill="#7c3aed" stroke="#ede9fe" strokeWidth="2.5" />
-              <path d="M32 16 L38 26 L48 32 L38 38 L32 48 L26 38 L16 32 L26 26 Z" fill="#ddd6fe" />
-            </g>
-          )}
-          {special === 'row' && (
-            <path d="M6 32 H58 M14 25 L6 32 L14 39 M50 25 L58 32 L50 39" stroke="#ffffff" strokeWidth="4" strokeLinecap="round" fill="none" />
-          )}
-          {special === 'col' && (
-            <path d="M32 6 V58 M25 14 L32 6 L39 14 M25 50 L32 58 L39 50" stroke="#ffffff" strokeWidth="4" strokeLinecap="round" fill="none" />
-          )}
+          <circle cx="32" cy="32" r="30" fill="url(#cm-bomb-ring)" className="animate-pulse" />
+          <circle
+            cx="32"
+            cy="32"
+            r="26"
+            fill="none"
+            stroke="#fb923c"
+            strokeWidth="2.5"
+            strokeDasharray="6 4"
+            className="origin-center animate-cm-spin-slow"
+          />
         </>
+      )}
+
+      {/* 0: Ornate Golden Palace Lantern */}
+      {type === 0 && (
+        <g>
+          {/* Handle ring */}
+          <path d="M27 9 A5 5 0 0 1 37 9" fill="none" stroke="url(#cm-gold)" strokeWidth="3" strokeLinecap="round" />
+          {/* Dome cap */}
+          <path d="M20 18 Q32 7 44 18 Z" fill="url(#cm-gold)" stroke="#78350f" strokeWidth="1.5" />
+          {/* Glowing glass chamber */}
+          <path
+            d="M19 19 H45 L49 32 L41 51 H23 L15 32 Z"
+            fill="url(#cm-g0-core)"
+            stroke="url(#cm-gold)"
+            strokeWidth="3"
+            strokeLinejoin="round"
+          />
+          {/* Filigree vertical ribs */}
+          <path d="M32 19 V50 M24 20 Q20 33 27 50 M40 20 Q44 33 37 50" fill="none" stroke="#92400e" strokeWidth="1.4" opacity="0.55" />
+          {/* Inner white flame */}
+          <path d="M32 25 Q38 33 32 42 Q26 33 32 25 Z" fill="#ffffff" opacity="0.88" />
+          {/* Base pedestal */}
+          <rect x="20" y="50" width="24" height="6" rx="3" fill="url(#cm-gold)" stroke="#78350f" strokeWidth="1.4" />
+          {/* Gloss highlight */}
+          <ellipse cx="24" cy="29" rx="3" ry="6.5" fill="url(#cm-spec)" transform="rotate(-12 24 29)" />
+        </g>
+      )}
+
+      {/* 1: Sapphire Crescent Medallion */}
+      {type === 1 && (
+        <g>
+          {/* Gold bezel */}
+          <circle cx="32" cy="32" r="24" fill="url(#cm-gold)" stroke="#0c4a6e" strokeWidth="1.4" />
+          {/* Deep sapphire disc */}
+          <circle cx="32" cy="32" r="20.5" fill="url(#cm-g1-disc)" />
+          {/* Faceted inner rim */}
+          <circle cx="32" cy="32" r="17" fill="none" stroke="#bae6fd" strokeWidth="0.9" opacity="0.45" />
+          {/* Pearly crescent moon */}
+          <path
+            d="M37 16 A15 15 0 1 0 43 44 A11.5 11.5 0 1 1 37 16 Z"
+            fill="url(#cm-g1-moon)"
+            stroke="#fffbeb"
+            strokeWidth="1"
+          />
+          {/* Tiny companion star */}
+          <path
+            d="M42 22 L43.6 26 L48 26.8 L44.4 29.4 L45.3 33.6 L42 31.2 L38.7 33.6 L39.6 29.4 L36 26.8 L40.4 26 Z"
+            fill="#fffbeb"
+          />
+          {/* Top gloss arc */}
+          <path d="M18 22 A18 18 0 0 1 39 14" fill="none" stroke="url(#cm-spec)" strokeWidth="3.5" strokeLinecap="round" />
+        </g>
+      )}
+
+      {/* 2: Faceted Ruby Perfume Flacon */}
+      {type === 2 && (
+        <g>
+          {/* Stopper gem */}
+          <polygon points="32,5 39,11 35,16 29,16 25,11" fill="url(#cm-gold)" stroke="#831843" strokeWidth="1.3" />
+          {/* Collar */}
+          <rect x="25" y="15" width="14" height="5" rx="2.5" fill="url(#cm-gold)" />
+          {/* Bottle silhouette */}
+          <path
+            d="M25 20 H39 L52 34 L45 55 H19 L12 34 Z"
+            fill="url(#cm-g2-body)"
+            stroke="#fce7f3"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          {/* Inner jewel facets */}
+          <polygon points="32,22 44,34 39,50 25,50 20,34" fill="#f9a8d4" opacity="0.32" />
+          <polygon points="32,22 20,34 12,34 25,20" fill="#ffffff" opacity="0.38" />
+          <polygon points="32,42 45,55 19,55" fill="#500724" opacity="0.35" />
+          {/* Ornate star emblem inside */}
+          <path d="M32 30 L35 36 L41 38 L35 40 L32 46 L29 40 L23 38 L29 36 Z" fill="#fff1f2" opacity="0.88" />
+          {/* Glint */}
+          <ellipse cx="22" cy="34" rx="2.8" ry="6" fill="#ffffff" opacity="0.55" transform="rotate(24 22 34)" />
+        </g>
+      )}
+
+      {/* 3: Oasis Emerald Cut */}
+      {type === 3 && (
+        <g>
+          {/* Outer octagonal cut */}
+          <polygon
+            points="21,8 43,8 54,19 54,45 43,56 21,56 10,45 10,19"
+            fill="url(#cm-g3-outer)"
+            stroke="#d1fae5"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          {/* Facet bevel triangles */}
+          <polygon points="21,8 43,8 39,17 25,17" fill="#ecfdf5" opacity="0.55" />
+          <polygon points="10,19 21,8 25,17 19,24" fill="#a7f3d0" opacity="0.48" />
+          <polygon points="43,8 54,19 45,24 39,17" fill="#6ee7b7" opacity="0.3" />
+          <polygon points="10,45 21,56 25,47 19,40" fill="#064e3b" opacity="0.45" />
+          <polygon points="43,56 54,45 45,40 39,47" fill="#022c22" opacity="0.55" />
+          {/* Inner glowing table */}
+          <polygon
+            points="25,17 39,17 45,24 45,40 39,47 25,47 19,40 19,24"
+            fill="url(#cm-g3-inner)"
+            stroke="#d1fae5"
+            strokeWidth="1.2"
+          />
+          {/* Specular diagonal bar */}
+          <path d="M22 21 L35 18 L23 36 Z" fill="#ffffff" opacity="0.42" />
+          <circle cx="28" cy="24" r="2.2" fill="#ffffff" opacity="0.88" />
+        </g>
+      )}
+
+      {/* 4: Imperial Ruby Diamond */}
+      {type === 4 && (
+        <g>
+          {/* Outer gold bezel */}
+          <polygon
+            points="32,5 56,32 32,59 8,32"
+            fill="url(#cm-gold)"
+            stroke="#881337"
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          />
+          {/* Main crimson diamond */}
+          <polygon
+            points="32,9 51,32 32,55 13,32"
+            fill="url(#cm-g4-top)"
+            stroke="#ffe4e6"
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          />
+          {/* Facets */}
+          <polygon points="32,9 43,32 32,32 21,32" fill="#ffffff" opacity="0.3" />
+          <polygon points="32,9 21,32 13,32" fill="#fff1f2" opacity="0.48" />
+          <polygon points="32,55 43,32 51,32" fill="#4c0519" opacity="0.45" />
+          {/* Inner table diamond */}
+          <polygon
+            points="32,20 42,32 32,44 22,32"
+            fill="#fecdd3"
+            opacity="0.48"
+            stroke="#ffffff"
+            strokeWidth="1"
+          />
+          <circle cx="29" cy="26" r="2.5" fill="#ffffff" opacity="0.85" />
+        </g>
+      )}
+
+      {/* 5: Lapis 8-Point Star Medallion */}
+      {type === 5 && (
+        <g>
+          {/* Gold 8-point base star */}
+          <path
+            d="M32 6 L40 16 L53 13 L50 26 L60 32 L50 38 L53 51 L40 48 L32 58 L24 48 L11 51 L14 38 L4 32 L14 26 L11 13 L24 16 Z"
+            fill="url(#cm-gold)"
+            stroke="#1e1b4b"
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          />
+          {/* Lapis royal inner star */}
+          <path
+            d="M32 11 L38.5 19 L48.5 16.5 L46 26.5 L54 32 L46 37.5 L48.5 47.5 L38.5 45 L32 53 L25.5 45 L15.5 47.5 L18 37.5 L10 32 L18 26.5 L15.5 16.5 L25.5 19 Z"
+            fill="url(#cm-g5-bg)"
+            stroke="#e9d5ff"
+            strokeWidth="1.2"
+          />
+          {/* Radiant inner rosette */}
+          <circle cx="32" cy="32" r="9.5" fill="#c4b5fd" stroke="#fffbeb" strokeWidth="1.6" />
+          <path d="M32 24 L34.5 29.5 L40 32 L34.5 34.5 L32 40 L29.5 34.5 L24 32 L29.5 29.5 Z" fill="#ffffff" />
+          <circle cx="28" cy="24" r="1.8" fill="#ffffff" opacity="0.8" />
+        </g>
+      )}
+
+      {/* Row Laser Overlay */}
+      {special === 'row' && (
+        <g>
+          <rect x="2" y="25" width="60" height="14" rx="7" fill="rgba(255,251,235,0.28)" />
+          <path
+            d="M5 32 H59 M15 23 L5 32 L15 41 M49 23 L59 32 L49 41"
+            stroke="#ffffff"
+            strokeWidth="4.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+          />
+          <path
+            d="M5 32 H59"
+            stroke="#fde047"
+            strokeWidth="2"
+            strokeLinecap="round"
+            fill="none"
+          />
+        </g>
+      )}
+
+      {/* Column Laser Overlay */}
+      {special === 'col' && (
+        <g>
+          <rect x="25" y="2" width="14" height="60" rx="7" fill="rgba(255,251,235,0.28)" />
+          <path
+            d="M32 5 V59 M23 15 L32 5 L41 15 M23 49 L32 59 L41 49"
+            stroke="#ffffff"
+            strokeWidth="4.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+          />
+          <path
+            d="M32 5 V59"
+            stroke="#fde047"
+            strokeWidth="2"
+            strokeLinecap="round"
+            fill="none"
+          />
+        </g>
+      )}
+
+      {/* Bomb core badge */}
+      {special === 'bomb' && (
+        <g>
+          <circle cx="48" cy="16" r="8" fill="#ea580c" stroke="#fef08a" strokeWidth="2" />
+          <circle cx="48" cy="16" r="3" fill="#fffbeb" />
+        </g>
       )}
     </svg>
   );
-};
+});
 
 interface CaravanLevel {
   id: number;
@@ -122,7 +431,18 @@ const CARAVAN_LEVELS: CaravanLevel[] = [
   { id: 20, titleAr: 'جوهرة القافلة', titleEn: 'Crown of Caravans', moves: 28, targetScore: 6000, targetGem: 0, targetCount: 36, secondGem: 3, secondCount: 36, xp: 450 },
 ];
 
+type VfxEffect =
+  | { id: number; kind: 'spark'; r: number; c: number; color: string }
+  | { id: number; kind: 'beam-h'; r: number; color: string }
+  | { id: number; kind: 'beam-v'; c: number; color: string }
+  | { id: number; kind: 'nova'; r: number; c: number; big?: boolean }
+  | { id: number; kind: 'flash'; color: string }
+  | { id: number; kind: 'lightning'; r1: number; c1: number; r2: number; c2: number; color: string }
+  | { id: number; kind: 'forge'; r: number; c: number; tier: 'row' | 'col' | 'bomb' | 'star' };
+
 let uidCounter = 1;
+let vfxCounter = 1;
+
 function randomGem(): GemType {
   return Math.floor(Math.random() * 6) as GemType;
 }
@@ -135,7 +455,7 @@ function createInitialBoard(): Cell[][] {
       let type = randomGem();
       let tries = 0;
       while (
-        tries < 20 &&
+        tries < 24 &&
         ((c >= 2 && row[c - 1].type === type && row[c - 2].type === type) ||
           (r >= 2 && board[r - 1][c].type === type && board[r - 2][c].type === type))
       ) {
@@ -152,43 +472,95 @@ function createInitialBoard(): Cell[][] {
 interface MatchGroup {
   cells: Array<[number, number]>;
   dir: 'h' | 'v';
+  type: GemType;
 }
 
 function findMatches(board: Cell[][]): MatchGroup[] {
   const groups: MatchGroup[] = [];
-  // Horizontal
   for (let r = 0; r < SIZE; r++) {
     let run = 1;
     for (let c = 1; c <= SIZE; c++) {
-      if (c < SIZE && board[r][c].type === board[r][c - 1].type && board[r][c].special !== 'star' && board[r][c - 1].special !== 'star') {
+      if (
+        c < SIZE &&
+        board[r][c].type === board[r][c - 1].type &&
+        board[r][c].special !== 'star' &&
+        board[r][c - 1].special !== 'star'
+      ) {
         run++;
       } else {
         if (run >= 3) {
           const cells: Array<[number, number]> = [];
           for (let k = c - run; k < c; k++) cells.push([r, k]);
-          groups.push({ cells, dir: 'h' });
+          groups.push({ cells, dir: 'h', type: board[r][c - 1].type });
         }
         run = 1;
       }
     }
   }
-  // Vertical
   for (let c = 0; c < SIZE; c++) {
     let run = 1;
     for (let r = 1; r <= SIZE; r++) {
-      if (r < SIZE && board[r][c].type === board[r - 1][c].type && board[r][c].special !== 'star' && board[r - 1][c].special !== 'star') {
+      if (
+        r < SIZE &&
+        board[r][c].type === board[r - 1][c].type &&
+        board[r][c].special !== 'star' &&
+        board[r - 1][c].special !== 'star'
+      ) {
         run++;
       } else {
         if (run >= 3) {
           const cells: Array<[number, number]> = [];
           for (let k = r - run; k < r; k++) cells.push([k, c]);
-          groups.push({ cells, dir: 'v' });
+          groups.push({ cells, dir: 'v', type: board[r - 1][c].type });
         }
         run = 1;
       }
     }
   }
   return groups;
+}
+
+function hasValidMove(board: Cell[][]): boolean {
+  for (let r = 0; r < SIZE; r++) {
+    for (let c = 0; c < SIZE; c++) {
+      const cur = board[r][c];
+      if (cur.special === 'star') return true;
+      const dirs: Array<[number, number]> = [
+        [0, 1],
+        [1, 0],
+      ];
+      for (const [dr, dc] of dirs) {
+        const nr = r + dr;
+        const nc = c + dc;
+        if (nr >= SIZE || nc >= SIZE) continue;
+        const nxt = board[nr][nc];
+        if (nxt.special === 'star') return true;
+        if (cur.special !== 'none' && nxt.special !== 'none') return true;
+        // Swap temporarily
+        board[r][c] = nxt;
+        board[nr][nc] = cur;
+        const ok = findMatches(board).length > 0;
+        board[r][c] = cur;
+        board[nr][nc] = nxt;
+        if (ok) return true;
+      }
+    }
+  }
+  return false;
+}
+
+function buildLightningPath(r1: number, c1: number, r2: number, c2: number): string {
+  const x1 = ((c1 + 0.5) / SIZE) * 100;
+  const y1 = ((r1 + 0.5) / SIZE) * 100;
+  const x2 = ((c2 + 0.5) / SIZE) * 100;
+  const y2 = ((r2 + 0.5) / SIZE) * 100;
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const mx1 = x1 + dx * 0.32 + (Math.random() - 0.5) * 6;
+  const my1 = y1 + dy * 0.32 + (Math.random() - 0.5) * 6;
+  const mx2 = x1 + dx * 0.68 + (Math.random() - 0.5) * 6;
+  const my2 = y1 + dy * 0.68 + (Math.random() - 0.5) * 6;
+  return `M ${x1} ${y1} L ${mx1} ${my1} L ${mx2} ${my2} L ${x2} ${y2}`;
 }
 
 const STORAGE_KEY = 'noor_caravan_progress_v1';
@@ -213,32 +585,66 @@ function loadProgress(): CaravanProgress {
 
 export const CaravanMatch: React.FC = () => {
   const { lang, toggleLang, soundEnabled, toggleSound, navigate, addXp } = useApp();
+  const isAr = lang === 'ar';
   const [progress, setProgress] = useState<CaravanProgress>(loadProgress);
   const [levelIdx, setLevelIdx] = useState<number>(0);
   const level = CARAVAN_LEVELS[levelIdx];
 
   const [board, setBoard] = useState<Cell[][]>(() => createInitialBoard());
   const [selected, setSelected] = useState<[number, number] | null>(null);
+  const [invalidPair, setInvalidPair] = useState<string[]>([]);
   const [movesLeft, setMovesLeft] = useState<number>(CARAVAN_LEVELS[0].moves);
   const [score, setScore] = useState<number>(0);
   const [collected, setCollected] = useState<Record<number, number>>({});
   const [busy, setBusy] = useState<boolean>(false);
-  const [comboText, setComboText] = useState<string>('');
+  const [bannerText, setBannerText] = useState<{ text: string; tone: 'combo' | 'line' | 'bomb' | 'star' | 'info' } | null>(null);
+  const [effects, setEffects] = useState<VfxEffect[]>([]);
+  const [shakeMode, setShakeMode] = useState<'none' | 'soft' | 'hard'>('none');
   const [status, setStatus] = useState<'playing' | 'won' | 'lost'>('playing');
   const [earnedStars, setEarnedStars] = useState<number>(0);
   const [showLevels, setShowLevels] = useState<boolean>(false);
   const dragStartRef = useRef<[number, number] | null>(null);
+  const bannerTimerRef = useRef<number>(0);
+
+  const pushBanner = useCallback(
+    (text: string, tone: 'combo' | 'line' | 'bomb' | 'star' | 'info', ms = 850) => {
+      window.clearTimeout(bannerTimerRef.current);
+      setBannerText({ text, tone });
+      bannerTimerRef.current = window.setTimeout(() => setBannerText(null), ms);
+    },
+    []
+  );
+
+  const triggerShake = useCallback((mode: 'soft' | 'hard') => {
+    setShakeMode('none');
+    requestAnimationFrame(() => {
+      setShakeMode(mode);
+      window.setTimeout(() => setShakeMode('none'), mode === 'hard' ? 460 : 360);
+    });
+  }, []);
+
+  const pushEffects = useCallback((items: VfxEffect[], ttl = 520) => {
+    if (items.length === 0) return;
+    setEffects((prev) => [...prev, ...items]);
+    const ids = new Set(items.map((i) => i.id));
+    window.setTimeout(() => {
+      setEffects((prev) => prev.filter((e) => !ids.has(e.id)));
+    }, ttl);
+  }, []);
 
   const startLevel = useCallback((idx: number) => {
     const lvl = CARAVAN_LEVELS[idx];
     setLevelIdx(idx);
     setBoard(createInitialBoard());
     setSelected(null);
+    setInvalidPair([]);
     setMovesLeft(lvl.moves);
     setScore(0);
     setCollected({});
     setBusy(false);
-    setComboText('');
+    setBannerText(null);
+    setEffects([]);
+    setShakeMode('none');
     setStatus('playing');
     setEarnedStars(0);
     setShowLevels(false);
@@ -280,14 +686,29 @@ export const CaravanMatch: React.FC = () => {
     [level, addXp]
   );
 
+  const ensurePlayableBoard = useCallback(
+    (current: Cell[][]) => {
+      if (!hasValidMove(current)) {
+        const fresh = createInitialBoard();
+        setBoard(fresh);
+        pushBanner(isAr ? 'خلط تلقائي للكنوز!' : 'Auto Reshuffle!', 'info', 950);
+        playSound('chime');
+        return fresh;
+      }
+      return current;
+    },
+    [isAr, pushBanner]
+  );
+
   const resolveBoard = useCallback(
     async (
       initialBoard: Cell[][],
       initialScore: number,
       initialCollected: Record<number, number>,
-      nextMoves: number
+      nextMoves: number,
+      preferredSwap?: [number, number]
     ) => {
-      let current = initialBoard.map((row) => row.map((c) => ({ ...c })));
+      let current: Cell[][] = initialBoard.map((row) => row.map((c) => ({ ...c, isNew: false })));
       let totalScore = initialScore;
       const nextColl = { ...initialCollected };
       let chain = 0;
@@ -296,32 +717,109 @@ export const CaravanMatch: React.FC = () => {
         const groups = findMatches(current);
         if (groups.length === 0) break;
         chain++;
-        playSound(chain >= 2 ? 'match' : 'coin');
-        if (chain >= 2) {
-          setComboText(`${lang === 'ar' ? 'سلسلة' : 'COMBO'} ×${chain}!`);
-        }
 
         const toClear = new Set<string>();
         const spawns: Array<{ r: number; c: number; type: GemType; special: SpecialType }> = [];
+        const spawnKeys = new Set<string>();
+        const waveEffects: VfxEffect[] = [];
 
+        // Detect T / L intersections (cell belongs to BOTH horizontal and vertical group of same type)
+        const hMap = new Map<string, MatchGroup>();
+        const vMap = new Map<string, MatchGroup>();
+        groups.forEach((g) => {
+          g.cells.forEach(([r, c]) => {
+            const k = `${r},${c}`;
+            if (g.dir === 'h') hMap.set(k, g);
+            else vMap.set(k, g);
+          });
+        });
+
+        const consumedGroups = new Set<MatchGroup>();
+        for (const [key, hg] of hMap.entries()) {
+          const vg = vMap.get(key);
+          if (vg && hg.type === vg.type && !spawnKeys.has(key)) {
+            const [r, c] = key.split(',').map(Number);
+            spawns.push({ r, c, type: hg.type, special: 'bomb' });
+            spawnKeys.add(key);
+            consumedGroups.add(hg);
+            consumedGroups.add(vg);
+            waveEffects.push({ id: vfxCounter++, kind: 'forge', r, c, tier: 'bomb' });
+            waveEffects.push({ id: vfxCounter++, kind: 'nova', r, c });
+            pushBanner(isAr ? 'قنبلة نوفا 3×3!' : 'NOVA BOMB 3×3!', 'bomb', 950);
+            triggerShake('hard');
+            playSound('success');
+          }
+        }
+
+        // Handle remaining groups (3 / 4 / 5+)
+        let forgedStar = false;
+        let forgedLine = false;
+        const activePref = preferredSwap;
         groups.forEach((g) => {
           g.cells.forEach(([r, c]) => toClear.add(`${r},${c}`));
+          if (consumedGroups.has(g)) return;
+
           if (g.cells.length >= 5) {
-            const [r, c] = g.cells[Math.floor(g.cells.length / 2)];
-            spawns.push({ r, c, type: current[r][c].type, special: 'star' });
+            const pref =
+              activePref && g.cells.find(([r, c]) => r === activePref[0] && c === activePref[1]);
+            const [r, c] = pref || g.cells[Math.floor(g.cells.length / 2)];
+            const sk = `${r},${c}`;
+            if (!spawnKeys.has(sk)) {
+              spawns.push({ r, c, type: g.type, special: 'star' });
+              spawnKeys.add(sk);
+              forgedStar = true;
+              waveEffects.push({ id: vfxCounter++, kind: 'forge', r, c, tier: 'star' });
+              waveEffects.push({ id: vfxCounter++, kind: 'flash', color: 'rgba(253,224,71,0.45)' });
+            }
           } else if (g.cells.length === 4) {
-            const [r, c] = g.cells[1];
-            spawns.push({ r, c, type: current[r][c].type, special: g.dir === 'h' ? 'row' : 'col' });
+            const pref =
+              activePref && g.cells.find(([r, c]) => r === activePref[0] && c === activePref[1]);
+            const [r, c] = pref || g.cells[1];
+            const sk = `${r},${c}`;
+            if (!spawnKeys.has(sk)) {
+              const dirSpecial: SpecialType = g.dir === 'h' ? 'row' : 'col';
+              spawns.push({ r, c, type: g.type, special: dirSpecial });
+              spawnKeys.add(sk);
+              forgedLine = true;
+              waveEffects.push({ id: vfxCounter++, kind: 'forge', r, c, tier: dirSpecial });
+              if (dirSpecial === 'row') {
+                waveEffects.push({ id: vfxCounter++, kind: 'beam-h', r, color: GEM_META[g.type].color });
+              } else {
+                waveEffects.push({ id: vfxCounter++, kind: 'beam-v', c, color: GEM_META[g.type].color });
+              }
+            }
           }
         });
 
-        // Trigger row/col specials included in clear set
+        preferredSwap = undefined;
+
+        if (forgedStar) {
+          pushBanner(isAr ? 'نجمة القافلة الخارقة!' : 'STARBURST FORGED!', 'star', 1000);
+          triggerShake('hard');
+          playSound('success');
+        } else if (forgedLine) {
+          pushBanner(isAr ? 'شعاع ليزر!' : 'LINE BLAST!', 'line', 850);
+          triggerShake('soft');
+          playSound('match');
+        } else if (chain >= 2) {
+          pushBanner(`${isAr ? 'سلسلة' : 'COMBO'} ×${chain}!`, 'combo', 780);
+          playSound('match');
+        } else {
+          playSound('coin');
+        }
+
+        // Trigger special chain reactions inside toClear
+        const triggeredSpecials = new Set<string>();
         const queue = Array.from(toClear);
         while (queue.length > 0) {
           const key = queue.shift()!;
+          if (triggeredSpecials.has(key)) continue;
           const [r, c] = key.split(',').map(Number);
           const sp = current[r][c].special;
           if (sp === 'row') {
+            triggeredSpecials.add(key);
+            waveEffects.push({ id: vfxCounter++, kind: 'beam-h', r, color: GEM_META[current[r][c].type].color });
+            triggerShake('soft');
             for (let cc = 0; cc < SIZE; cc++) {
               const nk = `${r},${cc}`;
               if (!toClear.has(nk)) {
@@ -330,6 +828,9 @@ export const CaravanMatch: React.FC = () => {
               }
             }
           } else if (sp === 'col') {
+            triggeredSpecials.add(key);
+            waveEffects.push({ id: vfxCounter++, kind: 'beam-v', c, color: GEM_META[current[r][c].type].color });
+            triggerShake('soft');
             for (let rr = 0; rr < SIZE; rr++) {
               const nk = `${rr},${c}`;
               if (!toClear.has(nk)) {
@@ -337,16 +838,40 @@ export const CaravanMatch: React.FC = () => {
                 queue.push(nk);
               }
             }
+          } else if (sp === 'bomb') {
+            triggeredSpecials.add(key);
+            waveEffects.push({ id: vfxCounter++, kind: 'nova', r, c, big: true });
+            triggerShake('hard');
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let dc = -1; dc <= 1; dc++) {
+                const rr = r + dr;
+                const cc = c + dc;
+                if (rr >= 0 && rr < SIZE && cc >= 0 && cc < SIZE) {
+                  const nk = `${rr},${cc}`;
+                  if (!toClear.has(nk)) {
+                    toClear.add(nk);
+                    queue.push(nk);
+                  }
+                }
+              }
+            }
           }
         }
 
+        // Spark pop on every cleared gem (capped nicely so performance stays silky)
+        let sparkCount = 0;
         toClear.forEach((key) => {
           const [r, c] = key.split(',').map(Number);
           const t = current[r][c].type;
           nextColl[t] = (nextColl[t] || 0) + 1;
+          if (sparkCount < 24) {
+            waveEffects.push({ id: vfxCounter++, kind: 'spark', r, c, color: GEM_META[t].color });
+            sparkCount++;
+          }
         });
 
-        totalScore += toClear.size * 35 * chain;
+        pushEffects(waveEffects, 540);
+        totalScore += toClear.size * (35 + (forgedStar ? 20 : forgedLine ? 12 : 0)) * chain;
         setScore(totalScore);
         setCollected({ ...nextColl });
 
@@ -360,11 +885,11 @@ export const CaravanMatch: React.FC = () => {
               kept.push(current[r][c]);
             } else if (spawnMap.has(key)) {
               const sp = spawnMap.get(key)!;
-              kept.push({ id: uidCounter++, type: sp.type, special: sp.special });
+              kept.push({ id: uidCounter++, type: sp.type, special: sp.special, isNew: true });
             }
           }
           while (kept.length < SIZE) {
-            kept.push({ id: uidCounter++, type: randomGem(), special: 'none' });
+            kept.push({ id: uidCounter++, type: randomGem(), special: 'none', isNew: true });
           }
           for (let r = SIZE - 1; r >= 0; r--) {
             current[r][c] = kept[SIZE - 1 - r];
@@ -372,15 +897,15 @@ export const CaravanMatch: React.FC = () => {
         }
 
         setBoard(current.map((row) => row.map((c) => ({ ...c }))));
-        await new Promise((res) => window.setTimeout(res, 210));
+        await new Promise((res) => window.setTimeout(res, 250));
         if (chain > 12) break;
       }
 
-      window.setTimeout(() => setComboText(''), 550);
+      current = ensurePlayableBoard(current);
       setBusy(false);
       checkOutcome(totalScore, nextColl, nextMoves);
     },
-    [lang, checkOutcome]
+    [isAr, checkOutcome, ensurePlayableBoard, pushBanner, pushEffects, triggerShake]
   );
 
   const trySwap = useCallback(
@@ -390,33 +915,179 @@ export const CaravanMatch: React.FC = () => {
       setBusy(true);
       setSelected(null);
 
-      const copy = board.map((row) => row.map((c) => ({ ...c })));
+      const copy: Cell[][] = board.map((row) => row.map((c) => ({ ...c, isNew: false })));
       const a = copy[r1][c1];
       const b = copy[r2][c2];
 
-      // Starburst gem clears all gems of the swapped color!
-      if (a.special === 'star' || b.special === 'star') {
-        const targetType = a.special === 'star' ? b.type : a.type;
+      const isSpecialCombo = a.special !== 'none' && b.special !== 'none';
+
+      // Case 1: Dual Starburst = Grand Supernova (clears entire 8x8 board!)
+      if (a.special === 'star' && b.special === 'star') {
         const nextMoves = movesLeft - 1;
         setMovesLeft(nextMoves);
         playSound('success');
-        setComboText(lang === 'ar' ? 'انفجار النجوم!' : 'STARBURST!');
+        triggerShake('hard');
+        pushBanner(isAr ? 'سوبر نوفا شاملة!' : 'GRAND SUPERNOVA!', 'star', 1200);
+        const fx: VfxEffect[] = [
+          { id: vfxCounter++, kind: 'flash', color: 'rgba(255,255,255,0.75)' },
+          { id: vfxCounter++, kind: 'nova', r: r1, c: c1, big: true },
+        ];
         const nextColl = { ...collected };
-        let cleared = 0;
         for (let r = 0; r < SIZE; r++) {
           for (let c = 0; c < SIZE; c++) {
-            if (copy[r][c].type === targetType || (r === r1 && c === c1) || (r === r2 && c === c2)) {
-              nextColl[copy[r][c].type] = (nextColl[copy[r][c].type] || 0) + 1;
-              copy[r][c] = { id: uidCounter++, type: randomGem(), special: 'none' };
-              cleared++;
+            nextColl[copy[r][c].type] = (nextColl[copy[r][c].type] || 0) + 1;
+            if ((r + c) % 3 === 0) {
+              fx.push({ id: vfxCounter++, kind: 'lightning', r1, c1, r2: r, c2: c, color: '#fde047' });
             }
+            copy[r][c] = { id: uidCounter++, type: randomGem(), special: 'none', isNew: true };
           }
         }
-        const nextScore = score + cleared * 65;
+        pushEffects(fx, 620);
+        const nextScore = score + 64 * 75;
         setBoard(copy);
         setScore(nextScore);
         setCollected(nextColl);
-        await new Promise((res) => window.setTimeout(res, 220));
+        await new Promise((res) => window.setTimeout(res, 320));
+        await resolveBoard(copy, nextScore, nextColl, nextMoves);
+        return;
+      }
+
+      // Case 2: Starburst + Any Gem (Lightning Arcs to every gem of that color!)
+      if (a.special === 'star' || b.special === 'star') {
+        const starR = a.special === 'star' ? r1 : r2;
+        const starC = a.special === 'star' ? c1 : c2;
+        const other = a.special === 'star' ? b : a;
+        const targetType = other.type;
+        const nextMoves = movesLeft - 1;
+        setMovesLeft(nextMoves);
+        playSound('success');
+        triggerShake('hard');
+        pushBanner(isAr ? 'عاصفة النجوم!' : 'STARBURST STORM!', 'star', 1050);
+
+        const nextColl = { ...collected };
+        const fx: VfxEffect[] = [
+          { id: vfxCounter++, kind: 'flash', color: GEM_META[targetType].ring },
+          { id: vfxCounter++, kind: 'nova', r: starR, c: starC, big: true },
+        ];
+        const toWipe = new Set<string>([`${r1},${c1}`, `${r2},${c2}`]);
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            if (copy[r][c].type === targetType) {
+              toWipe.add(`${r},${c}`);
+              fx.push({
+                id: vfxCounter++,
+                kind: 'lightning',
+                r1: starR,
+                c1: starC,
+                r2: r,
+                c2: c,
+                color: GEM_META[targetType].color,
+              });
+              fx.push({ id: vfxCounter++, kind: 'spark', r, c, color: GEM_META[targetType].color });
+              if (other.special === 'bomb') {
+                fx.push({ id: vfxCounter++, kind: 'nova', r, c });
+                for (let dr = -1; dr <= 1; dr++) {
+                  for (let dc = -1; dc <= 1; dc++) {
+                    if (r + dr >= 0 && r + dr < SIZE && c + dc >= 0 && c + dc < SIZE) {
+                      toWipe.add(`${r + dr},${c + dc}`);
+                    }
+                  }
+                }
+              } else if (other.special === 'row') {
+                fx.push({ id: vfxCounter++, kind: 'beam-h', r, color: GEM_META[targetType].color });
+                for (let cc = 0; cc < SIZE; cc++) toWipe.add(`${r},${cc}`);
+              } else if (other.special === 'col') {
+                fx.push({ id: vfxCounter++, kind: 'beam-v', c, color: GEM_META[targetType].color });
+                for (let rr = 0; rr < SIZE; rr++) toWipe.add(`${rr},${c}`);
+              }
+            }
+          }
+        }
+        pushEffects(fx, 620);
+
+        toWipe.forEach((k) => {
+          const [rr, cc] = k.split(',').map(Number);
+          nextColl[copy[rr][cc].type] = (nextColl[copy[rr][cc].type] || 0) + 1;
+          copy[rr][cc] = { id: uidCounter++, type: randomGem(), special: 'none', isNew: true };
+        });
+
+        const nextScore = score + toWipe.size * 68;
+        setBoard(copy);
+        setScore(nextScore);
+        setCollected(nextColl);
+        await new Promise((res) => window.setTimeout(res, 300));
+        await resolveBoard(copy, nextScore, nextColl, nextMoves);
+        return;
+      }
+
+      // Case 3: Bomb + Bomb (5×5 Mega Nova) or Bomb + Row/Col (Triple Cross!) or Row/Col + Row/Col (Cross!)
+      if (isSpecialCombo) {
+        const nextMoves = movesLeft - 1;
+        setMovesLeft(nextMoves);
+        const toWipe = new Set<string>([`${r1},${c1}`, `${r2},${c2}`]);
+        const fx: VfxEffect[] = [];
+
+        if (a.special === 'bomb' && b.special === 'bomb') {
+          pushBanner(isAr ? 'انفجار 5×5 ضخم!' : 'MEGA NOVA 5×5!', 'bomb', 1100);
+          triggerShake('hard');
+          playSound('success');
+          fx.push({ id: vfxCounter++, kind: 'nova', r: r2, c: c2, big: true });
+          fx.push({ id: vfxCounter++, kind: 'flash', color: 'rgba(251,146,60,0.45)' });
+          for (let dr = -2; dr <= 2; dr++) {
+            for (let dc = -2; dc <= 2; dc++) {
+              const rr = r2 + dr;
+              const cc = c2 + dc;
+              if (rr >= 0 && rr < SIZE && cc >= 0 && cc < SIZE) toWipe.add(`${rr},${cc}`);
+            }
+          }
+        } else if (a.special === 'bomb' || b.special === 'bomb') {
+          pushBanner(isAr ? 'صليب النور الثلاثي!' : 'TRIPLE CROSS BLAST!', 'bomb', 1050);
+          triggerShake('hard');
+          playSound('success');
+          for (let d = -1; d <= 1; d++) {
+            const rr = r2 + d;
+            const cc = c2 + d;
+            if (rr >= 0 && rr < SIZE) {
+              fx.push({ id: vfxCounter++, kind: 'beam-h', r: rr, color: '#fb923c' });
+              for (let x = 0; x < SIZE; x++) toWipe.add(`${rr},${x}`);
+            }
+            if (cc >= 0 && cc < SIZE) {
+              fx.push({ id: vfxCounter++, kind: 'beam-v', c: cc, color: '#fb923c' });
+              for (let y = 0; y < SIZE; y++) toWipe.add(`${y},${cc}`);
+            }
+          }
+        } else {
+          pushBanner(isAr ? 'انفجار متقاطع!' : 'CROSS LASER!', 'line', 900);
+          triggerShake('soft');
+          playSound('match');
+          fx.push({ id: vfxCounter++, kind: 'beam-h', r: r2, color: '#fde047' });
+          fx.push({ id: vfxCounter++, kind: 'beam-v', c: c2, color: '#fde047' });
+          for (let x = 0; x < SIZE; x++) toWipe.add(`${r2},${x}`);
+          for (let y = 0; y < SIZE; y++) toWipe.add(`${y},${c2}`);
+        }
+
+        const nextColl = { ...collected };
+        toWipe.forEach((k) => {
+          const [rr, cc] = k.split(',').map(Number);
+          nextColl[copy[rr][cc].type] = (nextColl[copy[rr][cc].type] || 0) + 1;
+          fx.push({ id: vfxCounter++, kind: 'spark', r: rr, c: cc, color: GEM_META[copy[rr][cc].type].color });
+        });
+        pushEffects(fx, 560);
+
+        for (let c = 0; c < SIZE; c++) {
+          const kept: Cell[] = [];
+          for (let r = SIZE - 1; r >= 0; r--) {
+            if (!toWipe.has(`${r},${c}`)) kept.push(copy[r][c]);
+          }
+          while (kept.length < SIZE) kept.push({ id: uidCounter++, type: randomGem(), special: 'none', isNew: true });
+          for (let r = SIZE - 1; r >= 0; r--) copy[r][c] = kept[SIZE - 1 - r];
+        }
+
+        const nextScore = score + toWipe.size * 58;
+        setBoard(copy);
+        setScore(nextScore);
+        setCollected(nextColl);
+        await new Promise((res) => window.setTimeout(res, 260));
         await resolveBoard(copy, nextScore, nextColl, nextMoves);
         return;
       }
@@ -427,6 +1098,8 @@ export const CaravanMatch: React.FC = () => {
       const matches = findMatches(copy);
       if (matches.length === 0) {
         playSound('error');
+        setInvalidPair([`${r1},${c1}`, `${r2},${c2}`]);
+        window.setTimeout(() => setInvalidPair([]), 320);
         setBusy(false);
         return;
       }
@@ -434,9 +1107,9 @@ export const CaravanMatch: React.FC = () => {
       setMovesLeft(nextMoves);
       setBoard(copy);
       await new Promise((res) => window.setTimeout(res, 110));
-      await resolveBoard(copy, score, collected, nextMoves);
+      await resolveBoard(copy, score, collected, nextMoves, [r2, c2]);
     },
-    [busy, status, board, movesLeft, collected, score, lang, resolveBoard]
+    [busy, status, board, movesLeft, collected, score, isAr, resolveBoard, pushBanner, pushEffects, triggerShake]
   );
 
   const handleCellClick = (r: number, c: number) => {
@@ -485,6 +1158,7 @@ export const CaravanMatch: React.FC = () => {
     playSound('chime');
     setBoard(createInitialBoard());
     setSelected(null);
+    pushBanner(isAr ? 'تم خلط الكنوز' : 'Board Shuffled', 'info', 700);
   };
 
   const totalStars = useMemo(
@@ -497,11 +1171,13 @@ export const CaravanMatch: React.FC = () => {
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-br from-[#19162d] via-[#2b1f3b] to-[#141226] text-[#f8f3e6] flex flex-col relative overflow-x-hidden"
-      dir={lang === 'ar' ? 'rtl' : 'ltr'}
+      className="min-h-screen bg-gradient-to-br from-[#140e29] via-[#261942] to-[#121024] text-[#f8f3e6] flex flex-col relative overflow-x-hidden"
+      dir={isAr ? 'rtl' : 'ltr'}
     >
+      <GemDefs />
+
       {/* Header */}
-      <header className="relative z-20 border-b border-[#fcca66]/20 bg-black/25 backdrop-blur-md">
+      <header className="relative z-20 border-b border-[#fcca66]/25 bg-black/30 backdrop-blur-md">
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2.5">
             <button
@@ -509,21 +1185,21 @@ export const CaravanMatch: React.FC = () => {
                 playSound('click');
                 navigate('/');
               }}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs sm:text-sm font-bold"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs sm:text-sm font-bold cursor-pointer"
             >
-              <Icon name={lang === 'ar' ? 'arrow_forward' : 'arrow_back'} size={16} />
-              <span className="hidden sm:inline">{lang === 'ar' ? 'البوابة' : 'Portal'}</span>
+              <Icon name={isAr ? 'arrow_forward' : 'arrow_back'} size={16} />
+              <span className="hidden sm:inline">{isAr ? 'البوابة' : 'Portal'}</span>
             </button>
             <div className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#f472b6] to-[#db2777] text-white flex items-center justify-center shadow-lg">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#f472b6] via-[#c026d3] to-[#f59e0b] text-white flex items-center justify-center shadow-lg">
                 <Icon name="auto_awesome" size={20} />
               </div>
               <div>
                 <h1 className="text-base sm:text-lg font-extrabold leading-tight text-[#fcca66]">
-                  {lang === 'ar' ? 'دروب القافلة' : 'Caravan Match'}
+                  {isAr ? 'دروب القافلة' : 'Caravan Match'}
                 </h1>
                 <p className="text-[11px] text-white/70">
-                  {lang === 'ar'
+                  {isAr
                     ? `${Object.keys(progress.stars).length}/${CARAVAN_LEVELS.length} مرحلة · ${totalStars} نجمة`
                     : `${Object.keys(progress.stars).length}/${CARAVAN_LEVELS.length} levels · ${totalStars} stars`}
                 </p>
@@ -537,53 +1213,53 @@ export const CaravanMatch: React.FC = () => {
                 playSound('click');
                 setShowLevels(true);
               }}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#fcca66]/20 hover:bg-[#fcca66]/30 border border-[#fcca66]/40 text-[#fcca66] text-xs font-bold"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#fcca66]/20 hover:bg-[#fcca66]/30 border border-[#fcca66]/40 text-[#fcca66] text-xs font-bold cursor-pointer"
             >
               <Icon name="layers" size={15} />
-              <span>{lang === 'ar' ? `المراحل (${CARAVAN_LEVELS.length})` : `Levels (${CARAVAN_LEVELS.length})`}</span>
+              <span>{isAr ? `المراحل (${CARAVAN_LEVELS.length})` : `Levels (${CARAVAN_LEVELS.length})`}</span>
             </button>
             <button
               onClick={toggleSound}
               aria-label="Toggle sound"
-              className="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15"
+              className="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 cursor-pointer"
             >
               <Icon name={soundEnabled ? 'volume_up' : 'volume_off'} size={17} />
             </button>
             <button
               onClick={toggleLang}
-              className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold"
+              className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold cursor-pointer"
             >
-              {lang === 'ar' ? 'EN' : 'AR'}
+              {isAr ? 'EN' : 'AR'}
             </button>
           </div>
         </div>
       </header>
 
-      <main className="relative z-10 flex-1 max-w-4xl w-full mx-auto px-4 py-5 flex flex-col items-center gap-4">
+      <main className="relative z-10 flex-1 max-w-4xl w-full mx-auto px-3 sm:px-4 py-4 flex flex-col items-center gap-3">
         {/* Goal Header */}
-        <div className="w-full rounded-2xl bg-black/35 border border-[#fcca66]/25 backdrop-blur-md p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="w-full rounded-2xl bg-black/40 border border-[#fcca66]/30 backdrop-blur-md p-3.5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="text-xs font-bold text-[#f472b6]">
-              {lang === 'ar' ? `المرحلة ${level.id}` : `Level ${level.id}`}
+              {isAr ? `المرحلة ${level.id}` : `Level ${level.id}`}
             </div>
             <h2 className="text-lg font-extrabold text-white">
-              {lang === 'ar' ? level.titleAr : level.titleEn}
+              {isAr ? level.titleAr : level.titleEn}
             </h2>
           </div>
 
           <div className="flex items-center gap-2.5 flex-wrap">
             {/* Goal 1 */}
             <div
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border ${
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border transition-colors ${
                 g1 >= level.targetCount
                   ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
                   : 'bg-white/10 border-white/15'
               }`}
             >
-              <div className="w-7 h-7">
+              <div className="w-8 h-8">
                 <GemSvg type={level.targetGem} special="none" />
               </div>
-              <span className="text-sm font-extrabold">
+              <span className="text-sm font-extrabold tabular-nums">
                 {Math.min(g1, level.targetCount)}/{level.targetCount}
               </span>
             </div>
@@ -591,68 +1267,257 @@ export const CaravanMatch: React.FC = () => {
             {/* Goal 2 */}
             {level.secondGem !== undefined && (
               <div
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border ${
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border transition-colors ${
                   g2 >= (level.secondCount || 0)
                     ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
                     : 'bg-white/10 border-white/15'
                 }`}
               >
-                <div className="w-7 h-7">
+                <div className="w-8 h-8">
                   <GemSvg type={level.secondGem} special="none" />
                 </div>
-                <span className="text-sm font-extrabold">
+                <span className="text-sm font-extrabold tabular-nums">
                   {Math.min(g2, level.secondCount || 0)}/{level.secondCount}
                 </span>
               </div>
             )}
 
-            <div className="px-3 py-1.5 rounded-xl bg-[#fcca66]/20 border border-[#fcca66]/40 text-center">
-              <div className="text-[10px] text-[#fcca66]/80">{lang === 'ar' ? 'الحركات' : 'Moves'}</div>
-              <div className={`text-base font-extrabold ${movesLeft <= 4 ? 'text-rose-400 animate-pulse' : 'text-[#fcca66]'}`}>
+            <div className="px-3 py-1.5 rounded-xl bg-[#fcca66]/20 border border-[#fcca66]/45 text-center min-w-[60px]">
+              <div className="text-[10px] text-[#fcca66]/85">{isAr ? 'الحركات' : 'Moves'}</div>
+              <div className={`text-base font-extrabold tabular-nums ${movesLeft <= 4 ? 'text-rose-400 animate-pulse' : 'text-[#fcca66]'}`}>
                 {movesLeft}
               </div>
             </div>
 
-            <div className="px-3 py-1.5 rounded-xl bg-white/10 text-center">
-              <div className="text-[10px] text-white/60">{lang === 'ar' ? 'النقاط' : 'Score'}</div>
-              <div className="text-base font-extrabold text-white">{score}</div>
+            <div className="px-3 py-1.5 rounded-xl bg-white/10 text-center min-w-[70px]">
+              <div className="text-[10px] text-white/60">{isAr ? 'النقاط' : 'Score'}</div>
+              <div className="text-base font-extrabold text-white tabular-nums">{score}</div>
             </div>
           </div>
         </div>
 
-        {/* Combo toast */}
-        <div className="h-6 flex items-center justify-center">
-          {comboText && (
-            <span className="px-4 py-0.5 rounded-full bg-gradient-to-r from-[#fcca66] to-[#f472b6] text-[#1c1026] text-xs font-extrabold tracking-wide animate-bounce shadow-lg">
-              {comboText}
+        {/* Dynamic explosion / combo banner */}
+        <div className="h-7 flex items-center justify-center">
+          {bannerText && (
+            <span
+              className={`px-4 py-1 rounded-full text-xs font-extrabold tracking-wide shadow-lg animate-bounce ${
+                bannerText.tone === 'star'
+                  ? 'bg-gradient-to-r from-[#fde047] via-[#f472b6] to-[#38bdf8] text-[#140e29]'
+                  : bannerText.tone === 'bomb'
+                  ? 'bg-gradient-to-r from-[#fb923c] to-[#ef4444] text-white'
+                  : bannerText.tone === 'line'
+                  ? 'bg-gradient-to-r from-[#fde047] to-[#f59e0b] text-[#1c1404]'
+                  : bannerText.tone === 'info'
+                  ? 'bg-[#2dd4bf]/25 border border-[#2dd4bf] text-[#99f6e4]'
+                  : 'bg-gradient-to-r from-[#fcca66] to-[#f472b6] text-[#1c1026]'
+              }`}
+            >
+              {bannerText.text}
             </span>
           )}
         </div>
 
-        {/* 8×8 Board */}
-        <div className="w-full max-w-[496px] aspect-square p-2 sm:p-3 rounded-3xl bg-black/45 border-2 border-[#fcca66]/45 shadow-2xl backdrop-blur-sm touch-none">
-          <div className="w-full h-full grid grid-cols-8 grid-rows-8 gap-1">
+        {/* 8×8 Board (forced LTR so explosion beams/lightning align with exact (r, c) cells!) */}
+        <div
+          dir="ltr"
+          className={`w-full max-w-[504px] aspect-square p-2 sm:p-3 rounded-3xl bg-[#100a21]/85 border-2 border-[#fcca66]/50 shadow-[0_20px_60px_rgba(0,0,0,0.65)] backdrop-blur-sm touch-none relative overflow-hidden ${
+            shakeMode === 'hard' ? 'animate-cm-shake-hard' : shakeMode === 'soft' ? 'animate-cm-shake' : ''
+          }`}
+        >
+          {/* Decorative corner shimmer */}
+          <div
+            className="absolute inset-0 pointer-events-none opacity-25"
+            style={{
+              backgroundImage: 'radial-gradient(circle at 18% 15%, rgba(252,202,102,0.35), transparent 45%), radial-gradient(circle at 82% 85%, rgba(236,72,153,0.3), transparent 45%)',
+            }}
+          />
+
+          <div className="relative z-10 w-full h-full grid grid-cols-8 grid-rows-8 gap-1">
             {board.map((row, r) =>
               row.map((cell, c) => {
                 const isSel = selected?.[0] === r && selected?.[1] === c;
+                const isBad = invalidPair.includes(`${r},${c}`);
                 const gm = GEM_META[cell.type];
+                const isChecker = (r + c) % 2 === 0;
                 return (
                   <button
                     key={cell.id}
                     onClick={() => handleCellClick(r, c)}
                     onPointerDown={() => handlePointerDown(r, c)}
                     onPointerEnter={() => handlePointerEnter(r, c)}
-                    aria-label={lang === 'ar' ? gm.nameAr : gm.nameEn}
-                    className={`relative rounded-xl p-1 flex items-center justify-center transition-all duration-150 select-none ${
-                      isSel
-                        ? 'scale-110 ring-2 ring-[#fcca66] bg-[#fcca66]/25 z-10 shadow-lg'
-                        : 'bg-white/5 hover:bg-white/15 active:scale-95'
+                    aria-label={isAr ? gm.nameAr : gm.nameEn}
+                    className={`relative rounded-xl p-[3px] flex items-center justify-center transition-all duration-150 select-none cursor-pointer ${
+                      cell.isNew ? 'animate-cm-drop' : ''
+                    } ${
+                      isBad
+                        ? 'animate-cm-invalid ring-2 ring-rose-400 bg-rose-500/25'
+                        : isSel
+                        ? 'scale-110 ring-2 ring-[#fcca66] bg-[#fcca66]/25 z-20 shadow-[0_0_18px_rgba(252,202,102,0.65)]'
+                        : cell.special !== 'none'
+                        ? 'bg-gradient-to-br from-white/20 to-white/5 ring-1 ring-[#fcca66]/55 hover:scale-105'
+                        : isChecker
+                        ? 'bg-white/[0.06] hover:bg-white/15 active:scale-95'
+                        : 'bg-white/[0.025] hover:bg-white/12 active:scale-95'
                     }`}
                   >
                     <GemSvg type={cell.type} special={cell.special} />
                   </button>
                 );
               })
+            )}
+          </div>
+
+          {/* === EXPLOSION VFX OVERLAY LAYER === */}
+          <div className="absolute inset-2 sm:inset-3 z-30 pointer-events-none overflow-hidden rounded-2xl">
+            {/* Screen flashes */}
+            {effects.map((fx) =>
+              fx.kind === 'flash' ? (
+                <div
+                  key={fx.id}
+                  className="absolute inset-0 animate-cm-flash"
+                  style={{ background: fx.color }}
+                />
+              ) : null
+            )}
+
+            {/* Laser beams */}
+            {effects.map((fx) => {
+              if (fx.kind === 'beam-h') {
+                return (
+                  <div
+                    key={fx.id}
+                    className="absolute left-0 right-0 h-10 animate-cm-beam-h rounded-full"
+                    style={{
+                      top: `${((fx.r + 0.5) / SIZE) * 100}%`,
+                      background: `linear-gradient(180deg, transparent, ${fx.color}, #ffffff, ${fx.color}, transparent)`,
+                      boxShadow: `0 0 28px ${fx.color}, 0 0 12px #ffffff`,
+                    }}
+                  />
+                );
+              }
+              if (fx.kind === 'beam-v') {
+                return (
+                  <div
+                    key={fx.id}
+                    className="absolute top-0 bottom-0 w-10 animate-cm-beam-v rounded-full"
+                    style={{
+                      left: `${((fx.c + 0.5) / SIZE) * 100}%`,
+                      background: `linear-gradient(90deg, transparent, ${fx.color}, #ffffff, ${fx.color}, transparent)`,
+                      boxShadow: `0 0 28px ${fx.color}, 0 0 12px #ffffff`,
+                    }}
+                  />
+                );
+              }
+              return null;
+            })}
+
+            {/* Nova Bombs & Forge Rings & Match-3 Sparks */}
+            {effects.map((fx) => {
+              if (fx.kind === 'nova') {
+                const sz = fx.big ? '58%' : '38%';
+                return (
+                  <div
+                    key={fx.id}
+                    className="absolute rounded-full animate-cm-ring"
+                    style={{
+                      left: `${((fx.c + 0.5) / SIZE) * 100}%`,
+                      top: `${((fx.r + 0.5) / SIZE) * 100}%`,
+                      width: sz,
+                      height: sz,
+                      background:
+                        'radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(253,224,71,0.85) 28%, rgba(249,115,22,0.75) 55%, rgba(239,68,68,0) 78%)',
+                      border: '4px solid #fef08a',
+                      boxShadow: '0 0 38px rgba(249,115,22,0.95)',
+                    }}
+                  />
+                );
+              }
+              if (fx.kind === 'forge') {
+                const borderCol =
+                  fx.tier === 'star' ? '#fde047' : fx.tier === 'bomb' ? '#fb923c' : '#7dd3fc';
+                return (
+                  <div
+                    key={fx.id}
+                    className="absolute rounded-full animate-cm-ring"
+                    style={{
+                      left: `${((fx.c + 0.5) / SIZE) * 100}%`,
+                      top: `${((fx.r + 0.5) / SIZE) * 100}%`,
+                      width: '26%',
+                      height: '26%',
+                      border: `4px solid ${borderCol}`,
+                      boxShadow: `0 0 22px ${borderCol}`,
+                    }}
+                  />
+                );
+              }
+              if (fx.kind === 'spark') {
+                const cx = `${((fx.c + 0.5) / SIZE) * 100}%`;
+                const cy = `${((fx.r + 0.5) / SIZE) * 100}%`;
+                return (
+                  <React.Fragment key={fx.id}>
+                    <div
+                      className="absolute rounded-full animate-cm-ring"
+                      style={{
+                        left: cx,
+                        top: cy,
+                        width: '14%',
+                        height: '14%',
+                        border: `2.5px solid ${fx.color}`,
+                        background: `radial-gradient(circle, #ffffff, ${fx.color}55, transparent)`,
+                      }}
+                    />
+                    {[
+                      { dx: -22, dy: -22 },
+                      { dx: 24, dy: -16 },
+                      { dx: -18, dy: 24 },
+                      { dx: 22, dy: 20 },
+                    ].map((d, idx) => (
+                      <div
+                        key={idx}
+                        className="absolute w-2 h-2 rounded-full animate-cm-spark"
+                        style={{
+                          left: cx,
+                          top: cy,
+                          backgroundColor: idx % 2 === 0 ? '#ffffff' : fx.color,
+                          boxShadow: `0 0 8px ${fx.color}`,
+                          ['--dx' as string]: `${d.dx}px`,
+                          ['--dy' as string]: `${d.dy}px`,
+                        }}
+                      />
+                    ))}
+                  </React.Fragment>
+                );
+              }
+              return null;
+            })}
+
+            {/* Starburst Lightning Arcs */}
+            {effects.some((f) => f.kind === 'lightning') && (
+              <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full overflow-visible">
+                {effects.map((fx) =>
+                  fx.kind === 'lightning' ? (
+                    <g key={fx.id}>
+                      <path
+                        d={buildLightningPath(fx.r1, fx.c1, fx.r2, fx.c2)}
+                        fill="none"
+                        stroke={fx.color}
+                        strokeWidth="2.4"
+                        strokeLinecap="round"
+                        className="animate-cm-flash"
+                        style={{ filter: `drop-shadow(0 0 3px ${fx.color})` }}
+                      />
+                      <path
+                        d={buildLightningPath(fx.r1, fx.c1, fx.r2, fx.c2)}
+                        fill="none"
+                        stroke="#ffffff"
+                        strokeWidth="0.9"
+                        strokeLinecap="round"
+                        className="animate-cm-flash"
+                      />
+                    </g>
+                  ) : null
+                )}
+              </svg>
             )}
           </div>
         </div>
@@ -662,25 +1527,35 @@ export const CaravanMatch: React.FC = () => {
           <button
             onClick={handleShuffle}
             disabled={busy || status !== 'playing'}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-40 border border-white/15 text-sm font-bold"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-40 border border-white/15 text-sm font-bold cursor-pointer"
           >
             <Icon name="shuffle" size={16} />
-            <span>{lang === 'ar' ? 'خلط اللوح' : 'Shuffle'}</span>
+            <span>{isAr ? 'خلط اللوح' : 'Shuffle'}</span>
           </button>
           <button
             onClick={() => startLevel(levelIdx)}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-sm font-bold"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-sm font-bold cursor-pointer"
           >
             <Icon name="restart_alt" size={16} />
-            <span>{lang === 'ar' ? 'إعادة' : 'Reset'}</span>
+            <span>{isAr ? 'إعادة' : 'Reset'}</span>
           </button>
         </div>
 
-        <p className="text-center text-xs text-white/65 max-w-md">
-          {lang === 'ar'
-            ? 'طابق 3 جواهر أو أكثر! 4 تصنع شعاعاً أفقياً أو عمودياً، و5 تصنع نجمة القافلة المضيئة.'
-            : 'Match 3+ treasures! 4 creates a Row/Column Blast, and 5 creates a Starburst gem.'}
-        </p>
+        {/* Match Tier Explosion Guide */}
+        <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] sm:text-xs font-bold">
+          <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-white/85">
+            {isAr ? '3 = شرارة ضوئية' : '3 = Spark Pop'}
+          </span>
+          <span className="px-2.5 py-1 rounded-lg bg-[#fde047]/15 border border-[#fde047]/40 text-[#fde047]">
+            {isAr ? '4 = شعاع ليزر صف/عمود' : '4 = Line Laser'}
+          </span>
+          <span className="px-2.5 py-1 rounded-lg bg-[#fb923c]/20 border border-[#fb923c]/45 text-[#fdba74]">
+            {isAr ? 'T/L = قنبلة نوفا 3×3' : 'T/L = 3×3 Nova Bomb'}
+          </span>
+          <span className="px-2.5 py-1 rounded-lg bg-gradient-to-r from-[#fde047]/20 to-[#ec4899]/20 border border-[#f472b6]/50 text-[#fbcfe8]">
+            {isAr ? '5 = نجمة صواعق خارقة' : '5 = Starburst Storm'}
+          </span>
+        </div>
 
         {/* Win / Lose Modal */}
         {status !== 'playing' && (
@@ -693,11 +1568,11 @@ export const CaravanMatch: React.FC = () => {
               </div>
               <h3 className="text-2xl font-extrabold text-[#fcca66]">
                 {status === 'won'
-                  ? lang === 'ar' ? 'وصلت القافلة بالكنز!' : 'Caravan Complete!'
-                  : lang === 'ar' ? 'نفدت الحركات' : 'Out of Moves'}
+                  ? isAr ? 'وصلت القافلة بالكنز!' : 'Caravan Complete!'
+                  : isAr ? 'نفدت الحركات' : 'Out of Moves'}
               </h3>
               <p className="text-sm text-white/75 mt-1">
-                {lang === 'ar' ? `النتيجة النهائية: ${score}` : `Final score: ${score}`}
+                {isAr ? `النتيجة النهائية: ${score}` : `Final score: ${score}`}
               </p>
 
               {status === 'won' && (
@@ -723,16 +1598,16 @@ export const CaravanMatch: React.FC = () => {
               <div className="flex items-center justify-center gap-3 mt-4">
                 <button
                   onClick={() => startLevel(levelIdx)}
-                  className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 font-bold text-sm"
+                  className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 font-bold text-sm cursor-pointer"
                 >
-                  {lang === 'ar' ? 'إعادة' : 'Retry'}
+                  {isAr ? 'إعادة' : 'Retry'}
                 </button>
                 {status === 'won' && levelIdx < CARAVAN_LEVELS.length - 1 && (
                   <button
                     onClick={() => startLevel(levelIdx + 1)}
-                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#fcca66] to-[#f59e0b] text-[#1c1026] font-extrabold text-sm shadow-lg"
+                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#fcca66] to-[#f59e0b] text-[#1c1026] font-extrabold text-sm shadow-lg cursor-pointer"
                   >
-                    {lang === 'ar' ? 'المرحلة التالية' : 'Next Level'}
+                    {isAr ? 'المرحلة التالية' : 'Next Level'}
                   </button>
                 )}
               </div>
@@ -747,9 +1622,9 @@ export const CaravanMatch: React.FC = () => {
           <div className="w-full max-w-3xl max-h-[85vh] overflow-y-auto rounded-3xl bg-[#201633] border border-[#fcca66]/40 p-5 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-extrabold text-[#fcca66]">
-                {lang === 'ar' ? `مراحل دروب القافلة (${CARAVAN_LEVELS.length})` : `Caravan Match Levels (${CARAVAN_LEVELS.length})`}
+                {isAr ? `مراحل دروب القافلة (${CARAVAN_LEVELS.length})` : `Caravan Match Levels (${CARAVAN_LEVELS.length})`}
               </h2>
-              <button onClick={() => setShowLevels(false)} className="p-2 rounded-xl bg-white/10 hover:bg-white/20">
+              <button onClick={() => setShowLevels(false)} className="p-2 rounded-xl bg-white/10 hover:bg-white/20 cursor-pointer">
                 <Icon name="close" size={18} />
               </button>
             </div>
@@ -764,7 +1639,7 @@ export const CaravanMatch: React.FC = () => {
                       playSound('click');
                       startLevel(idx);
                     }}
-                    className={`p-3 rounded-2xl border text-center transition-all hover:scale-105 ${
+                    className={`p-3 rounded-2xl border text-center transition-all hover:scale-105 cursor-pointer ${
                       active
                         ? 'bg-[#fcca66]/25 border-[#fcca66] text-[#fcca66]'
                         : st > 0
@@ -774,7 +1649,7 @@ export const CaravanMatch: React.FC = () => {
                   >
                     <div className="text-lg font-extrabold">{lvl.id}</div>
                     <div className="text-[10px] opacity-70 truncate mt-0.5">
-                      {lang === 'ar' ? lvl.titleAr : lvl.titleEn}
+                      {isAr ? lvl.titleAr : lvl.titleEn}
                     </div>
                     <div className="flex justify-center gap-0.5 mt-1.5">
                       {[1, 2, 3].map((s) => (

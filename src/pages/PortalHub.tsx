@@ -96,19 +96,19 @@ const HUB_CARDS: HubCard[] = [
     id: 'qalam-studio',
     route: '/qalam-studio',
     category: 'studio',
-    img: 'https://lh3.googleusercontent.com/aida/ALJJyrAnNRyuYeLA6KhqC28v8IbMnpCqk2Zs77Jie2piOsoKBEhLE4XDCIBAv8PCHkeOPafjhQ7R68qhsqPoicsDLZa3SB1opcvNmNzLHWwJK9TnXgarAF8ep-AK_1TYm25qNJ0B4B5ZjUPYm7V27Yu8e9gsjB294jPRlfQkYSITXAjPTA-9WOp9gaKysLCwFg4EHWceHATR4cyRVBilTwiwgR09OtuDezCWsFVxQbUJQoFVwWpDeJ6DrZ6gZp1QA',
+    img: '/src/assets/images/qalam_studio_card_1798217579453.jpg',
     icon: 'palette',
     fallbackBg: 'from-[#003739] via-[#0f595c] to-[#d2a444]',
     titleAr: 'استوديو قلم',
     titleEn: 'Qalam Studio',
     subtitleAr: 'تصميم اللوحات الخطّية',
     subtitleEn: 'Calligraphy Poster Designer',
-    descAr: 'صمّم لوحات عربية بـ 18 عبارة مختارة و12 زخرفة و8 قوالب جاهزة مع تصدير حقيقي بصيغة PNG.',
-    descEn: 'Compose framed posters using 18 curated phrases, 12 ornaments, 8 templates, and real PNG export.',
+    descAr: 'صمّم لوحات عربية بـ 16 شكلاً هندسياً، و8 إطارات، و5 نقوش خلفية، وتحكم كامل بالطبقات وتصدير PNG.',
+    descEn: 'Compose posters with 16 vector shapes, 8 frame silhouettes, 5 patterns, full layer controls, and PNG export.',
     tagAr: 'استوديو تصميم',
     tagEn: 'Design Studio',
-    metaAr: '18 عبارة · 8 قوالب · PNG',
-    metaEn: '18 Phrases · 8 Templates',
+    metaAr: '16 شكلاً · 8 إطارات · 12 قالباً',
+    metaEn: '16 Shapes · 8 Frames · 12 Templates',
     ctaAr: 'افتح الاستوديو',
     ctaEn: 'Open Studio',
     accentColor: '#0F595C',
@@ -118,48 +118,27 @@ const HUB_CARDS: HubCard[] = [
     route: '/qalam-learn',
     category: 'studio',
     img: 'https://lh3.googleusercontent.com/aida/ALJJyrBiDkYAbYWU5sQIj6_fHsnsNFqaHinCQz4ZJX5sZNF3r4KyApsu5IyUUshOc9mEJvutykQzpI8zjcqf3tsVzGXi7AbvJvT7yAp7_zh9pdjNexEUeUZhYouIprZo-Uf_IyymiSS0QARkVCpx5gWyKSz-2K0Lt9YwDaCXN-mphrk4gGUN3-jA3h1hs-Pc4vcmv-YTR8hMiH9G1L_q7hMGcg_t54I3936ptbKLgTdkfZG4FZd-pkvSEfyJgC3t',
-    icon: 'menu_book',
-    fallbackBg: 'from-[#4d350f] via-[#7b5900] to-[#d2a444]',
-    titleAr: 'تعلّم قلم',
-    titleEn: 'Qalam Learn',
-    subtitleAr: 'مبادئ النقطة والحروف',
-    subtitleEn: 'Letterform & Nuqta Guide',
-    descAr: 'تعلّم ميزان النقطة في خطَّي الثلث والنسخ عبر جميع الحروف العربية (28 حرفاً) مع تشغيل الخطوات والانتقال المباشر للتتبع.',
-    descEn: 'Master Thuluth and Naskh nuqta proportions across all 28 Arabic letters with step playback and trace handoff.',
-    tagAr: 'مسار تعليمي',
-    tagEn: 'Learning',
-    metaAr: '28 حرفاً · الثلث والنسخ',
-    metaEn: '28 Letters · Stroke Steps',
-    ctaAr: 'ابدأ الدرس',
-    ctaEn: 'Start Lesson',
-    accentColor: '#7B5900',
-  },
-  {
-    id: 'qalam-trace',
-    route: '/qalam-trace',
-    category: 'studio',
-    img: 'https://lh3.googleusercontent.com/aida/ALJJyrDRSiR5hfuUA83L-glLb1fodZprM4WS8WOUt8Xd3kpPIu9Vo_rpC3-ISoVJiXGgmQqNrja_unOiLCx4of8iYNKRgdEvBchpk2Jkeu4HD9FK7s9axf-7ULAtoy5A_c8ou04uzUkbGuEeX_gLnrleuHGk3jXzq3Y7v4s667ERMWG6rQEQvyMNTnH7Bcr3qrytBwSTcq9uu7v2RwR0pN3gbW0t-H_e8WHS5zT602Edhj4QALJIOl2sNPmH25xf',
     icon: 'draw',
-    fallbackBg: 'from-[#3b2914] via-[#7b5900] to-[#fcca66]',
-    titleAr: 'تتبّع قلم',
-    titleEn: 'Qalam Trace',
-    subtitleAr: 'مختبر القصبة والمحاكاة',
-    subtitleEn: 'Chisel-Nib Tracing Lab',
-    descAr: 'ارسم بقصبة مشطوفة بزاوية 45° على ورق الرقّ الفاخر مع جميع الحروف العربية (28 حرفاً) وحفظ دائم لسجل تمارينك.',
-    descEn: 'Write with a 45° reed nib on parchment across all 28 Arabic letters with persistent saved practice plates.',
-    tagAr: 'تطبيق عملي',
-    tagEn: 'Practice Lab',
-    metaAr: '28 حرفاً · حفظ دائم',
-    metaEn: '28 Letters · Saved History',
-    ctaAr: 'جرّب القصبة',
-    ctaEn: 'Trace Letters',
+    fallbackBg: 'from-[#4d350f] via-[#7b5900] to-[#d2a444]',
+    titleAr: 'تعلّم وتتبّع قلم',
+    titleEn: 'Qalam Learn & Trace',
+    subtitleAr: 'شرح وميزان النقطة + مختبر القصبة',
+    subtitleEn: 'Nuqta Guide & Nib Tracing Lab',
+    descAr: 'تجربة واحدة متكاملة تجمع شرح جميع الحروف العربية (28 حرفاً) مع مختبر التتبع بالقصبة المشطوفة 45° وحفظ تمارينك.',
+    descEn: 'One unified calligraphy studio combining all 28 Arabic letter lessons with the 45° reed-nib tracing lab and saved history.',
+    tagAr: 'تعلّم وتطبيق',
+    tagEn: 'Learn & Trace',
+    metaAr: '28 حرفاً · شرح + تتبع + سجل',
+    metaEn: '28 Letters · Guide + Trace Lab',
+    ctaAr: 'ابدأ التعلّم والتتبع',
+    ctaEn: 'Open Lab',
     accentColor: '#7B5900',
   },
   {
     id: 'rahmani',
     route: '/rahmani',
     category: 'games',
-    img: 'https://lh3.googleusercontent.com/aida/ALJJyrAny3tIFuPf6AJuv5mwoehHX_Ew_DTZWiVtPGoaBzmIeUX_jjZLTkzEcSVtzNCsuL555aVST9o7INGrTPXTupO0L4zbzK-hlUgISoVTurlPzYMc11iJK4niYUKFsgcjy4XPc7s26LOhO4dZZMsubf7QoP9LW-MprKrKM7jTGPKwXKIvICJU7p9lSGjxpP046jpSqhlmDkHLyy4s1IdEN--8cswJtdjeiOPLKo9fVkqpwczOM3YHCw',
+    img: '/src/assets/images/rahmani_card_1798217579636.jpg',
     icon: 'sailing',
     fallbackBg: 'from-[#0d3345] via-[#004043] to-[#b5872f]',
     titleAr: 'رحّماني',
@@ -201,7 +180,7 @@ const HUB_CARDS: HubCard[] = [
     id: 'mosaic-tiles',
     route: '/mosaic-tiles',
     category: 'games',
-    img: '',
+    img: '/src/assets/images/mosaic_tiles_card_1798217475797.jpg',
     icon: 'grid_view',
     fallbackBg: 'from-[#07262d] via-[#0e4e57] to-[#d97706]',
     titleAr: 'فسيفساء الزليج',
@@ -222,11 +201,11 @@ const HUB_CARDS: HubCard[] = [
     id: 'astrolabe-quiz',
     route: '/astrolabe-quiz',
     category: 'games',
-    img: '',
+    img: '/src/assets/images/star_quiz_card_1798217475903.jpg',
     icon: 'explore',
     fallbackBg: 'from-[#071127] via-[#132a5c] to-[#f59e0b]',
-    titleAr: 'تحدي الإسطرلاب',
-    titleEn: 'Astrolabe Quiz',
+    titleAr: 'تحدي النجوم',
+    titleEn: 'Star Quiz',
     subtitleAr: 'مسابقة المعرفة والنجوم',
     subtitleEn: 'Golden Age Trivia Challenge',
     descAr: '12 مرحلة و60 سؤالاً في الفلك والبصريات والخط العربي والملاحة مع مؤقت ومساعدات ذكية ومضاعفة نقاط.',
@@ -264,24 +243,245 @@ const HUB_CARDS: HubCard[] = [
     id: 'caravan-match',
     route: '/caravan-match',
     category: 'games',
-    img: '',
+    img: '/src/assets/images/caravan_match_card_1798217475073.jpg',
     icon: 'auto_awesome',
     fallbackBg: 'from-[#1f1635] via-[#6d2875] to-[#f59e0b]',
     titleAr: 'دروب القافلة',
     titleEn: 'Caravan Match',
     subtitleAr: 'مطابقة الجواهر والكنوز',
     subtitleEn: 'Treasure Match-3 Adventure',
-    descAr: 'اجمع كنوز القافلة عبر 20 مرحلة بأهداف متنوعة مع سلاسل انفجار ونجمة القافلة والأشعة الخاصة.',
-    descEn: 'Collect caravan treasures across 20 goal levels with cascades, row blasts, and starburst gems.',
-    tagAr: 'لعبة جديدة',
-    tagEn: 'New Game',
-    metaAr: '20 مرحلة · قدرات خاصة · 8×8',
-    metaEn: '20 Levels · Power-Ups · 8×8',
+    descAr: 'اجمع كنوز القافلة عبر 20 مرحلة بجواهر ثلاثية الأبعاد وانفجارات ليزر (4) وقنابل نوفا 3×3 (T/L) ونجمة صواعق (5)!',
+    descEn: 'Collect caravan treasures across 20 stages with jewel-cut gems, line lasers (4), 3×3 nova bombs (T/L), and lightning starbursts (5)!',
+    tagAr: 'انفجارات مطوّرة',
+    tagEn: 'Upgraded',
+    metaAr: '20 مرحلة · جواهر وانفجارات · 8×8',
+    metaEn: '20 Levels · Mega Blasts · 8×8',
     ctaAr: 'اجمع الكنوز',
     ctaEn: 'Play Match-3',
     accentColor: '#6D2875',
   },
+  {
+    id: 'lantern-quest',
+    route: '/lantern-quest',
+    category: 'games',
+    img: '/src/assets/images/lantern_quest_card_1798217477137.jpg',
+    icon: 'wb_sunny',
+    fallbackBg: 'from-[#081d22] via-[#0f595c] to-[#f59e0b]',
+    titleAr: 'مغامرة الفانوس',
+    titleEn: 'Lantern Quest',
+    subtitleAr: 'لعبة منصات بشخصية متحركة',
+    subtitleEn: 'Animated Character Platformer',
+    descAr: 'تحكم بشخصية الفانوس السحري عبر 20 مرحلة بـ 5 عوالم، وبعد المرحلة الأخيرة تتحوّل اللعبة إلى عالم مفتوح متصل!',
+    descEn: 'Guide an animated Lantern hero across 20 stages and 5 biomes—beating Stage 20 converts the game into an Open World!',
+    tagAr: '20 مرحلة + عالم مفتوح',
+    tagEn: 'Platformer',
+    metaAr: '20 مرحلة · عالم مفتوح · 5 منارات',
+    metaEn: '20 Stages · Open World · 5 Shrines',
+    ctaAr: 'ابدأ المغامرة',
+    ctaEn: 'Play Quest',
+    accentColor: '#0F595C',
+  },
+  {
+    id: 'sky-glider',
+    route: '/sky-glider',
+    category: 'games',
+    img: '/src/assets/images/sky_glider_card_1798217476662.jpg',
+    icon: 'cyclone',
+    fallbackBg: 'from-[#082f49] via-[#0e7490] to-[#fbbf24]',
+    titleAr: 'محلّق النجوم',
+    titleEn: 'Sky Glider',
+    subtitleAr: 'مغامرة تحليق وإطلاق ضوئي',
+    subtitleEn: 'Animated Sky-Soaring Action',
+    descAr: 'حلّق بشخصية الشراع الهلالي عبر 15 مرحلة بـ 3 عوالم، اعبر حلقات الرياح وأطلق نبضات النور على كرات الظلام!',
+    descEn: 'Glide an expressive Crescent-Sail hero through 15 stages and 3 biomes with wind boost rings and Light Pulse shots!',
+    tagAr: 'لعبة جديدة',
+    tagEn: 'New Game',
+    metaAr: '15 مرحلة · 3 عوالم · تحليق حر',
+    metaEn: '15 Stages · 3 Biomes · Flight',
+    ctaAr: 'حلّق الآن',
+    ctaEn: 'Take Flight',
+    accentColor: '#0E7490',
+  },
+  {
+    id: 'oasis-bouncer',
+    route: '/oasis-bouncer',
+    category: 'games',
+    img: '/src/assets/images/oasis_bouncer_card_1798217476461.jpg',
+    icon: 'stars',
+    fallbackBg: 'from-[#064e3b] via-[#0f766e] to-[#fde047]',
+    titleAr: 'وثبة الجوهرة',
+    titleEn: 'Oasis Bouncer',
+    subtitleAr: 'مغامرة قفز وضربة صادمة',
+    subtitleEn: 'Animated Orb Slam Action',
+    descAr: 'تحكم بجوهرة الإسطرلاب المتفاعلة عبر 15 مرحلة لإضاءة الفوانيس بالضربة الأرضية الصادمة والاندفاع السريع!',
+    descEn: 'Guide an animated Astrolabe Orb across 15 stages using double-jump, dash, and shockwave Ground-Slam to light beacons!',
+    tagAr: 'لعبة جديدة',
+    tagEn: 'New Game',
+    metaAr: '15 مرحلة · 3 عوالم · ضربة صادمة',
+    metaEn: '15 Stages · 3 Biomes · Slam',
+    ctaAr: 'ابدأ الوثب',
+    ctaEn: 'Play Bouncer',
+    accentColor: '#0F766E',
+  },
 ];
+
+const OasisMemoryArt: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <svg
+    viewBox="0 0 400 250"
+    preserveAspectRatio="xMidYMid slice"
+    className={`w-full h-full block ${className}`}
+    aria-hidden="true"
+  >
+    <defs>
+      <linearGradient id="omSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#05211c" />
+        <stop offset="55%" stopColor="#0b4638" />
+        <stop offset="100%" stopColor="#126149" />
+      </linearGradient>
+      <radialGradient id="omGlow" cx="50%" cy="48%" r="48%">
+        <stop offset="0%" stopColor="#fde68a" stopOpacity="0.65" />
+        <stop offset="50%" stopColor="#34d399" stopOpacity="0.22" />
+        <stop offset="100%" stopColor="#064e3b" stopOpacity="0" />
+      </radialGradient>
+      <linearGradient id="omWater" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#0e7490" stopOpacity="0.85" />
+        <stop offset="100%" stopColor="#042f2e" />
+      </linearGradient>
+      <linearGradient id="omCardBack" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#0f513e" />
+        <stop offset="50%" stopColor="#0b3a2e" />
+        <stop offset="100%" stopColor="#06221b" />
+      </linearGradient>
+      <linearGradient id="omCardFace" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#fffbeb" />
+        <stop offset="55%" stopColor="#fef3c7" />
+        <stop offset="100%" stopColor="#fde68a" />
+      </linearGradient>
+      <linearGradient id="omGold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#fef08a" />
+        <stop offset="50%" stopColor="#f59e0b" />
+        <stop offset="100%" stopColor="#b45309" />
+      </linearGradient>
+      <linearGradient id="omSand" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#d99a3e" stopOpacity="0.7" />
+        <stop offset="100%" stopColor="#5b3413" />
+      </linearGradient>
+      <filter id="omShadow" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="8" stdDeviation="6" floodColor="#02130f" floodOpacity="0.6" />
+      </filter>
+    </defs>
+
+    {/* Twilight oasis sky & ambient glow */}
+    <rect width="400" height="250" fill="url(#omSky)" />
+    <ellipse cx="200" cy="118" rx="185" ry="110" fill="url(#omGlow)" />
+
+    {/* Crescent moon & subtle stars */}
+    <g fill="#fef08a" opacity="0.9">
+      <circle cx="48" cy="36" r="1.5" />
+      <circle cx="96" cy="24" r="1.2" />
+      <circle cx="312" cy="32" r="1.6" />
+      <circle cx="358" cy="48" r="1.2" />
+      <circle cx="248" cy="22" r="1.4" />
+      <circle cx="142" cy="44" r="1" />
+      <circle cx="282" cy="58" r="1.1" />
+    </g>
+    <path
+      d="M342 26 A16 16 0 1 0 356 48 A12.5 12.5 0 1 1 342 26 Z"
+      fill="url(#omGold)"
+      opacity="0.92"
+    />
+
+    {/* Distant sand dunes & reflecting pool */}
+    <path d="M0 176 Q105 148 200 172 T400 162 L400 250 L0 250 Z" fill="url(#omSand)" opacity="0.48" />
+    <path d="M0 198 Q120 186 205 196 T400 190 L400 250 L0 250 Z" fill="url(#omWater)" />
+    <ellipse cx="200" cy="214" rx="130" ry="14" fill="#fde68a" opacity="0.16" />
+    <ellipse cx="200" cy="226" rx="76" ry="7" fill="#5eead4" opacity="0.18" />
+
+    {/* Stylized palm silhouettes framing sides (flora only) */}
+    <g fill="#062921" opacity="0.88">
+      <path d="M18 200 Q24 140 34 86 L40 87 Q34 142 30 202 Z" />
+      <path d="M36 88 Q8 78 -8 104 Q16 92 36 94 Z" />
+      <path d="M36 86 Q20 52 -4 58 Q18 68 34 88 Z" />
+      <path d="M38 86 Q56 54 84 62 Q58 68 40 90 Z" />
+      <path d="M38 90 Q70 84 90 108 Q64 96 38 95 Z" />
+
+      <path d="M382 204 Q376 144 366 90 L360 91 Q366 146 370 206 Z" />
+      <path d="M364 92 Q392 82 408 108 Q384 96 364 98 Z" />
+      <path d="M364 90 Q380 56 404 62 Q382 72 366 92 Z" />
+      <path d="M362 90 Q344 58 316 66 Q342 72 360 94 Z" />
+      <path d="M362 94 Q330 88 310 112 Q336 100 362 99 Z" />
+    </g>
+
+    {/* Ornamental back-left face-down card */}
+    <g transform="translate(88 128) rotate(-20)" filter="url(#omShadow)">
+      <rect x="-34" y="-48" width="68" height="96" rx="9" fill="url(#omCardBack)" stroke="url(#omGold)" strokeWidth="2.4" />
+      <rect x="-27" y="-41" width="54" height="82" rx="6" fill="none" stroke="#f59e0b" strokeWidth="1" strokeDasharray="3 2" opacity="0.7" />
+      <path d="M0 -24 L8 -8 L24 0 L8 8 L0 24 L-8 8 L-24 0 L-8 -8 Z" fill="none" stroke="url(#omGold)" strokeWidth="1.6" />
+      <circle cx="0" cy="0" r="6" fill="#2dd4bf" opacity="0.75" />
+    </g>
+
+    {/* Ornamental back-right face-down card */}
+    <g transform="translate(312 128) rotate(20)" filter="url(#omShadow)">
+      <rect x="-34" y="-48" width="68" height="96" rx="9" fill="url(#omCardBack)" stroke="url(#omGold)" strokeWidth="2.4" />
+      <rect x="-27" y="-41" width="54" height="82" rx="6" fill="none" stroke="#f59e0b" strokeWidth="1" strokeDasharray="3 2" opacity="0.7" />
+      <path d="M0 -24 L8 -8 L24 0 L8 8 L0 24 L-8 8 L-24 0 L-8 -8 Z" fill="none" stroke="url(#omGold)" strokeWidth="1.6" />
+      <circle cx="0" cy="0" r="6" fill="#f59e0b" opacity="0.75" />
+    </g>
+
+    {/* Glowing golden matching arc connecting the two flipped hero cards */}
+    <path
+      d="M150 62 Q200 24 250 62"
+      fill="none"
+      stroke="#fef08a"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeDasharray="6 4"
+      opacity="0.95"
+    />
+    <circle cx="200" cy="43" r="10" fill="#fde68a" opacity="0.35" />
+    <path d="M200 30 L203 40 L213 43 L203 46 L200 56 L197 46 L187 43 L197 40 Z" fill="#fffbeb" />
+
+    {/* Center-left flipped glowing matching card (Golden Lantern) */}
+    <g transform="translate(152 122) rotate(-8)" filter="url(#omShadow)">
+      <rect x="-42" y="-58" width="84" height="116" rx="11" fill="url(#omCardFace)" stroke="url(#omGold)" strokeWidth="3.2" />
+      <rect x="-34" y="-50" width="68" height="100" rx="7" fill="none" stroke="#d97706" strokeWidth="1.2" opacity="0.55" />
+      <circle cx="0" cy="-2" r="24" fill="#fde68a" opacity="0.6" />
+      {/* Detailed brass lantern icon */}
+      <circle cx="0" cy="-24" r="4" fill="none" stroke="#92400e" strokeWidth="2.2" />
+      <path d="M-12 -14 Q0 -25 12 -14 Z" fill="#b45309" />
+      <rect x="-11" y="-14" width="22" height="28" rx="6" fill="#0f766e" stroke="#92400e" strokeWidth="2.2" />
+      <rect x="-7" y="-9" width="14" height="18" rx="4" fill="#fef08a" />
+      <circle cx="0" cy="0" r="4.5" fill="#f59e0b" />
+      <path d="M-13 14 L13 14 L9 22 L-9 22 Z" fill="#b45309" />
+      <rect x="-18" y="31" width="36" height="5" rx="2.5" fill="#0f766e" opacity="0.85" />
+    </g>
+
+    {/* Center-right flipped glowing matching card (Mirrored Match!) */}
+    <g transform="translate(248 122) rotate(8)" filter="url(#omShadow)">
+      <rect x="-42" y="-58" width="84" height="116" rx="11" fill="url(#omCardFace)" stroke="url(#omGold)" strokeWidth="3.2" />
+      <rect x="-34" y="-50" width="68" height="100" rx="7" fill="none" stroke="#d97706" strokeWidth="1.2" opacity="0.55" />
+      <circle cx="0" cy="-2" r="24" fill="#fde68a" opacity="0.6" />
+      {/* Matching brass lantern icon */}
+      <circle cx="0" cy="-24" r="4" fill="none" stroke="#92400e" strokeWidth="2.2" />
+      <path d="M-12 -14 Q0 -25 12 -14 Z" fill="#b45309" />
+      <rect x="-11" y="-14" width="22" height="28" rx="6" fill="#0f766e" stroke="#92400e" strokeWidth="2.2" />
+      <rect x="-7" y="-9" width="14" height="18" rx="4" fill="#fef08a" />
+      <circle cx="0" cy="0" r="4.5" fill="#f59e0b" />
+      <path d="M-13 14 L13 14 L9 22 L-9 22 Z" fill="#b45309" />
+      <rect x="-18" y="31" width="36" height="5" rx="2.5" fill="#0f766e" opacity="0.85" />
+    </g>
+
+    {/* Sparkling match burst particles */}
+    <g fill="#fffbeb">
+      <path d="M112 72 L114 78 L120 80 L114 82 L112 88 L110 82 L104 80 L110 78 Z" />
+      <path d="M290 76 L292 81 L297 83 L292 85 L290 90 L288 85 L283 83 L288 81 Z" />
+      <path d="M200 170 L203 177 L210 180 L203 183 L200 190 L197 183 L190 180 L197 177 Z" fill="#fde68a" />
+      <circle cx="128" cy="186" r="2.2" fill="#5eead4" opacity="0.9" />
+      <circle cx="272" cy="188" r="2.2" fill="#fde68a" opacity="0.9" />
+      <circle cx="200" cy="96" r="2" opacity="0.95" />
+    </g>
+  </svg>
+);
 
 const MediaImage: React.FC<{
   src: string;
@@ -289,8 +489,13 @@ const MediaImage: React.FC<{
   icon: string;
   fallbackBg: string;
   className?: string;
-}> = ({ src, alt, icon, fallbackBg, className = '' }) => {
+  cardId?: string;
+}> = ({ src, alt, icon, fallbackBg, className = '', cardId }) => {
   const [failed, setFailed] = useState(false);
+
+  if (cardId === 'oasis-memory') {
+    return <OasisMemoryArt className={className} />;
+  }
 
   if (failed || !src) {
     return (
@@ -598,8 +803,8 @@ export const PortalHub: React.FC = () => {
 
                 <p className="text-light-on-primary-container text-sm sm:text-base leading-relaxed max-w-xl">
                   {isAr
-                    ? 'اثنتا عشرة تجربة عربية تفاعلية تضم 30 قاعة ضوئية، و40 مرحلة كلمات، و16 رحلة بحرية، و16 فصل تاريخي بـ 80 محطة، و4 ألعاب جديدة كلياً بـ 71 مرحلة إضافية!'
-                    : 'Twelve interactive experiences featuring 30 optical light chambers, 40 word-search levels, 16 voyages, 16 history chapters (80 milestones), and 4 brand-new games with 71 extra stages!'}
+                    ? 'أربع عشرة تجربة عربية تفاعلية تضم 3 ألعاب منصات ومغامرات بشخصيات متحركة (50 مرحلة!)، ودروب القافلة المطوّرة بالانفجارات، و30 قاعة ضوئية، و40 مرحلة كلمات.'
+                    : 'Fourteen interactive experiences including 3 animated-character action games (50 stages!), upgraded Caravan Match explosions, 30 light chambers, and 40 word stages.'}
                 </p>
               </div>
 
@@ -640,7 +845,7 @@ export const PortalHub: React.FC = () => {
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
               <div className="absolute bottom-4 start-4 end-4 flex items-center justify-between gap-2 text-white text-xs font-semibold">
                 <span>{isAr ? 'عدّاء الصحراء · سرعة قابلة للتخصيص' : 'Desert Run · Custom Speed Control'}</span>
-                <span className="font-mono text-accent tabular-nums">12 / 12</span>
+                <span className="font-mono text-accent tabular-nums">14 / 14</span>
               </div>
             </div>
           </div>
@@ -664,9 +869,9 @@ export const PortalHub: React.FC = () => {
             <div className="flex flex-wrap items-center gap-1.5 bg-light-surface-container p-1 rounded-xl">
               {(
                 [
-                  { id: 'all', ar: 'الكل (12)', en: 'All (12)' },
-                  { id: 'games', ar: 'الألعاب (9)', en: 'Games (9)' },
-                  { id: 'studio', ar: 'التعلّم والاستوديو (3)', en: 'Learning & Studio (3)' },
+                  { id: 'all', ar: 'الكل (14)', en: 'All (14)' },
+                  { id: 'games', ar: 'الألعاب (12)', en: 'Games (12)' },
+                  { id: 'studio', ar: 'التعلّم والاستوديو (2)', en: 'Learning & Studio (2)' },
                 ] as const
               ).map((tab) => {
                 const active = filter === tab.id;
@@ -709,6 +914,7 @@ export const PortalHub: React.FC = () => {
                     alt={isAr ? card.titleAr : card.titleEn}
                     icon={card.icon}
                     fallbackBg={card.fallbackBg}
+                    cardId={card.id}
                     className="group-hover:scale-105 transition-transform duration-300"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />

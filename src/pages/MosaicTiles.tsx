@@ -606,6 +606,7 @@ export const MosaicTiles: React.FC = () => {
         {/* Board */}
         <div className="w-full max-w-[490px] aspect-square p-3 sm:p-4 rounded-3xl bg-black/40 border-2 border-[#fcca66]/40 shadow-2xl backdrop-blur-sm">
           <div
+            dir="ltr"
             className="w-full h-full grid gap-1.5 sm:gap-2"
             style={{
               gridTemplateColumns: `repeat(${level.size}, minmax(0, 1fr))`,

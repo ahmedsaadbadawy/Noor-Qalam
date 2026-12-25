@@ -1014,7 +1014,7 @@ export const AstrolabeQuiz: React.FC = () => {
               </div>
               <div>
                 <h1 className="text-base sm:text-lg font-extrabold leading-tight text-[#fcca66]">
-                  {lang === 'ar' ? 'تحدي الإسطرلاب' : 'Astrolabe Challenge'}
+                  {lang === 'ar' ? 'تحدي النجوم' : 'Star Quiz'}
                 </h1>
                 <p className="text-[11px] text-white/70">
                   {lang === 'ar' ? `${TOTAL_STAGES} مرحلة · ${QUESTIONS.length} سؤالاً · ${totalStars} نجمة` : `${TOTAL_STAGES} stages · ${QUESTIONS.length} questions · ${totalStars} stars`}

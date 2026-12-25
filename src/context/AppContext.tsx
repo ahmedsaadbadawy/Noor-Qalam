@@ -23,7 +23,10 @@ export type RoutePath =
   | '/mosaic-tiles'
   | '/astrolabe-quiz'
   | '/oasis-memory'
-  | '/caravan-match';
+  | '/caravan-match'
+  | '/lantern-quest'
+  | '/sky-glider'
+  | '/oasis-bouncer';
 
 export interface AlMizanProgress {
   score: number;
@@ -129,6 +132,9 @@ const VALID_ROUTES = new Set<string>([
   '/astrolabe-quiz',
   '/oasis-memory',
   '/caravan-match',
+  '/lantern-quest',
+  '/sky-glider',
+  '/oasis-bouncer',
 ]);
 
 const DEFAULT_NOOR_WORDS_STARS: Record<number, number> = {

@@ -25,6 +25,9 @@ import { MosaicTiles } from './pages/MosaicTiles';
 import { AstrolabeQuiz } from './pages/AstrolabeQuiz';
 import { OasisMemory } from './pages/OasisMemory';
 import { CaravanMatch } from './pages/CaravanMatch';
+import { LanternQuest } from './pages/LanternQuest';
+import { SkyGlider } from './pages/SkyGlider';
+import { OasisBouncer } from './pages/OasisBouncer';
 
 const AppRouter: React.FC = () => {
   const { route } = useApp();
@@ -66,6 +69,12 @@ const AppRouter: React.FC = () => {
       return <OasisMemory />;
     case '/caravan-match':
       return <CaravanMatch />;
+    case '/lantern-quest':
+      return <LanternQuest />;
+    case '/sky-glider':
+      return <SkyGlider />;
+    case '/oasis-bouncer':
+      return <OasisBouncer />;
     case '/':
     default:
       return <PortalHub />;
