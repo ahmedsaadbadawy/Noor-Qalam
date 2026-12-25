@@ -1,4 +1,24 @@
-export type ArchType = 'mihrab' | 'rounded' | 'oval';
+export type ArchType =
+  | 'mihrab'
+  | 'rounded'
+  | 'oval'
+  | 'horseshoe'
+  | 'circle'
+  | 'octagon'
+  | 'hexagon'
+  | 'diamond';
+
+export type BorderStyleType = 'dashed' | 'double' | 'solid' | 'none';
+export type PatternType = 'lattice' | 'stars' | 'honeycomb' | 'waves' | 'none';
+
+export interface QalamShapeDef {
+  id: string;
+  nameAr: string;
+  nameEn: string;
+  viewBox: string;
+  path: string;
+  extraPath?: string;
+}
 
 export interface QalamTheme {
   id: string;
@@ -18,6 +38,8 @@ export interface QalamTemplate {
   arch: ArchType;
   themeId: string;
   script: 'Amiri' | 'Cairo';
+  pattern?: PatternType;
+  shapeId?: string;
 }
 
 export type LetterGroup = 'all' | 'g1' | 'g2' | 'g3' | 'g4';
@@ -40,6 +62,144 @@ export interface QalamLesson {
   tipAr: string;
   tipEn: string;
 }
+
+export const QALAM_ARCH_FRAMES: Array<{ id: ArchType; ar: string; en: string }> = [
+  { id: 'mihrab', ar: 'محراب مدبب', en: 'Mihrab Arch' },
+  { id: 'horseshoe', ar: 'قوس أندلسي', en: 'Andalusian Arch' },
+  { id: 'rounded', ar: 'قوس ناعم', en: 'Rounded Frame' },
+  { id: 'oval', ar: 'بيضاوي مذهّب', en: 'Gilded Oval' },
+  { id: 'circle', ar: 'شمسة دائرية', en: 'Shamsa Circle' },
+  { id: 'octagon', ar: 'مثمّن هندسي', en: 'Octagon Seal' },
+  { id: 'hexagon', ar: 'سداسي إسلامي', en: 'Hexagon Frame' },
+  { id: 'diamond', ar: 'معيّن ملكي', en: 'Royal Diamond' },
+];
+
+export const QALAM_PATTERNS: Array<{ id: PatternType; ar: string; en: string }> = [
+  { id: 'lattice', ar: 'معينات', en: 'Lattice' },
+  { id: 'stars', ar: 'نجوم ثمانية', en: '8-Point Stars' },
+  { id: 'honeycomb', ar: 'خلايا سداسية', en: 'Honeycomb' },
+  { id: 'waves', ar: 'أمواج أندلسية', en: 'Waves' },
+  { id: 'none', ar: 'بدون نقش', en: 'Solid' },
+];
+
+export const QALAM_SHAPES: QalamShapeDef[] = [
+  {
+    id: 'star8',
+    nameAr: 'نجمة ثمانية',
+    nameEn: '8-Point Star',
+    viewBox: '0 0 100 100',
+    path: 'M50 4 L63 24 L86 14 L76 37 L96 50 L76 63 L86 86 L63 76 L50 96 L37 76 L14 86 L24 63 L4 50 L24 37 L14 14 L37 24 Z',
+  },
+  {
+    id: 'rub-el-hizb',
+    nameAr: 'ربع الحزب',
+    nameEn: 'Rub el Hizb',
+    viewBox: '0 0 100 100',
+    path: 'M20 20 H80 V80 H20 Z',
+    extraPath: 'M50 8 L92 50 L50 92 L8 50 Z',
+  },
+  {
+    id: 'crescent',
+    nameAr: 'هلال',
+    nameEn: 'Crescent',
+    viewBox: '0 0 100 100',
+    path: 'M65 14 A38 38 0 1 0 65 86 A29 29 0 1 1 65 14 Z',
+  },
+  {
+    id: 'star5',
+    nameAr: 'نجمة خماسية',
+    nameEn: 'Star',
+    viewBox: '0 0 100 100',
+    path: 'M50 8 L62 36 L93 38 L69 58 L77 88 L50 72 L23 88 L31 58 L7 38 L38 36 Z',
+  },
+  {
+    id: 'diamond',
+    nameAr: 'ماسة',
+    nameEn: 'Diamond',
+    viewBox: '0 0 100 100',
+    path: 'M50 6 L88 50 L50 94 L12 50 Z',
+    extraPath: 'M50 22 L72 50 L50 78 L28 50 Z',
+  },
+  {
+    id: 'lotus',
+    nameAr: 'زهرة أندلسية',
+    nameEn: 'Lotus Rosette',
+    viewBox: '0 0 100 100',
+    path: 'M50 10 C62 24 62 42 50 56 C38 42 38 24 50 10 Z M20 34 C36 32 50 42 50 58 C34 58 22 48 20 34 Z M80 34 C64 32 50 42 50 58 C66 58 78 48 80 34 Z',
+    extraPath: 'M32 76 C44 66 56 66 68 76 C58 88 42 88 32 76 Z',
+  },
+  {
+    id: 'lantern',
+    nameAr: 'فانوس',
+    nameEn: 'Lantern',
+    viewBox: '0 0 100 100',
+    path: 'M42 8 H58 V16 H42 Z M32 22 H68 L76 46 L62 84 H38 L24 46 Z M34 90 H66',
+  },
+  {
+    id: 'dome',
+    nameAr: 'قبة',
+    nameEn: 'Dome',
+    viewBox: '0 0 100 100',
+    path: 'M50 10 C55 24 82 32 82 64 V86 H18 V64 C18 32 45 24 50 10 Z',
+  },
+  {
+    id: 'arch-ornament',
+    nameAr: 'قوس زخرفي',
+    nameEn: 'Arch Scroll',
+    viewBox: '0 0 100 100',
+    path: 'M12 78 C22 26 42 18 50 10 C58 18 78 26 88 78 L78 82 C69 40 56 30 50 24 C44 30 31 40 22 82 Z',
+  },
+  {
+    id: 'divider',
+    nameAr: 'فاصل هندسي',
+    nameEn: 'Divider Line',
+    viewBox: '0 0 100 100',
+    path: 'M4 50 H36 L50 36 L64 50 H96 M64 50 L50 64 L36 50',
+  },
+  {
+    id: 'ring',
+    nameAr: 'هالة شمسية',
+    nameEn: 'Sun Ring',
+    viewBox: '0 0 100 100',
+    path: 'M50 12 A38 38 0 1 0 50 88 A38 38 0 1 0 50 12 Z',
+    extraPath: 'M50 24 A26 26 0 1 0 50 76 A26 26 0 1 0 50 24 Z',
+  },
+  {
+    id: 'droplet',
+    nameAr: 'قطرة نور',
+    nameEn: 'Drop',
+    viewBox: '0 0 100 100',
+    path: 'M50 8 C66 36 82 50 82 66 A32 32 0 1 1 18 66 C18 50 34 36 50 8 Z',
+  },
+  {
+    id: 'crown',
+    nameAr: 'تاج',
+    nameEn: 'Crown',
+    viewBox: '0 0 100 100',
+    path: 'M12 76 L18 30 L38 50 L50 22 L62 50 L82 30 L88 76 Z',
+  },
+  {
+    id: 'qalam-nib',
+    nameAr: 'سن قلم',
+    nameEn: 'Reed Nib',
+    viewBox: '0 0 100 100',
+    path: 'M50 8 L78 58 L62 90 H38 L22 58 Z M50 10 V54',
+  },
+  {
+    id: 'hexagon-badge',
+    nameAr: 'وسام سداسي',
+    nameEn: 'Hex Badge',
+    viewBox: '0 0 100 100',
+    path: 'M50 6 L88 28 V72 L50 94 L12 72 V28 Z',
+  },
+  {
+    id: 'heart-leaf',
+    nameAr: 'ورقة توريق',
+    nameEn: 'Arabesque Leaf',
+    viewBox: '0 0 100 100',
+    path: 'M50 88 C14 64 12 34 32 22 C44 14 50 26 50 26 C50 26 56 14 68 22 C88 34 86 64 50 88 Z',
+  },
+];
 
 export const LETTER_GROUPS: { id: LetterGroup; ar: string; en: string }[] = [
   { id: 'all', ar: 'الكل (28)', en: 'All (28)' },
@@ -68,10 +228,15 @@ export const QALAM_PHRASES: string[] = [
   'اللهم بارك',
   'السلام والوئام',
   'على قدر أهل العزم',
+  'الإحسان نور',
+  'يا حي يا قيوم',
+  'وما توفيقي إلا بالله',
+  'فصبر جميل',
 ];
 
 export const QALAM_ACCENTS: string[] = [
-  '✦', '۞', '❖', '❀', '✧', '❋', 'ـَ', 'ـُ', 'ـِ', 'ـّ', 'ـْ', 'ـً',
+  '✦', '۞', '❖', '❀', '✧', '❋', '❂', '❈', '✤', '✺', '✵', '❁',
+  '❧', '❦', '◈', '◇', '☾', '☼', 'ـَ', 'ـُ', 'ـِ', 'ـّ', 'ـْ', 'ـً',
 ];
 
 export const QALAM_THEMES: QalamTheme[] = [
@@ -81,17 +246,25 @@ export const QALAM_THEMES: QalamTheme[] = [
   { id: 'saffron', labelAr: 'زعفراني قرمزي', labelEn: 'Saffron', bg: '#5a221c', textColor: '#ffe09b', frameColor: '#d2a444' },
   { id: 'obsidian', labelAr: 'فحمي ملكي', labelEn: 'Obsidian', bg: '#161b22', textColor: '#e8c468', frameColor: '#c49b3e' },
   { id: 'olive', labelAr: 'زيتوني قرطبي', labelEn: 'Cordoba Olive', bg: '#2c3a27', textColor: '#f5e1a4', frameColor: '#cba24d' },
+  { id: 'turquoise', labelAr: 'فيروزي إزنيق', labelEn: 'Iznik Teal', bg: '#0c4a5e', textColor: '#fef3c7', frameColor: '#7dd3fc' },
+  { id: 'plum', labelAr: 'أرجواني دمشقي', labelEn: 'Damask Plum', bg: '#3b1c47', textColor: '#fcca66', frameColor: '#e879f9' },
+  { id: 'midnight', labelAr: 'كحلي ليلي', labelEn: 'Midnight', bg: '#0b1630', textColor: '#fde68a', frameColor: '#fbbf24' },
+  { id: 'sand', labelAr: 'رملي دافئ', labelEn: 'Desert Sand', bg: '#efe2c6', textColor: '#3b240b', frameColor: '#926625' },
 ];
 
 export const QALAM_TEMPLATES: QalamTemplate[] = [
-  { id: 't1', titleAr: 'محراب النور', titleEn: 'Mihrab of Light', phrase: 'نور على نور', accent: '۞', arch: 'mihrab', themeId: 'emerald', script: 'Amiri' },
-  { id: 't2', titleAr: 'حكمة العلم', titleEn: 'Light of Knowledge', phrase: 'العلم نور', accent: '✦', arch: 'rounded', themeId: 'indigo', script: 'Amiri' },
-  { id: 't3', titleAr: 'بوابة السلام', titleEn: 'Gate of Peace', phrase: 'السلام عليكم', accent: '❖', arch: 'oval', themeId: 'gold', script: 'Amiri' },
-  { id: 't4', titleAr: 'لوحة الصبر', titleEn: 'Patience Plate', phrase: 'الصبر مفتاح الفرج', accent: '❀', arch: 'mihrab', themeId: 'saffron', script: 'Amiri' },
-  { id: 't5', titleAr: 'تأمل القمر', titleEn: 'Midnight Study', phrase: 'سبحان الله', accent: '✧', arch: 'rounded', themeId: 'obsidian', script: 'Amiri' },
-  { id: 't6', titleAr: 'مكتبة قرطبة', titleEn: 'Cordoba Library', phrase: 'خير جليس كتاب', accent: '❋', arch: 'mihrab', themeId: 'olive', script: 'Amiri' },
-  { id: 't7', titleAr: 'عزيمة البدايات', titleEn: 'Resolve Motto', phrase: 'من جدّ وجد', accent: '✦', arch: 'rounded', themeId: 'emerald', script: 'Cairo' },
-  { id: 't8', titleAr: 'الخط والأدب', titleEn: 'Art of Script', phrase: 'جمال الخط أدب', accent: '۞', arch: 'oval', themeId: 'gold', script: 'Amiri' },
+  { id: 't1', titleAr: 'محراب النور', titleEn: 'Mihrab of Light', phrase: 'نور على نور', accent: '۞', arch: 'mihrab', themeId: 'emerald', script: 'Amiri', pattern: 'lattice', shapeId: 'star8' },
+  { id: 't2', titleAr: 'حكمة العلم', titleEn: 'Light of Knowledge', phrase: 'العلم نور', accent: '✦', arch: 'rounded', themeId: 'indigo', script: 'Amiri', pattern: 'stars', shapeId: 'crescent' },
+  { id: 't3', titleAr: 'بوابة السلام', titleEn: 'Gate of Peace', phrase: 'السلام عليكم', accent: '❖', arch: 'oval', themeId: 'gold', script: 'Amiri', pattern: 'lattice', shapeId: 'divider' },
+  { id: 't4', titleAr: 'لوحة الصبر', titleEn: 'Patience Plate', phrase: 'الصبر مفتاح الفرج', accent: '❀', arch: 'horseshoe', themeId: 'saffron', script: 'Amiri', pattern: 'waves', shapeId: 'lotus' },
+  { id: 't5', titleAr: 'تأمل القمر', titleEn: 'Midnight Study', phrase: 'سبحان الله', accent: '✧', arch: 'circle', themeId: 'obsidian', script: 'Amiri', pattern: 'stars', shapeId: 'ring' },
+  { id: 't6', titleAr: 'مكتبة قرطبة', titleEn: 'Cordoba Library', phrase: 'خير جليس كتاب', accent: '❋', arch: 'octagon', themeId: 'olive', script: 'Amiri', pattern: 'honeycomb', shapeId: 'rub-el-hizb' },
+  { id: 't7', titleAr: 'عزيمة البدايات', titleEn: 'Resolve Motto', phrase: 'من جدّ وجد', accent: '✦', arch: 'rounded', themeId: 'emerald', script: 'Cairo', pattern: 'lattice', shapeId: 'qalam-nib' },
+  { id: 't8', titleAr: 'الخط والأدب', titleEn: 'Art of Script', phrase: 'جمال الخط أدب', accent: '۞', arch: 'hexagon', themeId: 'gold', script: 'Amiri', pattern: 'honeycomb', shapeId: 'diamond' },
+  { id: 't9', titleAr: 'ليالي إزنيق', titleEn: 'Iznik Nights', phrase: 'الحمد لله', accent: '❂', arch: 'horseshoe', themeId: 'turquoise', script: 'Amiri', pattern: 'stars', shapeId: 'lantern' },
+  { id: 't10', titleAr: 'ختم دمشق', titleEn: 'Damask Seal', phrase: 'رفقاً بالقلوب', accent: '✤', arch: 'diamond', themeId: 'plum', script: 'Amiri', pattern: 'lattice', shapeId: 'heart-leaf' },
+  { id: 't11', titleAr: 'إشراقة السماء', titleEn: 'Celestial Verse', phrase: 'الإحسان نور', accent: '✵', arch: 'circle', themeId: 'midnight', script: 'Amiri', pattern: 'stars', shapeId: 'dome' },
+  { id: 't12', titleAr: 'رمال الحكمة', titleEn: 'Dunes of Wisdom', phrase: 'فصبر جميل', accent: '❖', arch: 'mihrab', themeId: 'sand', script: 'Amiri', pattern: 'waves', shapeId: 'arch-ornament' },
 ];
 
 // All 28 standard Arabic letters in traditional Abjad/Hijai order

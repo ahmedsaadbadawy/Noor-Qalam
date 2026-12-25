@@ -40,12 +40,12 @@ const HUB_CARDS: HubCard[] = [
     titleEn: 'Desert Run',
     subtitleAr: 'مغامرة ركض لا نهائية',
     subtitleEn: 'Endless Oasis Runner',
-    descAr: 'انطلق عبر الكثبان الذهبية مع تحكم كامل بالسرعة واجمع فوانيس النور تحت سماء تتبدل ألوانها.',
-    descEn: 'Sprint across golden dunes with custom speed presets, fine slider control, and a live real-time sky.',
+    descAr: 'انطلق عبر 3 بيئات صحراوية مع قفز مزدوج، بوابات رياح، نجوم ×2، وتحكم كامل بالسرعة.',
+    descEn: 'Sprint across 3 desert biomes with double jump, wind gates, 2× star relics, and custom speed controls.',
     tagAr: 'لعبة حركية',
     tagEn: 'Arcade',
-    metaAr: 'تحكم بالسرعة · سماء حية',
-    metaEn: 'Speed Control · Live Sky',
+    metaAr: '3 بيئات · قفز مزدوج · سرعة حرة',
+    metaEn: '3 Biomes · Double Jump · Speed',
     ctaAr: 'ابدأ السباق',
     ctaEn: 'Play Run',
     accentColor: '#D2A444',
@@ -61,12 +61,12 @@ const HUB_CARDS: HubCard[] = [
     titleEn: 'Noor Light',
     subtitleAr: 'ألغاز المرايا والانعكاس',
     subtitleEn: 'Optical Mirror Puzzles',
-    descAr: 'وجّه المرايا النحاسية في فناء أندلسي ليلاً لتعكس شعاع النور وتُضيء الفانوس المعلّق.',
-    descEn: 'Rotate brass mirrors inside a twilight Andalusian courtyard to guide golden light to the target lantern.',
+    descAr: '30 قاعة أندلسية بتتبع أشعة حقيقي، 2 إلى 6 مرايا، عوائق حجرية، تحدي يومي، ووضع تأمل حر.',
+    descEn: '30 real ray-traced chambers with 2–6 mirrors, stone blockers, daily star puzzle, and free sandbox.',
     tagAr: 'ألغاز ضوئية',
     tagEn: 'Puzzle',
-    metaAr: '6 مراحل · مؤثرات صوتية',
-    metaEn: '6 Stages · Audio FX',
+    metaAr: '30 قاعة · تحدي يومي · تأمل حر',
+    metaEn: '30 Chambers · Daily · Sandbox',
     ctaAr: 'حل الألغاز',
     ctaEn: 'Solve Puzzles',
     accentColor: '#004043',
@@ -82,12 +82,12 @@ const HUB_CARDS: HubCard[] = [
     titleEn: 'Noor Words',
     subtitleAr: 'بحث الكلمات والميداليات',
     subtitleEn: 'Arabic Word Search',
-    descAr: 'اكتشف الكلمات العربية المتألقة عبر 16 مرحلة حقيقية و4 حزم موضوعية واجمع 8 ميداليات خطّية.',
-    descEn: 'Trace radiant Arabic words across 16 playable stages, 4 themed word packs, and 8 calligraphy medallions.',
+    descAr: '40 مرحلة عبر 8 حزم (ألواح 8×8 و9×9)، مؤقت، مضاعفة السلسلة، شعاع سحب ذهبي، و16 ميدالية.',
+    descEn: '40 stages across 8 themed packs (8×8 & 9×9), timer, combo streaks, glowing beam trace, and 16 medallions.',
     tagAr: 'ألغاز لغوية',
     tagEn: 'Word Game',
-    metaAr: '16 مرحلة · 4 حزم كلمات',
-    metaEn: '16 Levels · 4 Word Packs',
+    metaAr: '40 مرحلة · 8 حزم · 16 ميدالية',
+    metaEn: '40 Levels · 8 Packs · 16 Medallions',
     ctaAr: 'ابحث عن الكلمات',
     ctaEn: 'Play Words',
     accentColor: '#2A395A',
@@ -166,12 +166,12 @@ const HUB_CARDS: HubCard[] = [
     titleEn: 'Rahmani',
     subtitleAr: 'ملاحة البحر الأحمر والمحيط',
     subtitleEn: 'Red Sea & Monsoon Voyages',
-    descAr: 'قد مركبك الشراعي عبر 6 رحلات بحرية و12 ميناءً ساحلياً على خطى ابن ماجد مع 4 ترقيات للسفينة.',
-    descEn: 'Captain your dhow across 6 voyages, 12 named coastal ports, shifting monsoons, and 4 ship upgrades.',
+    descAr: 'قد مركبك الشراعي عبر 16 رحلة بحرية و32 ميناءً ساحلياً مع أثر أمواج متحرك و6 ترقيات.',
+    descEn: 'Captain your dhow across 16 voyages, 32 coastal ports, animated wake trails, and 6 ship upgrades.',
     tagAr: 'استراتيجية بحرية',
     tagEn: 'Strategy',
-    metaAr: '6 رحلات · 12 ميناءً',
-    metaEn: '6 Voyages · 12 Ports',
+    metaAr: '16 رحلة · 32 ميناءً · 6 ترقيات',
+    metaEn: '16 Voyages · 32 Ports · 6 Upgrades',
     ctaAr: 'أبحر الآن',
     ctaEn: 'Set Sail',
     accentColor: '#004043',
@@ -187,15 +187,99 @@ const HUB_CARDS: HubCard[] = [
     titleEn: 'Al-Mizan',
     subtitleAr: 'خط الزمن والعلوم الإسلامية',
     subtitleEn: 'Golden Age Timeline',
-    descAr: 'رتّب 40 إنجازاً تاريخياً عبر 8 فصول وتصفح موسوعة من 18 عالماً ومبتكراً من بغداد إلى غرناطة.',
-    descEn: 'Order 40 milestones across 8 chapters and explore an encyclopedia of 18 Golden Age scholars.',
+    descAr: 'رتّب 80 إنجازاً تاريخياً عبر 16 فصلاً وتصفح موسوعة من 30 عالماً ومبتكراً من بغداد إلى غرناطة.',
+    descEn: 'Order 80 milestones across 16 chapters and explore an encyclopedia of 30 Golden Age scholars.',
     tagAr: 'مغامرة معرفية',
     tagEn: 'Timeline',
-    metaAr: '8 فصول · 18 عالماً',
-    metaEn: '8 Chapters · 18 Scholars',
+    metaAr: '16 فصلاً · 80 محطة · 30 عالماً',
+    metaEn: '16 Chapters · 80 Events · 30 Scholars',
     ctaAr: 'استكشف الزمن',
     ctaEn: 'Play Timeline',
     accentColor: '#1B6B46',
+  },
+  {
+    id: 'mosaic-tiles',
+    route: '/mosaic-tiles',
+    category: 'games',
+    img: '',
+    icon: 'grid_view',
+    fallbackBg: 'from-[#07262d] via-[#0e4e57] to-[#d97706]',
+    titleAr: 'فسيفساء الزليج',
+    titleEn: 'Zellige Mosaic',
+    subtitleAr: 'لغز القنوات والبلاط الهندسي',
+    subtitleEn: 'Ceramic Tile Flow Puzzle',
+    descAr: 'أدر بلاطات الزليج لتوصيل نور النافورة عبر 24 مرحلة (4×4، 5×5، 6×6) بـ 4 طرز معمارية.',
+    descEn: 'Rotate ceramic tiles to illuminate the entire courtyard across 24 solvable levels (4×4 to 6×6).',
+    tagAr: 'لعبة جديدة',
+    tagEn: 'New Game',
+    metaAr: '24 مرحلة · 4 طرز · 4×4–6×6',
+    metaEn: '24 Levels · 4 Themes · 4×4–6×6',
+    ctaAr: 'رتّب الفسيفساء',
+    ctaEn: 'Play Mosaic',
+    accentColor: '#0E4E57',
+  },
+  {
+    id: 'astrolabe-quiz',
+    route: '/astrolabe-quiz',
+    category: 'games',
+    img: '',
+    icon: 'explore',
+    fallbackBg: 'from-[#071127] via-[#132a5c] to-[#f59e0b]',
+    titleAr: 'تحدي الإسطرلاب',
+    titleEn: 'Astrolabe Quiz',
+    subtitleAr: 'مسابقة المعرفة والنجوم',
+    subtitleEn: 'Golden Age Trivia Challenge',
+    descAr: '12 مرحلة و60 سؤالاً في الفلك والبصريات والخط العربي والملاحة مع مؤقت ومساعدات ذكية ومضاعفة نقاط.',
+    descEn: '12 stages and 60 bilingual questions in astronomy, optics, calligraphy, and navigation with 3 lifelines.',
+    tagAr: 'لعبة جديدة',
+    tagEn: 'New Game',
+    metaAr: '12 مرحلة · 60 سؤالاً · 3 مساعدات',
+    metaEn: '12 Stages · 60 Questions',
+    ctaAr: 'ابدأ التحدي',
+    ctaEn: 'Start Quiz',
+    accentColor: '#132A5C',
+  },
+  {
+    id: 'oasis-memory',
+    route: '/oasis-memory',
+    category: 'games',
+    img: '',
+    icon: 'spa',
+    fallbackBg: 'from-[#0b2f24] via-[#166549] to-[#fcca66]',
+    titleAr: 'ذاكرة الواحة',
+    titleEn: 'Oasis Memory',
+    subtitleAr: 'بطاقات المطابقة ثلاثية الأبعاد',
+    subtitleEn: '3D Card Memory Match',
+    descAr: 'اختبر ذاكرتك عبر 15 مرحلة و4 مجموعات (الحروف العربية، قبة السماء، كنوز العلماء، زخارف الواحة).',
+    descEn: 'Sharpen your memory across 15 escalating levels and 4 themed decks with crisp 3D card flips.',
+    tagAr: 'لعبة جديدة',
+    tagEn: 'New Game',
+    metaAr: '15 مرحلة · 4 مجموعات · قلب 3D',
+    metaEn: '15 Levels · 4 Themes · 3D Flip',
+    ctaAr: 'طابق البطاقات',
+    ctaEn: 'Play Memory',
+    accentColor: '#166549',
+  },
+  {
+    id: 'caravan-match',
+    route: '/caravan-match',
+    category: 'games',
+    img: '',
+    icon: 'auto_awesome',
+    fallbackBg: 'from-[#1f1635] via-[#6d2875] to-[#f59e0b]',
+    titleAr: 'دروب القافلة',
+    titleEn: 'Caravan Match',
+    subtitleAr: 'مطابقة الجواهر والكنوز',
+    subtitleEn: 'Treasure Match-3 Adventure',
+    descAr: 'اجمع كنوز القافلة عبر 20 مرحلة بأهداف متنوعة مع سلاسل انفجار ونجمة القافلة والأشعة الخاصة.',
+    descEn: 'Collect caravan treasures across 20 goal levels with cascades, row blasts, and starburst gems.',
+    tagAr: 'لعبة جديدة',
+    tagEn: 'New Game',
+    metaAr: '20 مرحلة · قدرات خاصة · 8×8',
+    metaEn: '20 Levels · Power-Ups · 8×8',
+    ctaAr: 'اجمع الكنوز',
+    ctaEn: 'Play Match-3',
+    accentColor: '#6D2875',
   },
 ];
 
@@ -208,7 +292,7 @@ const MediaImage: React.FC<{
 }> = ({ src, alt, icon, fallbackBg, className = '' }) => {
   const [failed, setFailed] = useState(false);
 
-  if (failed) {
+  if (failed || !src) {
     return (
       <div
         className={`w-full h-full bg-gradient-to-br ${fallbackBg} flex flex-col items-center justify-center relative overflow-hidden ${className}`}
@@ -514,8 +598,8 @@ export const PortalHub: React.FC = () => {
 
                 <p className="text-light-on-primary-container text-sm sm:text-base leading-relaxed max-w-xl">
                   {isAr
-                    ? 'ثماني تجارب عربية تفاعلية تجمع بين ألغاز الضوء و16 مرحلة للكلمات، و6 رحلات بحرية، و8 فصول من العلوم المصوّرة، وجميع الحروف العربية الـ 28 في الخط العربي.'
-                    : 'Eight interactive experiences featuring 16 word-search levels, 6 nautical voyages, 8 illustrated Golden Age chapters, and all 28 Arabic calligraphy lessons.'}
+                    ? 'اثنتا عشرة تجربة عربية تفاعلية تضم 30 قاعة ضوئية، و40 مرحلة كلمات، و16 رحلة بحرية، و16 فصل تاريخي بـ 80 محطة، و4 ألعاب جديدة كلياً بـ 71 مرحلة إضافية!'
+                    : 'Twelve interactive experiences featuring 30 optical light chambers, 40 word-search levels, 16 voyages, 16 history chapters (80 milestones), and 4 brand-new games with 71 extra stages!'}
                 </p>
               </div>
 
@@ -556,7 +640,7 @@ export const PortalHub: React.FC = () => {
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
               <div className="absolute bottom-4 start-4 end-4 flex items-center justify-between gap-2 text-white text-xs font-semibold">
                 <span>{isAr ? 'عدّاء الصحراء · سرعة قابلة للتخصيص' : 'Desert Run · Custom Speed Control'}</span>
-                <span className="font-mono text-accent tabular-nums">8 / 8</span>
+                <span className="font-mono text-accent tabular-nums">12 / 12</span>
               </div>
             </div>
           </div>
@@ -580,8 +664,8 @@ export const PortalHub: React.FC = () => {
             <div className="flex flex-wrap items-center gap-1.5 bg-light-surface-container p-1 rounded-xl">
               {(
                 [
-                  { id: 'all', ar: 'الكل (8)', en: 'All (8)' },
-                  { id: 'games', ar: 'الألعاب (5)', en: 'Games (5)' },
+                  { id: 'all', ar: 'الكل (12)', en: 'All (12)' },
+                  { id: 'games', ar: 'الألعاب (9)', en: 'Games (9)' },
                   { id: 'studio', ar: 'التعلّم والاستوديو (3)', en: 'Learning & Studio (3)' },
                 ] as const
               ).map((tab) => {

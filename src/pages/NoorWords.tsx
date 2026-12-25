@@ -7,12 +7,27 @@ import { playSound } from '../utils/sound';
 
 const ARABIC_FILL = ['أ', 'ب', 'ت', 'ح', 'د', 'ر', 'س', 'ش', 'ع', 'ق', 'ك', 'ل', 'م', 'ن', 'و', 'ي'];
 
-function isAdjacent(a: number, b: number): boolean {
-  const ra = Math.floor(a / 8);
-  const ca = a % 8;
-  const rb = Math.floor(b / 8);
-  const cb = b % 8;
+function isAdjacent(a: number, b: number, size: number): boolean {
+  const ra = Math.floor(a / size);
+  const ca = a % size;
+  const rb = Math.floor(b / size);
+  const cb = b % size;
   return Math.abs(ra - rb) <= 1 && Math.abs(ca - cb) <= 1 && a !== b;
+}
+
+function formatTime(sec: number): string {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+interface BurstDot {
+  id: number;
+  x: number;
+  y: number;
+  dx: number;
+  dy: number;
+  color: string;
 }
 
 export const NoorWords: React.FC = () => {
@@ -21,9 +36,12 @@ export const NoorWords: React.FC = () => {
 
   const reqLevel = Number(routeParams.get('level'));
   const initialLevelId =
-    reqLevel >= 1 && reqLevel <= NOOR_WORDS_LEVELS.length ? reqLevel : noorWordsProgress.currentLevel || 14;
+    reqLevel >= 1 && reqLevel <= NOOR_WORDS_LEVELS.length
+      ? reqLevel
+      : Math.min(NOOR_WORDS_LEVELS.length, noorWordsProgress.currentLevel || 14);
 
   const levelObj = NOOR_WORDS_LEVELS.find((l) => l.id === initialLevelId) || NOOR_WORDS_LEVELS[0];
+  const size = levelObj.gridSize || 8;
 
   const [grid, setGrid] = useState<string[]>(levelObj.grid);
   const [foundWords, setFoundWords] = useState<string[]>([]);
@@ -33,7 +51,14 @@ export const NoorWords: React.FC = () => {
   const [showDefs, setShowDefs] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
   const [completedSaved, setCompletedSaved] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [lastMatchAt, setLastMatchAt] = useState<number>(0);
+  const [bursts, setBursts] = useState<BurstDot[]>([]);
+  const [confetti, setConfetti] = useState(false);
+
   const draggingRef = useRef(false);
+  const boardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setGrid(levelObj.grid);
@@ -42,7 +67,19 @@ export const NoorWords: React.FC = () => {
     setHintLevel(0);
     setHintCells([]);
     setCompletedSaved(false);
+    setElapsed(0);
+    setStreak(0);
+    setLastMatchAt(0);
+    setConfetti(false);
   }, [levelObj.id, levelObj.grid]);
+
+  const allFound = foundWords.length === levelObj.words.length;
+
+  useEffect(() => {
+    if (allFound) return;
+    const t = window.setInterval(() => setElapsed((e) => e + 1), 1000);
+    return () => window.clearInterval(t);
+  }, [allFound, levelObj.id]);
 
   const foundCellSet = new Set<number>();
   levelObj.words.forEach((w) => {
@@ -53,7 +90,32 @@ export const NoorWords: React.FC = () => {
 
   const flashToast = (msg: string) => {
     setToast(msg);
-    window.setTimeout(() => setToast(null), 2600);
+    window.setTimeout(() => setToast(null), 2800);
+  };
+
+  const triggerSparkBurst = (indices: number[]) => {
+    const colors = ['#fcca66', '#d2a444', '#10b981', '#ffffff', '#6ee7b7'];
+    const dots: BurstDot[] = [];
+    const mid = indices[Math.floor(indices.length / 2)] ?? 0;
+    const row = Math.floor(mid / size);
+    const col = mid % size;
+    // RTL grid visual X percentage
+    const cx = ((size - 1 - col + 0.5) / size) * 100;
+    const cy = ((row + 0.5) / size) * 100;
+    for (let i = 0; i < 14; i++) {
+      const ang = (Math.PI * 2 * i) / 14 + Math.random() * 0.3;
+      const dist = 30 + Math.random() * 55;
+      dots.push({
+        id: Date.now() + i,
+        x: cx,
+        y: cy,
+        dx: Math.cos(ang) * dist,
+        dy: Math.sin(ang) * dist,
+        color: colors[i % colors.length],
+      });
+    }
+    setBursts(dots);
+    window.setTimeout(() => setBursts([]), 750);
   };
 
   const commitPath = (path: number[]) => {
@@ -69,31 +131,48 @@ export const NoorWords: React.FC = () => {
         (t.word === candidate || t.word === reversed)
     );
     if (match) {
+      const now = Date.now();
+      const nextStreak = lastMatchAt > 0 && now - lastMatchAt <= 14000 ? streak + 1 : 1;
+      setStreak(nextStreak);
+      setLastMatchAt(now);
+
+      const mult = Math.min(3, nextStreak);
+      const wordXp = 40 + mult * 15;
       const nextFound = [...foundWords, match.word];
       setFoundWords(nextFound);
       setHintCells([]);
       setHintLevel(0);
       playSound('match');
-      addXp(50);
+      triggerSparkBurst(match.indices);
+      addXp(wordXp);
 
       const isAllFound = nextFound.length === levelObj.words.length;
-      const bonus = isAllFound ? levelObj.xpReward : 50;
+      const bonus = isAllFound ? levelObj.xpReward + (mult > 1 ? 40 : 0) : wordXp;
       const nextStars = { ...noorWordsProgress.stars };
       if (isAllFound) {
-        nextStars[levelObj.id] = Math.max(nextStars[levelObj.id] || 0, 3);
+        const earnedStars = elapsed <= 90 ? 3 : elapsed <= 180 ? 2 : 2;
+        nextStars[levelObj.id] = Math.max(nextStars[levelObj.id] || 0, earnedStars);
         playSound('success');
         setCompletedSaved(true);
+        setConfetti(true);
+        window.setTimeout(() => setConfetti(false), 3000);
       }
       updateNoorWordsProgress({
         score: noorWordsProgress.score + bonus,
-        currentLevel: isAllFound ? Math.min(NOOR_WORDS_LEVELS.length, Math.max(noorWordsProgress.currentLevel, levelObj.id + 1)) : noorWordsProgress.currentLevel,
+        currentLevel: isAllFound
+          ? Math.min(NOOR_WORDS_LEVELS.length, Math.max(noorWordsProgress.currentLevel, levelObj.id + 1))
+          : noorWordsProgress.currentLevel,
         stars: nextStars,
       });
 
       flashToast(
         isAllFound
-          ? isAr ? `ممتاز! اكتملت المرحلة ${levelObj.id} (+${bonus})` : `Level ${levelObj.id} Complete! (+${bonus})`
-          : isAr ? `أحسنت! وجدت «${match.word}» (+50)` : `Found "${match.word}" (+50 XP)`
+          ? isAr
+            ? `ممتاز! اكتملت المرحلة ${levelObj.id} (+${bonus} XP)`
+            : `Level ${levelObj.id} Complete! (+${bonus} XP)`
+          : isAr
+          ? `أحسنت! «${match.word}» ${mult > 1 ? `×${mult}` : ''} (+${wordXp})`
+          : `Found "${match.word}" ${mult > 1 ? `×${mult}` : ''} (+${wordXp} XP)`
       );
     }
     setActivePath([]);
@@ -102,6 +181,7 @@ export const NoorWords: React.FC = () => {
   const handleCellDown = (idx: number) => {
     draggingRef.current = true;
     setActivePath([idx]);
+    playSound('click');
   };
 
   const handleCellEnter = (idx: number) => {
@@ -112,7 +192,7 @@ export const NoorWords: React.FC = () => {
         return prev.slice(0, -1);
       }
       if (prev.includes(idx)) return prev;
-      if (!isAdjacent(prev[prev.length - 1], idx)) return prev;
+      if (!isAdjacent(prev[prev.length - 1], idx, size)) return prev;
       return [...prev, idx];
     });
   };
@@ -134,7 +214,6 @@ export const NoorWords: React.FC = () => {
     commitPath(activePath);
   };
 
-  // Multi-tier hint: 1 = Orientation clue, 2 = First cell highlight, 3 = Reveal word
   const handleHint = () => {
     const next = levelObj.words.find((w) => !foundWords.includes(w.word));
     if (!next) return;
@@ -143,13 +222,13 @@ export const NoorWords: React.FC = () => {
       setHintLevel(1);
       flashToast(
         isAr
-          ? `تلميح الاتجاه: كلمة «${next.word}» (${next.orientationAr})`
+          ? `تلميح الاتجاه: «${next.word}» (${next.orientationAr})`
           : `Hint: "${next.word}" is ${next.orientationEn}`
       );
     } else if (hintLevel === 1) {
       setHintLevel(2);
       setHintCells([next.indices[0]]);
-      const row = Math.floor(next.indices[0] / 8) + 1;
+      const row = Math.floor(next.indices[0] / size) + 1;
       flashToast(
         isAr ? `تلميح الموقع: تبدأ في الصف ${row}` : `Hint: Starts on row ${row}`
       );
@@ -158,6 +237,7 @@ export const NoorWords: React.FC = () => {
       setFoundWords(nextFound);
       setHintCells([]);
       setHintLevel(0);
+      triggerSparkBurst(next.indices);
       addXp(25);
       updateNoorWordsProgress({
         ...noorWordsProgress,
@@ -186,25 +266,69 @@ export const NoorWords: React.FC = () => {
     setHintLevel(0);
     setHintCells([]);
     setCompletedSaved(false);
+    setElapsed(0);
+    setStreak(0);
+    setConfetti(false);
     playSound('click');
   };
 
+  // Compute SVG beam polyline points (RTL grid)
+  const pathPoints = activePath
+    .map((idx) => {
+      const row = Math.floor(idx / size);
+      const col = idx % size;
+      const x = ((size - 1 - col + 0.5) / size) * 100;
+      const y = ((row + 0.5) / size) * 100;
+      return `${x},${y}`;
+    })
+    .join(' ');
+
   const previewText = activePath.map((i) => grid[i]).join('');
-  const allFound = foundWords.length === levelObj.words.length;
 
   return (
     <div
-      className="min-h-screen bg-[#f5efe2] text-[#1c1c17] flex flex-col select-none"
+      className="min-h-screen bg-[#f5efe2] text-[#1c1c17] flex flex-col select-none relative overflow-x-hidden"
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       onPointerLeave={handlePointerUp}
     >
       <NoorWordsHeader active="play" />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-6 grid lg:grid-cols-12 gap-5 sm:gap-6 items-start">
-        <section className="lg:col-span-7 flex flex-col items-center gap-4 animate-fade-up">
+      {/* Celebratory Confetti Overlay */}
+      {confetti && (
+        <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
+          {Array.from({ length: 32 }).map((_, i) => (
+            <span
+              key={i}
+              className="absolute top-0 rounded-sm"
+              style={{
+                left: `${(i * 3.1 + 2) % 98}%`,
+                width: i % 2 === 0 ? '9px' : '6px',
+                height: i % 3 === 0 ? '14px' : '8px',
+                backgroundColor: ['#d2a444', '#fcca66', '#10b981', '#1a243d', '#38bdf8'][i % 5],
+                animation: `confettiFall ${1.8 + (i % 5) * 0.25}s ease-in forwards`,
+                animationDelay: `${(i % 7) * 0.08}s`,
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      <style>{`
+        @keyframes confettiFall {
+          0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+          100% { transform: translateY(95vh) rotate(680deg); opacity: 0; }
+        }
+        @keyframes sparkPop {
+          0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+          100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0); opacity: 0; }
+        }
+      `}</style>
+
+      <main className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 grid lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+        <section className="lg:col-span-7 flex flex-col items-center gap-3.5 animate-fade-up">
           {/* Status Header */}
-          <div className="w-full max-w-[540px] flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#1a243d] text-white border border-accent/50 shadow-sm">
+          <div className="w-full max-w-[560px] flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-[#1a243d] text-white border border-accent/50 shadow-sm">
             <div className="flex items-center gap-2 text-xs font-semibold">
               <Icon name="auto_awesome" size={16} className="text-accent" />
               <span>
@@ -212,9 +336,23 @@ export const NoorWords: React.FC = () => {
                   ? `المرحلة ${levelObj.id} · ${levelObj.titleAr}`
                   : `Level ${levelObj.id} · ${levelObj.titleEn}`}
               </span>
+              <span className="text-[10px] font-mono bg-white/10 text-accent px-1.5 py-0.5 rounded">
+                {size}×{size}
+              </span>
             </div>
-            <div className="font-mono text-xs text-accent font-bold tabular-nums">
-              {foundWords.length} / {levelObj.words.length}
+            <div className="flex items-center gap-3 font-mono text-xs tabular-nums">
+              <span className="text-white/75 flex items-center gap-1">
+                <Icon name="schedule" size={13} className="text-accent" />
+                {formatTime(elapsed)}
+              </span>
+              {streak >= 2 && (
+                <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-400/40 animate-match-pop">
+                  ×{Math.min(3, streak)}
+                </span>
+              )}
+              <span className="text-accent font-bold">
+                {foundWords.length} / {levelObj.words.length}
+              </span>
             </div>
           </div>
 
@@ -231,19 +369,67 @@ export const NoorWords: React.FC = () => {
             ) : (
               <span className="text-xs text-light-on-surface-variant text-center">
                 {isAr
-                  ? `${levelObj.packAr} — اسحب فوق الحروف المتجاورة لتكوين الكلمة`
-                  : `${levelObj.packEn} — Drag across adjacent letters to form words`}
+                  ? `${levelObj.packAr} — اسحب أفقياً أو عمودياً أو قطرياً لتكوين الكلمة`
+                  : `${levelObj.packEn} — Drag horizontally, vertically, or diagonally`}
               </span>
             )}
           </div>
 
-          {/* 8x8 Grid */}
-          <div className="w-full max-w-[540px] p-2.5 sm:p-4 rounded-2xl bg-[#1a243d] border-2 border-accent shadow-xl">
+          {/* Dynamic 8x8 or 9x9 Grid with SVG Beam Overlay */}
+          <div className="w-full max-w-[560px] p-2.5 sm:p-4 rounded-2xl bg-[#1a243d] border-2 border-accent shadow-xl relative">
             <div
-              className="grid grid-cols-8 gap-1 sm:gap-2 touch-none"
+              ref={boardRef}
+              className={`grid touch-none relative ${size === 9 ? 'gap-1 sm:gap-1.5' : 'gap-1.5 sm:gap-2'}`}
+              style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
               dir="rtl"
               onPointerMove={handleGridPointerMove}
             >
+              {/* Live golden beam connecting selected letters */}
+              {activePath.length >= 2 && (
+                <svg
+                  viewBox="0 0 100 100"
+                  preserveAspectRatio="none"
+                  className="pointer-events-none absolute inset-0 w-full h-full z-20"
+                >
+                  <polyline
+                    points={pathPoints}
+                    fill="none"
+                    stroke="#fcca66"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    opacity="0.85"
+                  />
+                  <polyline
+                    points={pathPoints}
+                    fill="none"
+                    stroke="#ffffff"
+                    strokeWidth="0.9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    opacity="0.9"
+                  />
+                </svg>
+              )}
+
+              {/* Sparkle burst on word match */}
+              {bursts.map((b) => (
+                <span
+                  key={b.id}
+                  className="pointer-events-none absolute z-30 w-2.5 h-2.5 rounded-full"
+                  style={
+                    {
+                      left: `${b.x}%`,
+                      top: `${b.y}%`,
+                      backgroundColor: b.color,
+                      '--dx': `${b.dx}px`,
+                      '--dy': `${b.dy}px`,
+                      animation: 'sparkPop 0.7s ease-out forwards',
+                    } as React.CSSProperties
+                  }
+                />
+              ))}
+
               {grid.map((letter, idx) => {
                 const isActive = activePath.includes(idx);
                 const isFound = foundCellSet.has(idx);
@@ -257,7 +443,11 @@ export const NoorWords: React.FC = () => {
                       e.preventDefault();
                       handleCellDown(idx);
                     }}
-                    className={`aspect-square min-h-[38px] sm:min-h-[44px] rounded-lg font-display text-lg sm:text-2xl font-bold flex items-center justify-center transition-all border cursor-pointer touch-none ${
+                    className={`aspect-square ${
+                      size === 9
+                        ? 'min-h-[34px] sm:min-h-[42px] text-base sm:text-xl'
+                        : 'min-h-[38px] sm:min-h-[46px] text-lg sm:text-2xl'
+                    } rounded-lg font-display font-bold flex items-center justify-center transition-all border cursor-pointer touch-none relative z-10 ${
                       isActive
                         ? 'bg-accent text-[#1c1300] border-white scale-105 shadow-md'
                         : isFound
@@ -274,32 +464,40 @@ export const NoorWords: React.FC = () => {
             </div>
           </div>
 
+          {/* Cultural Fact Strip */}
+          <div className="w-full max-w-[560px] px-4 py-2.5 rounded-xl bg-white border border-accent/35 text-xs text-[#1a243d] flex items-start gap-2.5 shadow-sm">
+            <Icon name="menu_book" size={16} className="text-accent shrink-0 mt-0.5" />
+            <p className="leading-relaxed">
+              {isAr ? levelObj.factAr : levelObj.factEn}
+            </p>
+          </div>
+
           {/* Action Toolbar */}
-          <div className="w-full max-w-[540px] flex flex-wrap items-center justify-center gap-2.5">
+          <div className="w-full max-w-[560px] flex flex-wrap items-center justify-center gap-2">
             <button
               onClick={handleHint}
-              className="px-4 py-2 rounded-xl bg-accent hover:bg-[#c39535] text-[#241a00] font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-sm"
+              className="px-4 py-2 rounded-xl bg-accent hover:bg-[#c39535] text-[#241a00] font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-sm transition-transform active:scale-95"
             >
               <Icon name="lightbulb" size={15} />
               {isAr ? 'تلميح ذكي' : 'Smart Hint'}
             </button>
             <button
               onClick={handleShuffle}
-              className="px-4 py-2 rounded-xl bg-[#1a243d] hover:bg-[#2a395a] text-white font-semibold text-xs flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[#1a243d] hover:bg-[#2a395a] text-white font-semibold text-xs flex items-center gap-1.5 cursor-pointer transition-transform active:scale-95"
             >
               <Icon name="shuffle" size={15} />
               {isAr ? 'تبديل' : 'Shuffle'}
             </button>
             <button
               onClick={() => setShowDefs((d) => !d)}
-              className="px-4 py-2 rounded-xl bg-white border border-light-outline-variant hover:border-accent text-[#1a243d] font-semibold text-xs flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-white border border-light-outline-variant hover:border-accent text-[#1a243d] font-semibold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <Icon name="menu_book" size={15} />
               {isAr ? 'المعاني' : 'Meanings'}
             </button>
             <button
               onClick={handleReset}
-              className="px-4 py-2 rounded-xl bg-white border border-light-outline-variant hover:border-accent text-[#1a243d] font-semibold text-xs flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-white border border-light-outline-variant hover:border-accent text-[#1a243d] font-semibold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <Icon name="restart_alt" size={15} />
               {isAr ? 'إعادة' : 'Reset'}
@@ -310,7 +508,7 @@ export const NoorWords: React.FC = () => {
         {/* Right Sidebar */}
         <aside className="lg:col-span-5 space-y-5 animate-fade-up" style={{ animationDelay: '90ms' }}>
           {/* Medallion Reveal */}
-          <div className="rounded-2xl bg-[#1a243d] text-white border border-accent/60 p-5 flex items-center gap-4 shadow-lg">
+          <div className={`rounded-2xl bg-[#1a243d] text-white border p-5 flex items-center gap-4 shadow-lg transition-all ${allFound ? 'border-emerald-400 ring-2 ring-emerald-400/30' : 'border-accent/60'}`}>
             <svg viewBox="0 0 120 120" className="w-24 h-24 shrink-0 animate-float-soft">
               <defs>
                 <radialGradient id="medGlow" cx="50%" cy="50%" r="50%">
@@ -320,15 +518,25 @@ export const NoorWords: React.FC = () => {
               </defs>
               <circle cx="60" cy="60" r="54" fill="none" stroke="url(#medGlow)" strokeWidth="4" />
               <circle cx="60" cy="60" r="46" fill="#0f172a" stroke="#d2a444" strokeWidth="1.5" strokeDasharray="4 4" />
-              <text x="60" y="72" textAnchor="middle" fill="#fcca66" fontFamily="Amiri, serif" fontSize="38" fontWeight="bold">
+              <text
+                x="60"
+                y="70"
+                textAnchor="middle"
+                fill="#fcca66"
+                fontFamily="Amiri, serif"
+                fontSize={levelObj.medallionWord.length > 5 ? '22' : '32'}
+                fontWeight="bold"
+              >
                 {levelObj.medallionWord}
               </text>
             </svg>
-            <div className="space-y-1 flex-1">
+            <div className="space-y-1 flex-1 min-w-0">
               <div className="text-xs font-semibold text-accent">
-                {allFound ? (isAr ? 'اكتملت المرحلة!' : 'Level Complete!') : isAr ? 'الميدالية المكشوفة' : 'Reveal Medallion'}
+                {allFound
+                  ? isAr ? 'اكتملت المرحلة!' : 'Level Complete!'
+                  : isAr ? 'الميدالية المكشوفة' : 'Reveal Medallion'}
               </div>
-              <div className="font-display text-2xl font-bold">
+              <div className="font-display text-2xl font-bold truncate">
                 {isAr ? `لوحة «${levelObj.medallionWord}»` : `"${levelObj.medallionWord}" Plate`}
               </div>
               <div className="text-xs text-white/75 font-mono tabular-nums">
@@ -336,8 +544,10 @@ export const NoorWords: React.FC = () => {
               </div>
               {allFound && completedSaved && (
                 <button
-                  onClick={() => navigate(`/noor-words?level=${levelObj.id < 16 ? levelObj.id + 1 : 1}`)}
-                  className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-accent text-[#241a00] font-bold text-xs cursor-pointer"
+                  onClick={() =>
+                    navigate(`/noor-words?level=${levelObj.id < NOOR_WORDS_LEVELS.length ? levelObj.id + 1 : 1}`)
+                  }
+                  className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-accent hover:bg-[#c39535] text-[#241a00] font-bold text-xs cursor-pointer"
                 >
                   {isAr ? 'المرحلة التالية' : 'Next Level'}
                   <Icon name={isAr ? 'arrow_back' : 'arrow_forward'} size={14} />
@@ -357,21 +567,32 @@ export const NoorWords: React.FC = () => {
               </span>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2 max-h-[420px] overflow-y-auto pe-1">
               {levelObj.words.map((t) => {
                 const done = foundWords.includes(t.word);
                 return (
                   <div
                     key={t.word}
-                    className={`rounded-xl px-3.5 py-2.5 border transition-colors ${
-                      done ? 'bg-emerald-50 border-emerald-300 text-emerald-900 animate-match-pop' : 'bg-[#fdf9f1] border-light-outline-variant/70 text-[#1c1c17]'
+                    className={`rounded-xl px-3.5 py-2.5 border transition-all ${
+                      done
+                        ? 'bg-emerald-50 border-emerald-300 text-emerald-900 animate-match-pop'
+                        : 'bg-[#fdf9f1] border-light-outline-variant/70 text-[#1c1c17]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className={`font-display text-xl font-bold ${done ? 'line-through opacity-80' : ''}`}>
-                        {t.word}
-                      </span>
-                      <Icon name={done ? 'check_circle' : 'radio_button_unchecked'} size={18} className={done ? 'text-emerald-600' : 'text-light-outline'} />
+                      <div className="flex items-center gap-2">
+                        <span className={`font-display text-xl font-bold ${done ? 'line-through opacity-80' : ''}`}>
+                          {t.word}
+                        </span>
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#1a243d]/8 text-[#1a243d]/70">
+                          {isAr ? t.orientationAr : t.orientationEn}
+                        </span>
+                      </div>
+                      <Icon
+                        name={done ? 'check_circle' : 'radio_button_unchecked'}
+                        size={18}
+                        className={done ? 'text-emerald-600' : 'text-light-outline'}
+                      />
                     </div>
                     {showDefs && (
                       <p className="text-xs text-light-on-surface-variant mt-1">

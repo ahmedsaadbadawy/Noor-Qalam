@@ -21,6 +21,10 @@ import { AlMizan } from './pages/AlMizan';
 import { AlMizanChapters } from './pages/AlMizanChapters';
 import { AlMizanEncyclopedia } from './pages/AlMizanEncyclopedia';
 import { AlMizanLeaderboard } from './pages/AlMizanLeaderboard';
+import { MosaicTiles } from './pages/MosaicTiles';
+import { AstrolabeQuiz } from './pages/AstrolabeQuiz';
+import { OasisMemory } from './pages/OasisMemory';
+import { CaravanMatch } from './pages/CaravanMatch';
 
 const AppRouter: React.FC = () => {
   const { route } = useApp();
@@ -54,6 +58,14 @@ const AppRouter: React.FC = () => {
       return <AlMizanEncyclopedia />;
     case '/al-mizan/leaderboard':
       return <AlMizanLeaderboard />;
+    case '/mosaic-tiles':
+      return <MosaicTiles />;
+    case '/astrolabe-quiz':
+      return <AstrolabeQuiz />;
+    case '/oasis-memory':
+      return <OasisMemory />;
+    case '/caravan-match':
+      return <CaravanMatch />;
     case '/':
     default:
       return <PortalHub />;

@@ -36,6 +36,7 @@ export const Rahmani: React.FC = () => {
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [tab, setTab] = useState<Tab>('voyage');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [chapterIdx, setChapterIdx] = useState(0);
   const [hull, setHull] = useState(computedMaxHull);
   const [stamina, setStamina] = useState(100);
@@ -65,6 +66,8 @@ export const Rahmani: React.FC = () => {
     storms: RAHMANI_CHAPTERS[0].storms.map((s) => ({ ...s })),
     pirates: RAHMANI_CHAPTERS[0].pirates.map((p) => ({ ...p })),
     treasures: RAHMANI_CHAPTERS[0].treasures.map((t) => ({ ...t, taken: false })),
+    wake: [] as { x: number; y: number; r: number; life: number }[],
+    popups: [] as { x: number; y: number; text: string; life: number }[],
     frame: 0,
     sailing: false,
     modalOpen: true,
@@ -216,6 +219,15 @@ export const Rahmani: React.FC = () => {
       setShowHint(true);
       nextScore += 300;
       setScore(nextScore);
+    } else if (upgradeId === 'compass') {
+      setHull((h) => Math.min(140, h + 20));
+      nextScore += 350;
+      setScore(nextScore);
+    } else if (upgradeId === 'lanterns') {
+      setStamina(100);
+      setWater(100);
+      nextScore += 450;
+      setScore(nextScore);
     }
 
     setGold(nextGold);
@@ -270,11 +282,26 @@ export const Rahmani: React.FC = () => {
 
         if (s.cooldown > 0) s.cooldown--;
 
+        if (s.sailing && s.frame % 4 === 0) {
+          s.wake.push({ x: s.ship.x, y: s.ship.y + 8, r: 5, life: 36 });
+        }
+        s.wake.forEach((wk) => {
+          wk.r += 0.5;
+          wk.life--;
+        });
+        s.wake = s.wake.filter((wk) => wk.life > 0);
+        s.popups.forEach((pp) => {
+          pp.y -= 1.0;
+          pp.life--;
+        });
+        s.popups = s.popups.filter((pp) => pp.life > 0);
+
         s.treasures.forEach((t) => {
           if (!t.taken && Math.hypot(s.ship.x - t.x, s.ship.y - t.y) < 34) {
             t.taken = true;
             syncGold((g) => g + 60);
             setScore((sc) => sc + 180);
+            s.popups.push({ x: t.x, y: t.y - 16, text: '+60g', life: 48 });
             playSound('coin');
             setLogMsg(isAr ? 'عثرت على صندوق كنز! (+60 ذهب)' : 'Treasure chest salvaged! (+60 Gold)');
           }
@@ -534,6 +561,29 @@ export const Rahmani: React.FC = () => {
         ctx.stroke();
       });
 
+      // Animated sea glint sparkles
+      for (let i = 0; i < 14; i++) {
+        const sx = 390 + ((i * 97) % 410);
+        const sy = 80 + ((i * 131) % 600);
+        const a = 0.15 + Math.max(0, Math.sin(s.frame * 0.06 + i * 1.4)) * 0.45;
+        ctx.fillStyle = `rgba(255, 248, 220, ${a})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Foam wake trail behind the dhow
+      s.wake.forEach((wk) => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, (wk.life / 36) * 0.55);
+        ctx.strokeStyle = '#e0f7fa';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(wk.x, wk.y, wk.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      });
+
       // Player Wooden Dhow
       ctx.save();
       ctx.translate(s.ship.x, s.ship.y);
@@ -556,6 +606,19 @@ export const Rahmani: React.FC = () => {
       ctx.closePath();
       ctx.fill();
       ctx.restore();
+
+      // Floating gold popups
+      s.popups.forEach((pp) => {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, pp.life / 20);
+        ctx.font = 'bold 20px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#0a222e';
+        ctx.fillText(pp.text, pp.x + 1, pp.y + 1);
+        ctx.fillStyle = '#fcca66';
+        ctx.fillText(pp.text, pp.x, pp.y);
+        ctx.restore();
+      });
 
       rafId = requestAnimationFrame(loop);
     };
@@ -582,8 +645,8 @@ export const Rahmani: React.FC = () => {
             </div>
             <div className="text-[11px] text-white/65">
               {isAr
-                ? `${RAHMANI_CHAPTERS.length} رحلات بحرية و12 ميناءً ساحلياً`
-                : `${RAHMANI_CHAPTERS.length} Voyages & 12 Coastal Ports`}
+                ? `${RAHMANI_CHAPTERS.length} رحلات بحرية و${RAHMANI_CHAPTERS.length * 2} ميناءً ساحلياً`
+                : `${RAHMANI_CHAPTERS.length} Voyages & ${RAHMANI_CHAPTERS.length * 2} Coastal Ports`}
             </div>
           </div>
         </div>
@@ -630,30 +693,72 @@ export const Rahmani: React.FC = () => {
           >
             {isAr ? 'EN' : 'عربي'}
           </button>
+          <button
+            onClick={() => {
+              playSound('click');
+              setMobileMenuOpen(true);
+            }}
+            aria-label={isAr ? 'فتح القائمة' : 'Open menu'}
+            className="md:hidden w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
+          >
+            <Icon name="menu" size={20} />
+          </button>
         </div>
       </header>
 
-      {/* Mobile Tab Row */}
-      <div className="md:hidden bg-[#0a222e] border-b border-white/10 px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-        {(
-          [
-            { id: 'voyage', ar: 'الرحلة', en: 'Voyage' },
-            { id: 'charts', ar: 'الخرائط', en: 'Charts' },
-            { id: 'almanac', ar: 'المرشد', en: 'Almanac' },
-            { id: 'achievements', ar: 'الترقيات', en: 'Upgrades' },
-          ] as const
-        ).map((t) => (
-          <button
-            key={t.id}
-            onClick={() => setTab(t.id)}
-            className={`px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-              tab === t.id ? 'bg-accent text-[#241a00]' : 'text-white/80 bg-white/5'
+      {/* Mobile Slide-Over Sidebar Drawer */}
+      {mobileMenuOpen && (
+        <div
+          className="md:hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex"
+          onClick={() => setMobileMenuOpen(false)}
+        >
+          <aside
+            className={`w-72 max-w-[82vw] h-full bg-[#0e2e3d] border-accent/40 shadow-2xl p-5 flex flex-col gap-4 ${
+              isAr ? 'ms-auto border-s animate-fade-up' : 'me-auto border-e animate-fade-up'
             }`}
+            onClick={(e) => e.stopPropagation()}
           >
-            {isAr ? t.ar : t.en}
-          </button>
-        ))}
-      </div>
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <div className="font-display font-bold text-xl text-accent">
+                {isAr ? 'رحّماني' : 'Rahmani'}
+              </div>
+              <button
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label={isAr ? 'إغلاق القائمة' : 'Close menu'}
+                className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center cursor-pointer"
+              >
+                <Icon name="close" size={18} />
+              </button>
+            </div>
+
+            <nav className="flex flex-col gap-2">
+              {(
+                [
+                  { id: 'voyage', icon: 'sailing', ar: 'الرحلة', en: 'Voyage' },
+                  { id: 'charts', icon: 'explore', ar: 'الخرائط', en: 'Charts' },
+                  { id: 'almanac', icon: 'menu_book', ar: 'المرشد', en: 'Almanac' },
+                  { id: 'achievements', icon: 'shield', ar: 'الترقيات', en: 'Upgrades' },
+                ] as const
+              ).map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => {
+                    playSound('click');
+                    setTab(t.id);
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold cursor-pointer transition-colors ${
+                    tab === t.id ? 'bg-accent text-[#241a00]' : 'text-white/85 bg-white/5 hover:bg-white/10'
+                  }`}
+                >
+                  <Icon name={t.icon} size={18} />
+                  <span>{isAr ? t.ar : t.en}</span>
+                </button>
+              ))}
+            </nav>
+          </aside>
+        </div>
+      )}
 
       {/* Telemetry Strip */}
       <div className="bg-[#091c26] border-b border-white/10 px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs font-mono tabular-nums">
@@ -697,8 +802,8 @@ export const Rahmani: React.FC = () => {
               </h1>
               <p className="text-sm text-white/75 mt-1">
                 {isAr
-                  ? 'ست رحلات بحرية موثقة عبر البحر الأحمر وبحر العرب ومضيق هرمز وزنجبار.'
-                  : 'Six authentic crossings spanning the Red Sea, Arabian Sea, Hormuz, India, and Zanzibar.'}
+                  ? `${RAHMANI_CHAPTERS.length} رحلات بحرية موثقة عبر البحر الأحمر وبحر العرب وهرمز وزنجبار ومليبار وملقا.`
+                  : `${RAHMANI_CHAPTERS.length} authentic crossings spanning the Red Sea, Arabian Sea, Hormuz, Zanzibar, Ceylon, and Malacca.`}
               </p>
             </div>
             <div className="font-mono text-xs text-emerald-300 tabular-nums">

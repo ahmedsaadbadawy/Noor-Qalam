@@ -4,6 +4,8 @@ import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
 
 type SkyMode = 'auto' | 'dawn' | 'day' | 'sunset' | 'night';
+type BiomeMode = 'auto' | 'oasis' | 'petra' | 'caravan';
+type ActiveBiome = 'oasis' | 'petra' | 'caravan';
 
 interface Star {
   x: number;
@@ -23,6 +25,16 @@ interface Lantern {
   bob: number;
   collected: boolean;
 }
+interface Relic {
+  x: number;
+  y: number;
+  phase: number;
+  collected: boolean;
+}
+interface WindGate {
+  x: number;
+  triggered: boolean;
+}
 interface Rock {
   x: number;
   w: number;
@@ -35,7 +47,23 @@ interface Particle {
   vx: number;
   vy: number;
   life: number;
+  maxLife: number;
+  size: number;
   color: string;
+}
+interface Ring {
+  x: number;
+  y: number;
+  r: number;
+  life: number;
+  color: string;
+}
+interface FloatingText {
+  x: number;
+  y: number;
+  text: string;
+  color: string;
+  life: number;
 }
 
 const W = 1280;
@@ -50,6 +78,43 @@ const SPEED_PRESETS = [
   { value: 2.0, ar: 'فائق', en: 'Turbo' },
 ];
 
+const BIOME_META: Record<
+  ActiveBiome,
+  {
+    ar: string;
+    en: string;
+    duneFar: string;
+    duneMid: string;
+    duneNear: string;
+    accent: string;
+  }
+> = {
+  oasis: {
+    ar: 'واحة الكثبان',
+    en: 'Oasis Dunes',
+    duneFar: '#8e624c',
+    duneMid: '#c48356',
+    duneNear: '#dba168',
+    accent: '#2f8a6e',
+  },
+  petra: {
+    ar: 'أخدود البتراء الوردي',
+    en: 'Petra Canyon',
+    duneFar: '#5e2c2e',
+    duneMid: '#94433d',
+    duneNear: '#bd6955',
+    accent: '#e89668',
+  },
+  caravan: {
+    ar: 'قافلة النجوم',
+    en: 'Starlight Caravan',
+    duneFar: '#273049',
+    duneMid: '#3a4260',
+    duneNear: '#585258',
+    accent: '#fcca66',
+  },
+};
+
 function getEffectiveHour(mode: SkyMode): number {
   if (mode === 'dawn') return 6;
   if (mode === 'day') return 12;
@@ -58,7 +123,22 @@ function getEffectiveHour(mode: SkyMode): number {
   return new Date().getHours();
 }
 
-function getSkyPalette(hour: number) {
+function getSkyPalette(hour: number, biome: ActiveBiome) {
+  const b = BIOME_META[biome];
+  if (biome === 'caravan') {
+    return {
+      labelAr: 'الليل',
+      labelEn: 'Night',
+      top: '#071020',
+      mid: '#162848',
+      low: '#2e3e63',
+      sun: '#fae8b6',
+      isNight: true,
+      duneFar: b.duneFar,
+      duneMid: b.duneMid,
+      duneNear: b.duneNear,
+    };
+  }
   if (hour >= 5 && hour < 8) {
     return {
       labelAr: 'الفجر',
@@ -68,9 +148,9 @@ function getSkyPalette(hour: number) {
       low: '#f0b67f',
       sun: '#ffe3a8',
       isNight: false,
-      duneFar: '#8e624c',
-      duneMid: '#c48356',
-      duneNear: '#dba168',
+      duneFar: b.duneFar,
+      duneMid: b.duneMid,
+      duneNear: b.duneNear,
     };
   }
   if (hour >= 8 && hour < 16) {
@@ -82,9 +162,9 @@ function getSkyPalette(hour: number) {
       low: '#f5dfb8',
       sun: '#fff3c4',
       isNight: false,
-      duneFar: '#a87d4f',
-      duneMid: '#d1a05f',
-      duneNear: '#e6bd7a',
+      duneFar: b.duneFar,
+      duneMid: b.duneMid,
+      duneNear: b.duneNear,
     };
   }
   if (hour >= 16 && hour < 19) {
@@ -92,13 +172,13 @@ function getSkyPalette(hour: number) {
       labelAr: 'الغروب',
       labelEn: 'Sunset',
       top: '#1c2440',
-      mid: '#9c453a',
-      low: '#f2a65a',
+      mid: biome === 'petra' ? '#8c3534' : '#9c453a',
+      low: biome === 'petra' ? '#e88b5a' : '#f2a65a',
       sun: '#ffd27d',
       isNight: false,
-      duneFar: '#703d34',
-      duneMid: '#ab603d',
-      duneNear: '#d48d55',
+      duneFar: b.duneFar,
+      duneMid: b.duneMid,
+      duneNear: b.duneNear,
     };
   }
   return {
@@ -133,44 +213,69 @@ export const DesertRun: React.FC = () => {
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [skyMode, setSkyMode] = useState<SkyMode>('sunset');
+  const [biomeMode, setBiomeMode] = useState<BiomeMode>('auto');
+  const [activeBiome, setActiveBiome] = useState<ActiveBiome>('oasis');
   const [paused, setPaused] = useState(false);
   const [hudScore, setHudScore] = useState(0);
   const [hudLanterns, setHudLanterns] = useState(0);
   const [hudLiveSpeed, setHudLiveSpeed] = useState(desertSpeed);
   const [hudDashReady, setHudDashReady] = useState(true);
+  const [hudMultiplier, setHudMultiplier] = useState(1);
+  const [hudStage, setHudStage] = useState(1);
+  const [stageBanner, setStageBanner] = useState<string | null>(null);
 
   const skyModeRef = useRef<SkyMode>(skyMode);
+  const biomeModeRef = useRef<BiomeMode>(biomeMode);
+  const activeBiomeRef = useRef<ActiveBiome>(activeBiome);
   const pausedRef = useRef(paused);
   const speedSettingRef = useRef(desertSpeed);
   const autoRampRef = useRef(desertAutoRamp);
+  const isArRef = useRef(isAr);
 
+  useEffect(() => { skyModeRef.current = skyMode; }, [skyMode]);
   useEffect(() => {
-    skyModeRef.current = skyMode;
-  }, [skyMode]);
-  useEffect(() => {
-    pausedRef.current = paused;
-  }, [paused]);
+    biomeModeRef.current = biomeMode;
+    if (biomeMode !== 'auto') {
+      activeBiomeRef.current = biomeMode;
+      setActiveBiome(biomeMode);
+    }
+  }, [biomeMode]);
+  useEffect(() => { pausedRef.current = paused; }, [paused]);
   useEffect(() => {
     speedSettingRef.current = desertSpeed;
-    if (!desertAutoRamp) {
-      setHudLiveSpeed(desertSpeed);
-    }
+    if (!desertAutoRamp) setHudLiveSpeed(desertSpeed);
   }, [desertSpeed, desertAutoRamp]);
-  useEffect(() => {
-    autoRampRef.current = desertAutoRamp;
-  }, [desertAutoRamp]);
+  useEffect(() => { autoRampRef.current = desertAutoRamp; }, [desertAutoRamp]);
+  useEffect(() => { isArRef.current = isAr; }, [isAr]);
+
+  const showBanner = useCallback((msg: string) => {
+    setStageBanner(msg);
+    window.setTimeout(() => setStageBanner(null), 2600);
+  }, []);
 
   const stateRef = useRef({
     score: 0,
     lanternsCount: 0,
     rampBonus: 0,
+    tailwindTimer: 0,
+    multiplierTimer: 0,
+    shakeTimer: 0,
+    lastStage: 1,
     scroll: 0,
     frame: 0,
-    player: { x: 320, y: GROUND_Y - 62, vy: 0, onGround: true, dashTimer: 0, dashCooldown: 0 },
+    player: {
+      x: 320,
+      y: GROUND_Y - 62,
+      vy: 0,
+      onGround: true,
+      jumpCount: 0,
+      dashTimer: 0,
+      dashCooldown: 0,
+    },
     keys: new Set<string>(),
-    stars: Array.from({ length: 55 }, (_, i) => ({
+    stars: Array.from({ length: 68 }, (_, i) => ({
       x: (i * 97) % W,
-      y: 28 + ((i * 53) % 210),
+      y: 26 + ((i * 53) % 215),
       r: 0.9 + (i % 3) * 0.65,
       p: i * 0.7,
     })) as Star[],
@@ -185,51 +290,84 @@ export const DesertRun: React.FC = () => {
       { x: 910, y: GROUND_Y - 165, bob: 1.8, collected: false },
       { x: 1180, y: GROUND_Y - 110, bob: 3.1, collected: false },
     ] as Lantern[],
+    relics: [
+      { x: 1050, y: GROUND_Y - 245, phase: 0.2, collected: false },
+    ] as Relic[],
+    gates: [
+      { x: 1520, triggered: false },
+    ] as WindGate[],
     rocks: [
       { x: 780, w: 38, h: 34, kind: 'rock' },
       { x: 1120, w: 30, h: 48, kind: 'stele' },
     ] as Rock[],
     particles: [] as Particle[],
+    rings: [] as Ring[],
+    popups: [] as FloatingText[],
   });
 
   const bestRef = useRef(desertBest);
-  useEffect(() => {
-    bestRef.current = desertBest;
-  }, [desertBest]);
+  useEffect(() => { bestRef.current = desertBest; }, [desertBest]);
 
   const triggerJump = useCallback(() => {
-    const p = stateRef.current.player;
-    if (p.onGround) {
-      p.vy = -13.5;
+    const s = stateRef.current;
+    const p = s.player;
+    if (p.onGround || p.jumpCount < 2) {
+      const isDouble = !p.onGround;
+      p.vy = isDouble ? -12.6 : -13.6;
       p.onGround = false;
-      playSound('jump');
-      for (let i = 0; i < 6; i++) {
-        stateRef.current.particles.push({
-          x: p.x + 10 + (Math.random() - 0.5) * 32,
-          y: GROUND_Y - 6,
-          vx: -1.5 - Math.random() * 2,
-          vy: -1 - Math.random() * 2.5,
-          life: 24,
-          color: '#fcca66',
-        });
+      p.jumpCount = isDouble ? 2 : 1;
+      playSound(isDouble ? 'chime' : 'jump');
+
+      if (isDouble) {
+        s.rings.push({ x: p.x + 8, y: p.y + 54, r: 10, life: 20, color: '#fcca66' });
+        for (let i = 0; i < 10; i++) {
+          const ang = (Math.PI * 2 * i) / 10;
+          s.particles.push({
+            x: p.x + 8,
+            y: p.y + 50,
+            vx: Math.cos(ang) * 3.2,
+            vy: Math.sin(ang) * 1.6,
+            life: 22,
+            maxLife: 22,
+            size: 3.5,
+            color: '#ffe39c',
+          });
+        }
+      } else {
+        for (let i = 0; i < 7; i++) {
+          s.particles.push({
+            x: p.x + 10 + (Math.random() - 0.5) * 32,
+            y: GROUND_Y - 6,
+            vx: -1.5 - Math.random() * 2,
+            vy: -1 - Math.random() * 2.5,
+            life: 24,
+            maxLife: 24,
+            size: 4,
+            color: '#fcca66',
+          });
+        }
       }
     }
   }, []);
 
   const triggerDash = useCallback(() => {
-    const p = stateRef.current.player;
+    const s = stateRef.current;
+    const p = s.player;
     if (p.dashCooldown <= 0) {
-      p.dashTimer = 22;
-      p.dashCooldown = 65;
+      p.dashTimer = 24;
+      p.dashCooldown = 62;
       playSound('dash');
-      for (let i = 0; i < 10; i++) {
-        stateRef.current.particles.push({
+      s.rings.push({ x: p.x + 10, y: p.y + 16, r: 16, life: 18, color: '#ffd97d' });
+      for (let i = 0; i < 12; i++) {
+        s.particles.push({
           x: p.x - 10,
           y: p.y + 18 + (Math.random() - 0.5) * 28,
-          vx: -4 - Math.random() * 3,
-          vy: (Math.random() - 0.5) * 2,
+          vx: -4 - Math.random() * 3.5,
+          vy: (Math.random() - 0.5) * 2.2,
           life: 22,
-          color: '#ffd97d',
+          maxLife: 22,
+          size: 4.5,
+          color: i % 2 === 0 ? '#ffd97d' : '#ffffff',
         });
       }
     }
@@ -238,26 +376,48 @@ export const DesertRun: React.FC = () => {
   const resetRun = useCallback(() => {
     const s = stateRef.current;
     if (s.score > 0) {
-      addXp(Math.min(120, Math.floor(s.score / 25)));
+      addXp(Math.min(150, Math.floor(s.score / 25)));
     }
     playSound('click');
     s.score = 0;
     s.lanternsCount = 0;
     s.rampBonus = 0;
+    s.tailwindTimer = 0;
+    s.multiplierTimer = 0;
+    s.shakeTimer = 0;
+    s.lastStage = 1;
     s.scroll = 0;
-    s.player = { x: 320, y: GROUND_Y - 62, vy: 0, onGround: true, dashTimer: 0, dashCooldown: 0 };
+    s.player = {
+      x: 320,
+      y: GROUND_Y - 62,
+      vy: 0,
+      onGround: true,
+      jumpCount: 0,
+      dashTimer: 0,
+      dashCooldown: 0,
+    };
     s.lanterns = [
       { x: 640, y: GROUND_Y - 120, bob: 0.4, collected: false },
       { x: 910, y: GROUND_Y - 165, bob: 1.8, collected: false },
       { x: 1180, y: GROUND_Y - 110, bob: 3.1, collected: false },
     ];
+    s.relics = [{ x: 1050, y: GROUND_Y - 245, phase: 0.2, collected: false }];
+    s.gates = [{ x: 1520, triggered: false }];
     s.rocks = [
       { x: 780, w: 38, h: 34, kind: 'rock' },
       { x: 1120, w: 30, h: 48, kind: 'stele' },
     ];
     s.particles = [];
+    s.rings = [];
+    s.popups = [];
+    if (biomeModeRef.current === 'auto') {
+      activeBiomeRef.current = 'oasis';
+      setActiveBiome('oasis');
+    }
     setHudScore(0);
     setHudLanterns(0);
+    setHudMultiplier(1);
+    setHudStage(1);
     setHudLiveSpeed(speedSettingRef.current);
     setPaused(false);
   }, [addXp]);
@@ -313,8 +473,7 @@ export const DesertRun: React.FC = () => {
       ctx.quadraticCurveTo(sway * 0.4, -46, sway, -88);
       ctx.stroke();
       ctx.translate(sway, -88);
-      const angles = [-2.5, -2.0, -1.4, -0.7, -0.15, 0.35];
-      angles.forEach((a) => {
+      [-2.5, -2.0, -1.4, -0.7, -0.15, 0.35].forEach((a) => {
         ctx.save();
         ctx.rotate(a);
         ctx.fillStyle = '#1b4738';
@@ -326,6 +485,77 @@ export const DesertRun: React.FC = () => {
         ctx.restore();
       });
       ctx.restore();
+    };
+
+    const drawPetraFacade = (offset: number) => {
+      const baseX = ((offset % 1500) + 1500) % 1500;
+      const drawAt = (ox: number) => {
+        ctx.save();
+        ctx.translate(ox, GROUND_Y - 140);
+        ctx.fillStyle = '#5e2426';
+        ctx.fillRect(0, 0, 220, 140);
+        ctx.fillStyle = '#7b3430';
+        ctx.fillRect(16, 18, 188, 122);
+        // Pediment
+        ctx.beginPath();
+        ctx.moveTo(8, 22);
+        ctx.lineTo(110, -28);
+        ctx.lineTo(212, 22);
+        ctx.closePath();
+        ctx.fillStyle = '#6d2b2a';
+        ctx.fill();
+        // Carved columns
+        ctx.fillStyle = '#99473c';
+        for (let i = 0; i < 4; i++) {
+          ctx.fillRect(30 + i * 48, 32, 16, 108);
+        }
+        // Dark doorway
+        ctx.fillStyle = '#2b1213';
+        ctx.fillRect(88, 72, 44, 68);
+        ctx.fillStyle = '#fcca66';
+        ctx.globalAlpha = 0.25;
+        ctx.fillRect(94, 80, 32, 46);
+        ctx.restore();
+      };
+      drawAt(baseX - 240);
+      drawAt(baseX + 1260 - 240);
+    };
+
+    const drawCaravanTent = (offset: number) => {
+      const baseX = ((offset % 1400) + 1400) % 1400;
+      const drawAt = (ox: number) => {
+        ctx.save();
+        ctx.translate(ox, GROUND_Y - 68);
+        ctx.fillStyle = '#1f2842';
+        ctx.beginPath();
+        ctx.moveTo(0, 68);
+        ctx.lineTo(42, 14);
+        ctx.lineTo(118, 14);
+        ctx.lineTo(160, 68);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#d2a444';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        // Warm lantern inside tent opening
+        const g = ctx.createRadialGradient(80, 48, 2, 80, 48, 42);
+        g.addColorStop(0, 'rgba(255, 214, 112, 0.8)');
+        g.addColorStop(1, 'rgba(255, 214, 112, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(80, 48, 42, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffe59c';
+        ctx.beginPath();
+        ctx.moveTo(64, 68);
+        ctx.lineTo(80, 40);
+        ctx.lineTo(96, 68);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      };
+      drawAt(baseX - 180);
+      drawAt(baseX + 1220 - 180);
     };
 
     const drawPalace = (offset: number, isNight: boolean) => {
@@ -373,19 +603,26 @@ export const DesertRun: React.FC = () => {
       drawAt(baseX + 1400 - 200);
     };
 
-    const drawCamelAndRider = (x: number, y: number, frame: number, dashing: boolean, speedMult: number) => {
+    const drawCamelAndRider = (
+      x: number,
+      y: number,
+      frame: number,
+      dashing: boolean,
+      hasMult: boolean,
+      speedMult: number
+    ) => {
       const gallop = Math.sin(frame * 0.24 * Math.max(0.6, speedMult));
       const bob = Math.abs(gallop) * 4;
       ctx.save();
       ctx.translate(x, y - bob);
 
-      if (dashing) {
-        const aura = ctx.createRadialGradient(0, 12, 10, 0, 12, 72);
-        aura.addColorStop(0, 'rgba(252, 202, 102, 0.55)');
+      if (dashing || hasMult) {
+        const aura = ctx.createRadialGradient(0, 12, 10, 0, 12, dashing ? 78 : 66);
+        aura.addColorStop(0, dashing ? 'rgba(252, 202, 102, 0.65)' : 'rgba(56, 189, 248, 0.35)');
         aura.addColorStop(1, 'rgba(252, 202, 102, 0)');
         ctx.fillStyle = aura;
         ctx.beginPath();
-        ctx.arc(0, 12, 72, 0, Math.PI * 2);
+        ctx.arc(0, 12, dashing ? 78 : 66, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -469,26 +706,52 @@ export const DesertRun: React.FC = () => {
 
     const tick = () => {
       const s = stateRef.current;
-      const palette = getSkyPalette(getEffectiveHour(skyModeRef.current));
-
-      const ramp = autoRampRef.current ? Math.min(0.6, s.rampBonus) : 0;
-      const effectiveMultiplier = Math.min(2.6, speedSettingRef.current + ramp);
-      const baseSpeed = BASE_WORLD_SPEED * effectiveMultiplier;
+      const biomeList: ActiveBiome[] = ['oasis', 'petra', 'caravan'];
 
       if (!pausedRef.current) {
         s.frame++;
+        if (s.tailwindTimer > 0) s.tailwindTimer--;
+        if (s.multiplierTimer > 0) s.multiplierTimer--;
+        if (s.shakeTimer > 0) s.shakeTimer--;
+
+        const stage = 1 + Math.floor(s.score / 1500);
+        if (stage > s.lastStage) {
+          s.lastStage = stage;
+          setHudStage(stage);
+          if (biomeModeRef.current === 'auto') {
+            const nextBiome = biomeList[(stage - 1) % biomeList.length];
+            activeBiomeRef.current = nextBiome;
+            setActiveBiome(nextBiome);
+            showBanner(
+              isArRef.current
+                ? `المرحلة ${stage} — ${BIOME_META[nextBiome].ar}`
+                : `Stage ${stage} — ${BIOME_META[nextBiome].en}`
+            );
+          } else {
+            showBanner(
+              isArRef.current ? `المرحلة ${stage}!` : `Stage ${stage}!`
+            );
+          }
+          playSound('success');
+        }
+
         if (autoRampRef.current) {
           s.rampBonus = Math.min(0.6, s.score * 0.00004);
         } else {
           s.rampBonus = 0;
         }
 
+        const tailwind = s.tailwindTimer > 0 ? 0.4 : 0;
+        const effectiveMultiplier = Math.min(2.8, speedSettingRef.current + s.rampBonus + tailwind);
+        const baseSpeed = BASE_WORLD_SPEED * effectiveMultiplier;
         const moveSpeed = s.player.dashTimer > 0 ? baseSpeed * 1.75 : baseSpeed;
+        const scoreMult = s.multiplierTimer > 0 ? 2 : 1;
+
         s.scroll += moveSpeed;
-        s.score += moveSpeed * 0.14;
+        s.score += moveSpeed * 0.14 * scoreMult;
 
         if (s.keys.has('ArrowLeft') || s.keys.has('KeyA')) s.player.x = Math.max(120, s.player.x - 5.5);
-        if (s.keys.has('ArrowRight') || s.keys.has('KeyD')) s.player.x = Math.min(540, s.player.x + 5.5);
+        if (s.keys.has('ArrowRight') || s.keys.has('KeyD')) s.player.x = Math.min(560, s.player.x + 5.5);
 
         s.player.vy += 0.68;
         s.player.y += s.player.vy;
@@ -496,6 +759,20 @@ export const DesertRun: React.FC = () => {
           s.player.y = GROUND_Y - 62;
           s.player.vy = 0;
           s.player.onGround = true;
+          s.player.jumpCount = 0;
+          // Hoof sand dust trail
+          if (s.frame % 4 === 0) {
+            s.particles.push({
+              x: s.player.x - 24 + (Math.random() - 0.5) * 14,
+              y: GROUND_Y - 2,
+              vx: -moveSpeed * 0.35 - Math.random() * 1.5,
+              vy: -0.6 - Math.random() * 1.5,
+              life: 18,
+              maxLife: 18,
+              size: 3 + Math.random() * 3,
+              color: BIOME_META[activeBiomeRef.current].duneNear,
+            });
+          }
         }
 
         if (s.player.dashTimer > 0) s.player.dashTimer--;
@@ -506,23 +783,30 @@ export const DesertRun: React.FC = () => {
           if (c.x < -200) c.x = W + 160;
         });
 
+        // Lanterns (+150 × mult)
         s.lanterns.forEach((l) => {
           l.x -= moveSpeed;
           l.bob += 0.06;
           if (l.x < -60) {
             l.x = W + 120 + Math.random() * 240;
-            l.y = GROUND_Y - 105 - Math.random() * 110;
+            l.y = GROUND_Y - 105 - Math.random() * 120;
             l.collected = false;
           }
           if (!l.collected) {
             const ly = l.y + Math.sin(l.bob) * 8;
-            const dx = s.player.x + 12 - l.x;
-            const dy = s.player.y + 8 - ly;
-            if (Math.hypot(dx, dy) < 58) {
+            if (Math.hypot(s.player.x + 12 - l.x, s.player.y + 8 - ly) < 58) {
               l.collected = true;
               s.lanternsCount++;
-              s.score += 150;
+              const pts = 150 * scoreMult;
+              s.score += pts;
               playSound('coin');
+              s.popups.push({
+                x: l.x,
+                y: ly - 16,
+                text: scoreMult > 1 ? `+${pts} 2×!` : `+${pts}`,
+                color: scoreMult > 1 ? '#7dd3fc' : '#fcca66',
+                life: 44,
+              });
               for (let i = 0; i < 12; i++) {
                 s.particles.push({
                   x: l.x,
@@ -530,6 +814,8 @@ export const DesertRun: React.FC = () => {
                   vx: (Math.random() - 0.5) * 6,
                   vy: (Math.random() - 0.5) * 6,
                   life: 28,
+                  maxLife: 28,
+                  size: 4,
                   color: i % 2 === 0 ? '#fcca66' : '#ffffff',
                 });
               }
@@ -537,6 +823,58 @@ export const DesertRun: React.FC = () => {
           }
         });
 
+        // Star Relics (High arc reward for double jump → +250 & 6s 2× multiplier!)
+        s.relics.forEach((rel) => {
+          rel.x -= moveSpeed;
+          rel.phase += 0.08;
+          if (rel.x < -80) {
+            rel.x = W + 620 + Math.random() * 480;
+            rel.y = GROUND_Y - 220 - Math.random() * 60;
+            rel.collected = false;
+          }
+          if (!rel.collected) {
+            const ry = rel.y + Math.sin(rel.phase) * 9;
+            if (Math.hypot(s.player.x + 12 - rel.x, s.player.y + 8 - ry) < 62) {
+              rel.collected = true;
+              s.multiplierTimer = 360; // 6s @ 60fps
+              s.score += 250;
+              playSound('success');
+              s.rings.push({ x: rel.x, y: ry, r: 12, life: 24, color: '#38bdf8' });
+              s.popups.push({
+                x: rel.x,
+                y: ry - 18,
+                text: isArRef.current ? '×2 مضاعفة! +250' : '2× COMBO! +250',
+                color: '#7dd3fc',
+                life: 62,
+              });
+            }
+          }
+        });
+
+        // Wind Gates (+180 & tailwind speed boost)
+        s.gates.forEach((g) => {
+          g.x -= moveSpeed;
+          if (g.x < -120) {
+            g.x = W + 860 + Math.random() * 540;
+            g.triggered = false;
+          }
+          if (!g.triggered && Math.abs(s.player.x - g.x) < 36) {
+            g.triggered = true;
+            s.tailwindTimer = 180;
+            const pts = 180 * scoreMult;
+            s.score += pts;
+            playSound('chime');
+            s.popups.push({
+              x: g.x,
+              y: GROUND_Y - 190,
+              text: isArRef.current ? `ريح +${pts}` : `WIND +${pts}`,
+              color: '#6ee7b7',
+              life: 52,
+            });
+          }
+        });
+
+        // Rocks & Steles
         s.rocks.forEach((r) => {
           r.x -= moveSpeed;
           if (r.x < -80) {
@@ -549,21 +887,33 @@ export const DesertRun: React.FC = () => {
           const hitY = s.player.y + 52 > GROUND_Y - r.h;
           if (dx < 32 && hitY) {
             if (s.player.dashTimer > 0) {
-              s.score += 80;
+              const pts = 80 * scoreMult;
+              s.score += pts;
               r.x = -90;
               playSound('coin');
-              for (let i = 0; i < 8; i++) {
+              s.popups.push({
+                x: s.player.x + 30,
+                y: GROUND_Y - 64,
+                text: `SMASH +${pts}`,
+                color: '#fcca66',
+                life: 40,
+              });
+              for (let i = 0; i < 10; i++) {
                 s.particles.push({
                   x: s.player.x + 25,
                   y: GROUND_Y - 22,
                   vx: 2 + Math.random() * 4,
                   vy: -2 - Math.random() * 4,
                   life: 24,
+                  maxLife: 24,
+                  size: 4,
                   color: '#dba168',
                 });
               }
             } else {
               playSound('hit');
+              s.shakeTimer = 14;
+              s.multiplierTimer = 0;
               s.rampBonus = Math.max(0, s.rampBonus - 0.12);
               s.player.vy = -8;
               s.player.onGround = false;
@@ -579,12 +929,25 @@ export const DesertRun: React.FC = () => {
         });
         s.particles = s.particles.filter((pt) => pt.life > 0);
 
+        s.rings.forEach((rg) => {
+          rg.r += 3.8;
+          rg.life--;
+        });
+        s.rings = s.rings.filter((rg) => rg.life > 0);
+
+        s.popups.forEach((pp) => {
+          pp.y -= 1.2;
+          pp.life--;
+        });
+        s.popups = s.popups.filter((pp) => pp.life > 0);
+
         if (s.frame % 6 === 0) {
           const rounded = Math.floor(s.score);
           setHudScore(rounded);
           setHudLanterns(s.lanternsCount);
           setHudLiveSpeed(Number(effectiveMultiplier.toFixed(1)));
           setHudDashReady(s.player.dashCooldown <= 0);
+          setHudMultiplier(scoreMult);
           if (rounded > bestRef.current) {
             bestRef.current = rounded;
             setDesertBest(rounded);
@@ -592,7 +955,20 @@ export const DesertRun: React.FC = () => {
         }
       }
 
-      // Render sky & desert layers
+      // === RENDER ===
+      const curBiome = activeBiomeRef.current;
+      const palette = getSkyPalette(getEffectiveHour(skyModeRef.current), curBiome);
+      const effectiveMultDraw = Math.min(
+        2.8,
+        speedSettingRef.current + (autoRampRef.current ? s.rampBonus : 0) + (s.tailwindTimer > 0 ? 0.4 : 0)
+      );
+
+      ctx.save();
+      if (s.shakeTimer > 0) {
+        const mag = s.shakeTimer * 0.45;
+        ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
+      }
+
       const skyGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
       skyGrad.addColorStop(0, palette.top);
       skyGrad.addColorStop(0.55, palette.mid);
@@ -602,7 +978,7 @@ export const DesertRun: React.FC = () => {
 
       const starAlpha = palette.isNight ? 0.95 : 0.25;
       s.stars.forEach((st) => {
-        const twinkle = 0.55 + Math.sin(s.frame * 0.04 + st.p) * 0.45;
+        const twinkle = 0.5 + Math.sin(s.frame * 0.045 + st.p) * 0.5;
         ctx.fillStyle = `rgba(255, 244, 214, ${starAlpha * twinkle})`;
         ctx.beginPath();
         ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
@@ -643,18 +1019,27 @@ export const DesertRun: React.FC = () => {
         ctx.fill();
       });
 
+      // Far dunes
       ctx.fillStyle = palette.duneFar;
       ctx.beginPath();
       ctx.moveTo(0, GROUND_Y);
       for (let x = 0; x <= W; x += 24) {
-        ctx.lineTo(x, GROUND_Y - 84 + Math.sin((x + s.scroll * 0.14) * 0.0065) * 32);
+        ctx.lineTo(x, GROUND_Y - 84 + Math.sin((x + s.scroll * 0.14) * 0.0065) * (curBiome === 'petra' ? 46 : 32));
       }
       ctx.lineTo(W, H);
       ctx.lineTo(0, H);
       ctx.fill();
 
-      drawPalace(-s.scroll * 0.22, palette.isNight);
+      // Biome-specific horizon landmark
+      if (curBiome === 'oasis') {
+        drawPalace(-s.scroll * 0.22, palette.isNight);
+      } else if (curBiome === 'petra') {
+        drawPetraFacade(-s.scroll * 0.24);
+      } else {
+        drawCaravanTent(-s.scroll * 0.28);
+      }
 
+      // Mid dunes
       ctx.fillStyle = palette.duneMid;
       ctx.beginPath();
       ctx.moveTo(0, GROUND_Y + 40);
@@ -665,9 +1050,11 @@ export const DesertRun: React.FC = () => {
       ctx.lineTo(0, H);
       ctx.fill();
 
-      for (let i = 0; i < 4; i++) {
-        const px = ((((i * 390 - s.scroll * 0.58) % 1560) + 1560) % 1560) - 120;
-        drawPalm(px, GROUND_Y + 8, 0.85 + (i % 2) * 0.25, Math.sin(s.frame * 0.03 + i) * 7);
+      if (curBiome === 'oasis') {
+        for (let i = 0; i < 4; i++) {
+          const px = ((((i * 390 - s.scroll * 0.58) % 1560) + 1560) % 1560) - 120;
+          drawPalm(px, GROUND_Y + 8, 0.85 + (i % 2) * 0.25, Math.sin(s.frame * 0.03 + i) * 7);
+        }
       }
 
       const groundGrad = ctx.createLinearGradient(0, GROUND_Y - 8, 0, H);
@@ -686,11 +1073,31 @@ export const DesertRun: React.FC = () => {
         ctx.stroke();
       }
 
+      // Wind Gates
+      s.gates.forEach((g) => {
+        if (g.triggered) return;
+        ctx.save();
+        ctx.translate(g.x, GROUND_Y);
+        const pulse = 0.7 + Math.sin(s.frame * 0.1) * 0.3;
+        ctx.strokeStyle = `rgba(110, 231, 183, ${pulse})`;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(0, -100, 34, Math.PI, 0);
+        ctx.lineTo(34, 0);
+        ctx.moveTo(-34, -100);
+        ctx.lineTo(-34, 0);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(110, 231, 183, 0.14)';
+        ctx.fillRect(-31, -100, 62, 100);
+        ctx.restore();
+      });
+
+      // Obstacles
       s.rocks.forEach((r) => {
         ctx.save();
         ctx.translate(r.x, GROUND_Y);
         if (r.kind === 'stele') {
-          ctx.fillStyle = '#5c4132';
+          ctx.fillStyle = curBiome === 'petra' ? '#4a2122' : '#5c4132';
           ctx.beginPath();
           ctx.roundRect(-r.w / 2, -r.h, r.w, r.h, [10, 10, 2, 2]);
           ctx.fill();
@@ -698,7 +1105,7 @@ export const DesertRun: React.FC = () => {
           ctx.fillRect(-5, -r.h + 12, 10, 3);
           ctx.fillRect(-3, -r.h + 20, 6, 12);
         } else {
-          ctx.fillStyle = '#6c4d3a';
+          ctx.fillStyle = curBiome === 'petra' ? '#5e2c2a' : '#6c4d3a';
           ctx.beginPath();
           ctx.moveTo(-r.w / 2, 0);
           ctx.lineTo(-r.w * 0.3, -r.h);
@@ -707,7 +1114,7 @@ export const DesertRun: React.FC = () => {
           ctx.closePath();
           ctx.fill();
         }
-        ctx.strokeStyle = '#335f43';
+        ctx.strokeStyle = curBiome === 'caravan' ? '#64748b' : '#335f43';
         ctx.lineWidth = 2.5;
         ctx.beginPath();
         ctx.moveTo(-r.w / 2 - 4, 2);
@@ -718,6 +1125,7 @@ export const DesertRun: React.FC = () => {
         ctx.restore();
       });
 
+      // Lanterns
       s.lanterns.forEach((l) => {
         if (l.collected) return;
         const ly = l.y + Math.sin(l.bob) * 8;
@@ -746,25 +1154,82 @@ export const DesertRun: React.FC = () => {
         ctx.fill();
       });
 
-      drawCamelAndRider(s.player.x, s.player.y, s.frame, s.player.dashTimer > 0, effectiveMultiplier);
+      // High Star Relics (8-point star)
+      s.relics.forEach((rel) => {
+        if (rel.collected) return;
+        const ry = rel.y + Math.sin(rel.phase) * 9;
+        ctx.save();
+        ctx.translate(rel.x, ry);
+        ctx.rotate(s.frame * 0.04);
+        const rg = ctx.createRadialGradient(0, 0, 4, 0, 0, 42);
+        rg.addColorStop(0, 'rgba(125, 211, 252, 0.95)');
+        rg.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = rg;
+        ctx.beginPath();
+        ctx.arc(0, 0, 42, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#e0f2fe';
+        ctx.fillRect(-13, -13, 26, 26);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(-13, -13, 26, 26);
+        ctx.restore();
+      });
 
+      drawCamelAndRider(
+        s.player.x,
+        s.player.y,
+        s.frame,
+        s.player.dashTimer > 0,
+        s.multiplierTimer > 0,
+        effectiveMultDraw
+      );
+
+      // Rings (double jump & dash bursts)
+      s.rings.forEach((rg) => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, rg.life / 24);
+        ctx.strokeStyle = rg.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(rg.x, rg.y, rg.r * 1.35, rg.r * 0.55, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Particles
       s.particles.forEach((pt) => {
-        ctx.globalAlpha = Math.max(0, pt.life / 28);
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
         ctx.fillStyle = pt.color;
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
         ctx.fill();
       });
       ctx.globalAlpha = 1;
+
+      // Floating Popups
+      s.popups.forEach((pp) => {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, pp.life / 22);
+        ctx.font = 'bold 24px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#081221';
+        ctx.fillText(pp.text, pp.x + 2, pp.y + 2);
+        ctx.fillStyle = pp.color;
+        ctx.fillText(pp.text, pp.x, pp.y);
+        ctx.restore();
+      });
+
+      ctx.restore();
 
       rafId = requestAnimationFrame(tick);
     };
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [setDesertBest]);
+  }, [setDesertBest, showBanner]);
 
-  const palette = getSkyPalette(getEffectiveHour(skyMode));
+  const palette = getSkyPalette(getEffectiveHour(skyMode), activeBiome);
 
   return (
     <div className="min-h-screen bg-[#0c141d] text-white flex flex-col">
@@ -814,9 +1279,7 @@ export const DesertRun: React.FC = () => {
 
         {/* Score & Sound */}
         <div className="flex items-center gap-2 font-mono text-xs tabular-nums">
-          <span className="text-white/85">
-            {hudScore.toLocaleString()}
-          </span>
+          <span className="text-white/90 font-bold">{hudScore.toLocaleString()}</span>
           <span className="text-white/30">·</span>
           <span className="hidden sm:inline text-accent font-bold">
             BEST {desertBest.toLocaleString()}
@@ -831,59 +1294,49 @@ export const DesertRun: React.FC = () => {
         </div>
       </header>
 
-      {/* Mobile Sky Mode Bar */}
-      <div className="lg:hidden bg-[#0a131b] border-b border-white/10 px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-        {(
-          [
-            { id: 'auto', ar: 'تلقائي', en: 'Live' },
-            { id: 'dawn', ar: 'فجر', en: 'Dawn' },
-            { id: 'day', ar: 'نهار', en: 'Day' },
-            { id: 'sunset', ar: 'غروب', en: 'Sunset' },
-            { id: 'night', ar: 'ليل', en: 'Night' },
-          ] as const
-        ).map((m) => (
-          <button
-            key={m.id}
-            onClick={() => {
-              playSound('click');
-              setSkyMode(m.id);
-            }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
-              skyMode === m.id ? 'bg-accent text-[#281b00]' : 'text-white/75 bg-white/5'
-            }`}
-          >
-            {isAr ? m.ar : m.en}
-          </button>
-        ))}
-      </div>
-
       {/* Main Stage */}
-      <main className="flex-1 flex flex-col items-center justify-center p-3 sm:p-5 gap-4">
+      <main className="flex-1 flex flex-col items-center justify-center p-3 sm:p-5 gap-3.5">
         <div className="relative w-full max-w-[1280px] aspect-[16/9] rounded-2xl overflow-hidden border border-accent/40 shadow-2xl bg-black animate-fade-up">
           <canvas ref={canvasRef} width={W} height={H} className="w-full h-full block" />
 
           {/* Unobtrusive Top Telemetry */}
-          <div className="absolute top-3 start-3 flex flex-wrap items-center gap-3 px-3.5 py-1.5 rounded-lg bg-black/50 backdrop-blur-sm border border-white/15 text-xs font-mono tabular-nums pointer-events-none">
+          <div className="absolute top-3 start-3 flex flex-wrap items-center gap-2.5 px-3 py-1.5 rounded-lg bg-black/55 backdrop-blur-sm border border-white/15 text-xs font-mono tabular-nums pointer-events-none">
             <span className="inline-flex items-center gap-1 text-accent font-bold">
               <Icon name="flare" size={14} />
               {hudLanterns}
             </span>
-            <span className="text-white/35">|</span>
+            <span className="text-white/30">|</span>
             <span className="inline-flex items-center gap-1 text-emerald-300 font-bold">
               <Icon name="speed" size={14} />
               {hudLiveSpeed.toFixed(1)}×
             </span>
-            <span className="text-white/35 hidden sm:inline">|</span>
-            <span className="hidden sm:inline text-white/80 font-body">
-              {isAr ? palette.labelAr : palette.labelEn}
+            <span className="text-white/30">|</span>
+            <span className="text-white/85 font-body">
+              {isAr ? BIOME_META[activeBiome].ar : BIOME_META[activeBiome].en}
             </span>
-            <span className="text-white/35 hidden md:inline">|</span>
-            <span className={`hidden md:inline font-body ${hudDashReady ? 'text-light-secondary-container' : 'text-white/45'}`}>
+            <span className="text-white/30 hidden sm:inline">|</span>
+            <span className="hidden sm:inline text-white/75 font-body">
+              {isAr ? `المرحلة ${hudStage}` : `Stage ${hudStage}`}
+            </span>
+            {hudMultiplier > 1 && (
+              <span className="px-1.5 py-0.5 rounded bg-sky-400/25 text-sky-200 border border-sky-300/40 font-bold animate-match-pop">
+                2×
+              </span>
+            )}
+            <span className={`hidden md:inline font-body ${hudDashReady ? 'text-emerald-300' : 'text-white/40'}`}>
               {hudDashReady
                 ? isAr ? 'الاندفاع جاهز' : 'Dash ready'
                 : isAr ? 'جاري الشحن' : 'Recharging'}
             </span>
           </div>
+
+          {stageBanner && (
+            <div className="pointer-events-none absolute top-14 inset-x-0 flex justify-center">
+              <div className="px-5 py-2 rounded-full bg-accent text-[#241a00] font-display font-bold text-base shadow-xl animate-modal-pop">
+                {stageBanner}
+              </div>
+            </div>
+          )}
 
           {paused && (
             <div className="absolute inset-0 bg-black/55 backdrop-blur-sm flex items-center justify-center">
@@ -914,68 +1367,128 @@ export const DesertRun: React.FC = () => {
           )}
         </div>
 
-        {/* Dedicated Speed Control Panel (Presets + Fine Slider + Auto-Ramp) */}
-        <section className="w-full max-w-[1280px] rounded-2xl bg-[#12202c] border border-accent/35 p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 sm:gap-4 animate-fade-up" style={{ animationDelay: '70ms' }}>
-          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-            <div className="flex items-center gap-2 text-xs font-bold text-accent whitespace-nowrap">
-              <Icon name="sliders" size={16} />
-              <span>{isAr ? 'التحكم بالسرعة' : 'Speed Control'}</span>
+        {/* Biome & Sky Controls (No native scrollbar sliders!) */}
+        <section className="w-full max-w-[1280px] rounded-2xl bg-[#12202c] border border-accent/35 p-3.5 sm:p-4 flex flex-col gap-3 animate-fade-up" style={{ animationDelay: '60ms' }}>
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            {/* Speed Presets */}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-accent whitespace-nowrap">
+                <Icon name="sliders" size={16} />
+                <span>{isAr ? 'التحكم بالسرعة' : 'Speed Control'}</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-1 bg-black/30 p-1 rounded-xl border border-white/10">
+                {SPEED_PRESETS.map((preset) => {
+                  const active = Math.abs(desertSpeed - preset.value) < 0.06;
+                  return (
+                    <button
+                      key={preset.value}
+                      onClick={() => {
+                        setDesertSpeed(preset.value);
+                        playSound('click');
+                      }}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors whitespace-nowrap ${
+                        active
+                          ? 'bg-accent text-[#281b00]'
+                          : 'text-white/75 hover:text-white hover:bg-white/10'
+                      }`}
+                    >
+                      {isAr ? preset.ar : preset.en}{' '}
+                      <span className="font-mono text-[11px] opacity-80">{preset.value.toFixed(1)}×</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            <div className="flex items-center gap-1 bg-black/30 p-1 rounded-xl border border-white/10 overflow-x-auto no-scrollbar max-w-full">
-              {SPEED_PRESETS.map((preset) => {
-                const active = Math.abs(desertSpeed - preset.value) < 0.06;
-                return (
-                  <button
-                    key={preset.value}
-                    onClick={() => {
-                      setDesertSpeed(preset.value);
-                      playSound('click');
-                    }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors whitespace-nowrap ${
-                      active
-                        ? 'bg-accent text-[#281b00]'
-                        : 'text-white/75 hover:text-white hover:bg-white/10'
-                    }`}
-                  >
-                    {isAr ? preset.ar : preset.en}{' '}
-                    <span className="font-mono text-[11px] opacity-80">{preset.value.toFixed(1)}×</span>
-                  </button>
-                );
-              })}
+            {/* Fine Slider + Auto-Ramp */}
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-4 flex-1 lg:max-w-md">
+              <label className="flex items-center gap-3 flex-1 text-xs font-mono">
+                <span className="text-white/60 whitespace-nowrap">0.4×</span>
+                <input
+                  type="range"
+                  min={0.4}
+                  max={2.2}
+                  step={0.1}
+                  value={desertSpeed}
+                  onChange={(e) => setDesertSpeed(Number(e.target.value))}
+                  className="w-full accent-[#D2A444] cursor-pointer"
+                  aria-label={isAr ? 'شريط سرعة اللعبة' : 'Game speed slider'}
+                />
+                <span className="text-accent font-bold w-11 text-end tabular-nums">
+                  {desertSpeed.toFixed(1)}×
+                </span>
+              </label>
+
+              <label className="inline-flex items-center gap-2 text-xs font-semibold text-white/85 cursor-pointer whitespace-nowrap">
+                <input
+                  type="checkbox"
+                  checked={desertAutoRamp}
+                  onChange={(e) => {
+                    setDesertAutoRamp(e.target.checked);
+                    playSound('click');
+                  }}
+                  className="accent-[#D2A444] w-4 h-4 cursor-pointer"
+                />
+                <span>{isAr ? 'تسارع تدريجي' : 'Auto-Ramp'}</span>
+              </label>
             </div>
           </div>
 
-          <div className="flex flex-wrap sm:flex-nowrap items-center gap-4 flex-1 lg:max-w-md">
-            <label className="flex items-center gap-3 flex-1 text-xs font-mono">
-              <span className="text-white/60 whitespace-nowrap">0.4×</span>
-              <input
-                type="range"
-                min={0.4}
-                max={2.2}
-                step={0.1}
-                value={desertSpeed}
-                onChange={(e) => setDesertSpeed(Number(e.target.value))}
-                className="w-full accent-[#D2A444] cursor-pointer"
-                aria-label={isAr ? 'شريط سرعة اللعبة' : 'Game speed slider'}
-              />
-              <span className="text-accent font-bold w-11 text-end tabular-nums">
-                {desertSpeed.toFixed(1)}×
+          {/* Desert Biomes Selector */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-bold text-white/60 me-1">
+                {isAr ? 'البيئة:' : 'Biome:'}
               </span>
-            </label>
+              {(
+                [
+                  { id: 'auto', ar: 'تلقائي (كل 1500)', en: 'Auto (1500 pts)' },
+                  { id: 'oasis', ar: 'واحة الكثبان', en: 'Oasis Dunes' },
+                  { id: 'petra', ar: 'أخدود البتراء', en: 'Petra Canyon' },
+                  { id: 'caravan', ar: 'قافلة النجوم', en: 'Starlight Caravan' },
+                ] as const
+              ).map((b) => (
+                <button
+                  key={b.id}
+                  onClick={() => {
+                    playSound('click');
+                    setBiomeMode(b.id);
+                  }}
+                  className={`px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap ${
+                    biomeMode === b.id
+                      ? 'bg-emerald-500 text-[#05241a] font-bold'
+                      : 'bg-white/5 text-white/75 hover:text-white border border-white/10'
+                  }`}
+                >
+                  {isAr ? b.ar : b.en}
+                </button>
+              ))}
+            </div>
 
-            <label className="inline-flex items-center gap-2 text-xs font-semibold text-white/85 cursor-pointer whitespace-nowrap">
-              <input
-                type="checkbox"
-                checked={desertAutoRamp}
-                onChange={(e) => {
-                  setDesertAutoRamp(e.target.checked);
-                  playSound('click');
-                }}
-                className="accent-[#D2A444] w-4 h-4 cursor-pointer"
-              />
-              <span>{isAr ? 'تسارع تدريجي' : 'Auto-Ramp'}</span>
-            </label>
+            {/* Wrapped Mobile Sky Selector */}
+            <div className="flex lg:hidden flex-wrap items-center gap-1.5">
+              {(
+                [
+                  { id: 'dawn', ar: 'فجر', en: 'Dawn' },
+                  { id: 'day', ar: 'نهار', en: 'Day' },
+                  { id: 'sunset', ar: 'غروب', en: 'Sunset' },
+                  { id: 'night', ar: 'ليل', en: 'Night' },
+                ] as const
+              ).map((m) => (
+                <button
+                  key={m.id}
+                  onClick={() => {
+                    playSound('click');
+                    setSkyMode(m.id);
+                  }}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
+                    skyMode === m.id ? 'bg-accent text-[#281b00]' : 'bg-white/5 text-white/75'
+                  }`}
+                >
+                  {isAr ? m.ar : m.en}
+                </button>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -1010,7 +1523,7 @@ export const DesertRun: React.FC = () => {
               className="min-h-[44px] px-5 sm:px-6 py-2 rounded-xl bg-accent hover:bg-[#c39535] text-[#281b00] font-bold text-sm flex items-center gap-1.5 shadow-md cursor-pointer active:scale-95"
             >
               <Icon name="arrow_upward" size={16} />
-              {isAr ? 'قفز (Space)' : 'Jump (Space)'}
+              {isAr ? 'قفز مزدوج (Space)' : 'Double Jump (Space)'}
             </button>
             <button
               onClick={triggerDash}
@@ -1044,8 +1557,8 @@ export const DesertRun: React.FC = () => {
 
         <p className="text-[11px] text-white/55 text-center">
           {isAr
-            ? 'اختصارات لوحة المفاتيح: Space للقفز · Shift للاندفاع · P للإيقاف المؤقت · [ / ] لخفض ورفع السرعة'
-            : 'Keyboard shortcuts: Space Jump · Shift Dash · P Pause · [ / ] Decrease or Increase Speed'}
+            ? `Space للقفز المزدوج · Shift للاندفاع وتحطيم الصخور · P للإيقاف · [ / ] للسرعة · ${palette.labelAr}`
+            : `Space Double Jump · Shift Dash & Smash · P Pause · [ / ] Speed · ${palette.labelEn}`}
         </p>
       </main>
     </div>

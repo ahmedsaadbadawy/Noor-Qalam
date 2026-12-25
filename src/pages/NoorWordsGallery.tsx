@@ -29,7 +29,7 @@ export const NoorWordsGallery: React.FC = () => {
       <NoorWordsHeader active="gallery" />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-light-outline-variant pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-light-outline-variant pb-4 animate-fade-up">
           <div>
             <h1 className="font-display text-3xl font-bold text-[#1a243d]">
               {isAr ? 'معرض الميداليات المذهّبة' : 'Gilded Medallion Gallery'}
@@ -40,7 +40,7 @@ export const NoorWordsGallery: React.FC = () => {
                 : `${unlockedCount} of ${items.length} gilded calligraphy medallions unlocked.`}
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {(
               [
                 { id: 'all', ar: `الكل (${items.length})`, en: `All (${items.length})` },
@@ -54,7 +54,7 @@ export const NoorWordsGallery: React.FC = () => {
                   playSound('click');
                   setFilter(f.id);
                 }}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold border cursor-pointer whitespace-nowrap ${
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold border cursor-pointer whitespace-nowrap transition-colors ${
                   filter === f.id
                     ? 'bg-[#1a243d] text-accent border-[#1a243d]'
                     : 'bg-white text-[#1a243d] border-light-outline-variant hover:border-accent'
@@ -66,21 +66,25 @@ export const NoorWordsGallery: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {list.map((m) => (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+          {list.map((m, idx) => (
             <button
               key={m.id}
               onClick={() => {
                 playSound('click');
                 setSelectedId(m.id);
               }}
-              className={`text-start rounded-2xl p-5 border-2 transition-all cursor-pointer flex flex-col items-center gap-3 ${
+              style={{ animationDelay: `${Math.min(idx * 35, 350)}ms` }}
+              className={`animate-fade-up text-start rounded-2xl p-4 sm:p-5 border-2 transition-all hover:-translate-y-1 cursor-pointer flex flex-col items-center gap-3 ${
                 selected.id === m.id
                   ? 'bg-[#1a243d] text-white border-accent shadow-lg'
                   : 'bg-white text-[#1a243d] border-light-outline-variant hover:border-accent'
-              } ${!m.unlocked ? 'opacity-70' : ''}`}
+              } ${!m.unlocked ? 'opacity-75' : ''}`}
             >
-              <svg viewBox="0 0 120 120" className="w-24 h-24">
+              <svg
+                viewBox="0 0 120 120"
+                className={`w-20 h-20 sm:w-24 sm:h-24 ${m.unlocked ? 'animate-float-soft' : ''}`}
+              >
                 <circle
                   cx="60"
                   cy="60"
@@ -100,18 +104,18 @@ export const NoorWordsGallery: React.FC = () => {
                 />
                 <text
                   x="60"
-                  y="72"
+                  y="70"
                   textAnchor="middle"
                   fill={m.unlocked ? '#fcca66' : '#94a3b8'}
                   fontFamily="Amiri, serif"
-                  fontSize="32"
+                  fontSize={m.word.length > 5 ? '20' : '30'}
                   fontWeight="bold"
                 >
                   {m.unlocked ? m.word : '؟'}
                 </text>
               </svg>
               <div className="text-center">
-                <div className="font-display text-lg font-bold">
+                <div className="font-display text-base sm:text-lg font-bold">
                   {isAr ? m.titleAr : m.titleEn}
                 </div>
                 <div className="text-xs opacity-75 font-mono mt-0.5 tabular-nums">
@@ -124,7 +128,7 @@ export const NoorWordsGallery: React.FC = () => {
           ))}
         </div>
 
-        <section className="rounded-2xl bg-[#1a243d] text-white border border-accent/60 p-6 flex flex-col sm:flex-row items-center justify-between gap-5 shadow-md">
+        <section className="rounded-2xl bg-[#1a243d] text-white border border-accent/60 p-6 flex flex-col sm:flex-row items-center justify-between gap-5 shadow-md animate-fade-up">
           <div className="space-y-1.5 text-center sm:text-start">
             <div className="text-xs font-semibold text-accent font-mono">
               {isAr ? selected.packAr : selected.packEn} · {isAr ? `المرحلة ${selected.level}` : `Level ${selected.level}`}

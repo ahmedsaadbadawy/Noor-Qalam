@@ -213,7 +213,7 @@ export const AlMizan: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-3 font-mono tabular-nums max-w-full">
-            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full py-0.5">
+            <div className="flex flex-wrap items-center gap-1 max-w-full py-0.5">
               {AL_MIZAN_CHAPTERS.map((c, idx) => (
                 <button
                   key={c.id}
@@ -436,11 +436,30 @@ export const AlMizan: React.FC = () => {
       {/* Modals */}
       {modal && (
         <div
-          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4 overflow-hidden"
           onClick={() => modal === 'lore' && setModal(null)}
         >
+          {modal === 'win' && (
+            <div className="pointer-events-none fixed inset-0 overflow-hidden">
+              {Array.from({ length: 28 }).map((_, i) => (
+                <span
+                  key={i}
+                  className="absolute top-0 rounded-sm"
+                  style={{
+                    left: `${(i * 3.6 + 2) % 98}%`,
+                    width: i % 2 === 0 ? '9px' : '6px',
+                    height: i % 3 === 0 ? '14px' : '8px',
+                    backgroundColor: ['#d2a444', '#fcca66', '#10b981', '#0e3f2d', '#38bdf8'][i % 5],
+                    animation: `mizanConfetti ${1.9 + (i % 5) * 0.25}s ease-in infinite`,
+                    animationDelay: `${(i % 7) * 0.14}s`,
+                  }}
+                />
+              ))}
+              <style>{`@keyframes mizanConfetti { 0% { transform: translateY(-20px) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(680deg); opacity: 0; } }`}</style>
+            </div>
+          )}
           <div
-            className="bg-white rounded-2xl border-2 border-accent max-w-md w-full p-6 space-y-4 text-center shadow-2xl animate-modal-pop max-h-[90vh] overflow-y-auto"
+            className="relative z-10 bg-white rounded-2xl border-2 border-accent max-w-md w-full p-6 space-y-4 text-center shadow-2xl animate-modal-pop max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             {modal === 'story' && (

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { setSoundEnabled as setAudioEngineEnabled } from '../utils/sound';
+import { ArchType } from '../data/qalamData';
 
 export type Lang = 'ar' | 'en';
 
@@ -18,7 +19,11 @@ export type RoutePath =
   | '/al-mizan'
   | '/al-mizan/chapters'
   | '/al-mizan/encyclopedia'
-  | '/al-mizan/leaderboard';
+  | '/al-mizan/leaderboard'
+  | '/mosaic-tiles'
+  | '/astrolabe-quiz'
+  | '/oasis-memory'
+  | '/caravan-match';
 
 export interface AlMizanProgress {
   score: number;
@@ -29,7 +34,7 @@ export interface AlMizanProgress {
 export interface SavedQalamDesign {
   phrase: string;
   bg: string;
-  arch: 'mihrab' | 'rounded' | 'oval';
+  arch: ArchType;
   fill?: string;
   accent?: string;
   script?: 'Amiri' | 'Cairo';
@@ -120,6 +125,10 @@ const VALID_ROUTES = new Set<string>([
   '/al-mizan/chapters',
   '/al-mizan/encyclopedia',
   '/al-mizan/leaderboard',
+  '/mosaic-tiles',
+  '/astrolabe-quiz',
+  '/oasis-memory',
+  '/caravan-match',
 ]);
 
 const DEFAULT_NOOR_WORDS_STARS: Record<number, number> = {
