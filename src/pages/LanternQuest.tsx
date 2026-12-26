@@ -3,6 +3,7 @@ import { useApp } from '../context/AppContext';
 import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
 import { useIslamicFactPopup } from '../components/IslamicFactPopup';
+import { MobileMenuDropdown } from '../components/MobileMenuDropdown';
 
 const CW = 960;
 const CH = 540;
@@ -1752,25 +1753,25 @@ export const LanternQuest: React.FC = () => {
       dir={isAr ? 'rtl' : 'ltr'}
     >
       {/* Header */}
-      <header className="border-b border-[#fcca66]/25 bg-black/30 backdrop-blur-md">
-        <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-2.5">
+      <header className="relative z-30 border-b border-[#fcca66]/25 bg-black/30 backdrop-blur-md">
+        <div className="max-w-5xl mx-auto px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
             <button
               onClick={() => { playSound('click'); navigate('/'); }}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold cursor-pointer shrink-0"
             >
               <Icon name={isAr ? 'arrow_forward' : 'arrow_back'} size={15} />
               <span className="hidden sm:inline">{isAr ? 'البوابة' : 'Portal'}</span>
             </button>
-            <div className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#fcca66] to-[#d97706] text-[#1c1404] flex items-center justify-center shadow-lg">
-                <Icon name="wb_sunny" size={20} />
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#fcca66] to-[#d97706] text-[#1c1404] flex items-center justify-center shadow-lg shrink-0">
+                <Icon name="wb_sunny" size={18} />
               </div>
-              <div>
-                <h1 className="text-base sm:text-lg font-extrabold text-[#fcca66] leading-tight">
+              <div className="min-w-0">
+                <h1 className="text-sm sm:text-lg font-extrabold text-[#fcca66] leading-tight truncate">
                   {isAr ? 'مغامرة الفانوس' : 'Lantern Quest'}
                 </h1>
-                <p className="text-[11px] text-white/70">
+                <p className="text-[10px] sm:text-[11px] text-white/70 truncate">
                   {isOpenWorld
                     ? isAr ? `العالم المفتوح · ${hud.shrines}/${hud.totalShrines} منارات` : `Open World · ${hud.shrines}/${hud.totalShrines} Shrines`
                     : isAr ? `مرحلة ${lvl.id}/${LANTERN_LEVELS.length} · ${totalStarsEarned} نجمة` : `Stage ${lvl.id}/${LANTERN_LEVELS.length} · ${totalStarsEarned} stars`}
@@ -1779,7 +1780,7 @@ export const LanternQuest: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="hidden md:flex items-center gap-2">
             {(progress.openWorldUnlocked || isOpenWorld) && (
               <button
                 onClick={() => {
@@ -1811,12 +1812,70 @@ export const LanternQuest: React.FC = () => {
               {isAr ? 'EN' : 'AR'}
             </button>
           </div>
+
+          <MobileMenuDropdown
+            ariaLabel={isAr ? 'قائمة الخيارات' : 'Options Menu'}
+            buttonClassName="bg-white/10 hover:bg-white/20 border-[#fcca66]/35 text-[#fcca66]"
+            panelClassName="bg-[#0d2830]/95 border-[#fcca66]/45 text-white"
+          >
+            {(close) => (
+              <div className="space-y-2">
+                {(progress.openWorldUnlocked || isOpenWorld) && (
+                  <button
+                    onClick={() => {
+                      playSound('click');
+                      if (isOpenWorld) resetLevel(0);
+                      else startOpenWorld(false);
+                      close();
+                    }}
+                    className={`w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border text-xs font-extrabold cursor-pointer ${
+                      isOpenWorld
+                        ? 'bg-white/10 border-white/20 text-white'
+                        : 'bg-gradient-to-r from-[#2dd4bf]/25 to-[#fcca66]/25 border-[#fcca66]/60 text-[#fde047]'
+                    }`}
+                  >
+                    <Icon name="explore" size={16} />
+                    <span>{isOpenWorld ? (isAr ? 'العودة للمراحل' : 'Campaign') : isAr ? 'العالم المفتوح' : 'Open World'}</span>
+                  </button>
+                )}
+                <button
+                  onClick={() => { playSound('click'); setMode('levels'); close(); }}
+                  className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#fcca66]/20 border border-[#fcca66]/40 text-[#fcca66] text-xs font-bold cursor-pointer"
+                >
+                  <Icon name="layers" size={16} />
+                  <span>{isAr ? `المراحل (${LANTERN_LEVELS.length})` : `Levels (${LANTERN_LEVELS.length})`}</span>
+                </button>
+                <button
+                  onClick={() => { playSound('click'); if (isOpenWorld) startOpenWorld(false); else resetLevel(levelIdx); close(); }}
+                  className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold cursor-pointer"
+                >
+                  <Icon name="restart_alt" size={16} />
+                  <span>{isAr ? 'إعادة المرحلة' : 'Reset Stage'}</span>
+                </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    onClick={() => { toggleSound(); playSound('click'); }}
+                    className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold cursor-pointer"
+                  >
+                    <Icon name={soundEnabled ? 'volume_up' : 'volume_off'} size={15} />
+                    <span>{soundEnabled ? (isAr ? 'الصوت' : 'Sound') : (isAr ? 'مكتوم' : 'Muted')}</span>
+                  </button>
+                  <button
+                    onClick={() => { toggleLang(); close(); }}
+                    className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold cursor-pointer"
+                  >
+                    <span>{isAr ? 'EN' : 'عربي'}</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </MobileMenuDropdown>
         </div>
       </header>
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-4 flex flex-col items-center gap-3">
+      <main className="flex-1 max-w-5xl w-full mx-auto px-2.5 sm:px-4 py-2.5 sm:py-4 flex flex-col items-center gap-2.5 sm:gap-3">
         {/* Live HUD */}
-        <div className="w-full rounded-2xl bg-black/35 border border-[#fcca66]/25 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+        <div className="w-full rounded-2xl bg-black/35 border border-[#fcca66]/25 px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
           <div className="font-extrabold text-white flex items-center gap-2">
             <span className="text-[#fcca66]">
               {isOpenWorld ? (isAr ? 'العالم المفتوح' : 'Open World') : isAr ? lvl.titleAr : lvl.titleEn}
@@ -1866,14 +1925,15 @@ export const LanternQuest: React.FC = () => {
           )}
         </div>
 
-        {/* Controls Bar (works for both Desktop & Mobile Touch!) */}
-        <div className="w-full flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div className="flex items-center gap-2" dir="ltr">
+        {/* Controls Bar (single horizontal row on mobile, always LTR) */}
+        <div className="w-full flex items-center justify-between gap-2 pt-1" dir="ltr">
+          <div className="flex items-center gap-2">
             <button
               onPointerDown={() => { inputRef.current.left = true; }}
               onPointerUp={() => { inputRef.current.left = false; }}
               onPointerLeave={() => { inputRef.current.left = false; }}
-              className="w-14 h-12 rounded-2xl bg-white/15 hover:bg-white/25 active:bg-[#fcca66] active:text-[#1c1404] border border-white/20 flex items-center justify-center cursor-pointer select-none touch-none"
+              onPointerCancel={() => { inputRef.current.left = false; }}
+              className="w-13 h-12 sm:w-14 rounded-2xl bg-white/15 hover:bg-white/25 active:bg-[#fcca66] active:text-[#1c1404] border border-white/20 flex items-center justify-center cursor-pointer select-none touch-none"
               aria-label="Move Left"
             >
               <Icon name="arrow_back" size={22} />
@@ -1882,41 +1942,42 @@ export const LanternQuest: React.FC = () => {
               onPointerDown={() => { inputRef.current.right = true; }}
               onPointerUp={() => { inputRef.current.right = false; }}
               onPointerLeave={() => { inputRef.current.right = false; }}
-              className="w-14 h-12 rounded-2xl bg-white/15 hover:bg-white/25 active:bg-[#fcca66] active:text-[#1c1404] border border-white/20 flex items-center justify-center cursor-pointer select-none touch-none"
+              onPointerCancel={() => { inputRef.current.right = false; }}
+              className="w-13 h-12 sm:w-14 rounded-2xl bg-white/15 hover:bg-white/25 active:bg-[#fcca66] active:text-[#1c1404] border border-white/20 flex items-center justify-center cursor-pointer select-none touch-none"
               aria-label="Move Right"
             >
               <Icon name="arrow_forward" size={22} />
             </button>
           </div>
 
-          <p className="hidden md:block text-xs text-white/65">
+          <p className="hidden md:block text-xs text-white/65" dir={isAr ? 'rtl' : 'ltr'}>
             {isAr
               ? 'الأسهم أو A/D للحركة · المسافة للقفز المزدوج · Shift للاندفاع الضوئي وسحق الأعداء!'
               : 'Arrows / A-D to move · Space to double-jump · Shift to Light Dash & smash enemies!'}
           </p>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               onPointerDown={() => { inputRef.current.jumpQueued = true; }}
-              className="px-5 h-12 rounded-2xl bg-[#2dd4bf]/25 hover:bg-[#2dd4bf]/40 active:scale-95 border border-[#2dd4bf]/60 text-[#99f6e4] font-extrabold text-sm flex items-center gap-1.5 cursor-pointer select-none touch-none"
+              className="px-3.5 sm:px-5 h-12 rounded-2xl bg-[#2dd4bf]/25 hover:bg-[#2dd4bf]/40 active:scale-95 border border-[#2dd4bf]/60 text-[#99f6e4] font-extrabold text-xs sm:text-sm flex items-center gap-1 sm:gap-1.5 cursor-pointer select-none touch-none"
             >
-              <Icon name="arrow_upward" size={18} />
+              <Icon name="arrow_upward" size={17} />
               <span>{isAr ? 'قفز' : 'Jump'}</span>
             </button>
             <button
               onPointerDown={() => { inputRef.current.dashQueued = true; }}
-              className={`px-5 h-12 rounded-2xl font-extrabold text-sm flex items-center gap-1.5 border cursor-pointer select-none touch-none transition-all active:scale-95 ${
+              className={`px-3.5 sm:px-5 h-12 rounded-2xl font-extrabold text-xs sm:text-sm flex items-center gap-1 sm:gap-1.5 border cursor-pointer select-none touch-none transition-all active:scale-95 ${
                 hud.dashReady >= 1
                   ? 'bg-[#fcca66] text-[#1c1404] border-[#fef3c7] shadow-lg'
                   : 'bg-white/10 text-white/40 border-white/15'
               }`}
             >
-              <Icon name="bolt" size={18} />
+              <Icon name="bolt" size={17} />
               <span>{isAr ? 'اندفاع' : 'Dash'}</span>
             </button>
             <button
               onClick={() => (isOpenWorld ? startOpenWorld(false) : resetLevel(levelIdx))}
-              className="w-12 h-12 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer"
+              className="hidden md:flex w-12 h-12 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 items-center justify-center cursor-pointer"
               title="Restart"
             >
               <Icon name="restart_alt" size={19} />

@@ -1,25 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { useApp, RoutePath } from '../context/AppContext';
 import { Icon } from './Icon';
 import { playSound } from '../utils/sound';
+import { MobileMenuDropdown } from './MobileMenuDropdown';
 
 interface AlMizanHeaderProps {
   active: 'play' | 'chapters' | 'encyclopedia' | 'leaderboard';
+  extraSettings?: (close: () => void) => React.ReactNode;
 }
 
-export const AlMizanHeader: React.FC<AlMizanHeaderProps> = ({ active }) => {
+export const AlMizanHeader: React.FC<AlMizanHeaderProps> = ({ active, extraSettings }) => {
   const { lang, toggleLang, soundEnabled, toggleSound, navigate, alMizanProgress } = useApp();
-  const [menuOpen, setMenuOpen] = useState(false);
   const isAr = lang === 'ar';
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenuOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [menuOpen]);
 
   const tabs: { id: AlMizanHeaderProps['active']; route: RoutePath; icon: string; ar: string; en: string }[] = [
     { id: 'play', route: '/al-mizan', icon: 'timeline', ar: 'العب', en: 'PLAY' },
@@ -100,7 +92,7 @@ export const AlMizanHeader: React.FC<AlMizanHeaderProps> = ({ active }) => {
                 playSound('click');
               }}
               aria-label={soundEnabled ? (isAr ? 'كتم الصوت' : 'Mute audio') : (isAr ? 'تشغيل الصوت' : 'Enable audio')}
-              className="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
+              className="hidden md:flex w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 items-center justify-center cursor-pointer"
             >
               <Icon name={soundEnabled ? 'volume_up' : 'volume_off'} size={16} />
             </button>
@@ -109,117 +101,82 @@ export const AlMizanHeader: React.FC<AlMizanHeaderProps> = ({ active }) => {
                 playSound('click');
                 toggleLang();
               }}
-              className="px-2.5 h-9 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer whitespace-nowrap"
+              className="hidden md:flex items-center justify-center px-2.5 h-9 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer whitespace-nowrap"
             >
               {isAr ? 'EN' : 'عربي'}
             </button>
-            <button
-              onClick={() => {
-                playSound('click');
-                setMenuOpen(true);
-              }}
-              aria-label={isAr ? 'فتح القائمة الجانبية' : 'Open menu'}
-              aria-expanded={menuOpen}
-              className="md:hidden w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer"
+            <MobileMenuDropdown
+              ariaLabel={extraSettings ? (isAr ? 'الإعدادات' : 'Settings') : isAr ? 'قائمة الميزان' : 'Al-Mizan Menu'}
+              label={extraSettings ? (isAr ? 'الإعدادات' : 'Settings') : undefined}
+              icon={extraSettings ? 'settings' : 'menu'}
+              alwaysVisible={Boolean(extraSettings)}
+              buttonClassName="bg-white/10 hover:bg-white/20 border-accent/35 text-accent"
+              panelClassName="bg-[#0b3324]/95 border-accent/45 text-white"
             >
-              <Icon name="menu" size={19} />
-            </button>
+              {(close) => (
+                <div className="space-y-2">
+                  <div className="px-3 py-2 rounded-xl bg-black/25 border border-white/10 flex items-center justify-between text-xs font-mono">
+                    <span className="text-emerald-100/80">{isAr ? 'مجموع النقاط' : 'Score'}</span>
+                    <span className="text-accent font-bold tabular-nums">{alMizanProgress.score.toLocaleString()}</span>
+                  </div>
+                  <div className="space-y-1.5 md:hidden">
+                    {tabs.map((t) => {
+                      const isActive = active === t.id;
+                      return (
+                        <button
+                          key={t.id}
+                          onClick={() => {
+                            playSound('click');
+                            close();
+                            navigate(t.route);
+                          }}
+                          className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold cursor-pointer ${
+                            isActive ? 'bg-accent text-[#241a00]' : 'bg-white/5 text-emerald-50 hover:bg-white/10'
+                          }`}
+                        >
+                          <Icon name={t.icon} size={16} />
+                          <span>{isAr ? t.ar : t.en}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {extraSettings && (
+                    <div className="pt-1.5 border-t border-white/10 space-y-2">
+                      <div className="text-[11px] font-bold text-accent flex items-center gap-1">
+                        <Icon name="settings" size={14} />
+                        <span>{isAr ? 'إعدادات اللعبة' : 'Game Settings'}</span>
+                      </div>
+                      {extraSettings(close)}
+                    </div>
+                  )}
+                  <div className="grid grid-cols-2 gap-2 pt-1 border-t border-white/10">
+                    <button
+                      onClick={() => {
+                        toggleSound();
+                        playSound('click');
+                      }}
+                      className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold cursor-pointer"
+                    >
+                      <Icon name={soundEnabled ? 'volume_up' : 'volume_off'} size={15} />
+                      <span>{soundEnabled ? (isAr ? 'الصوت' : 'Sound') : (isAr ? 'مكتوم' : 'Muted')}</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        playSound('click');
+                        toggleLang();
+                        close();
+                      }}
+                      className="flex items-center justify-center px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold cursor-pointer"
+                    >
+                      {isAr ? 'EN' : 'عربي'}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </MobileMenuDropdown>
           </div>
         </div>
       </header>
-
-      {/* Mobile Slide-Over Navigation Sidebar */}
-      <div
-        className={`md:hidden fixed inset-0 z-50 transition-opacity duration-200 ${
-          menuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-        }`}
-        aria-hidden={!menuOpen}
-      >
-        <div
-          className="absolute inset-0 bg-black/55 backdrop-blur-xs"
-          onClick={() => setMenuOpen(false)}
-        />
-        <aside
-          role="dialog"
-          aria-modal="true"
-          aria-label={isAr ? 'قائمة الميزان' : 'Al-Mizan menu'}
-          className={`absolute top-0 bottom-0 start-0 w-[80%] max-w-xs bg-[#0b3324] text-white border-e border-accent/40 shadow-2xl flex flex-col transition-transform duration-300 ease-out ${
-            menuOpen ? 'translate-x-0' : isAr ? 'translate-x-full' : '-translate-x-full'
-          }`}
-        >
-          <div className="h-16 px-4 flex items-center justify-between border-b border-accent/30 shrink-0">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-lg bg-accent/20 border border-accent/60 flex items-center justify-center text-accent">
-                <Icon name="balance" size={19} />
-              </div>
-              <span className="font-display font-bold text-lg text-accent">
-                {isAr ? 'الميزان' : 'Al-Mizan'}
-              </span>
-            </div>
-            <button
-              onClick={() => {
-                playSound('click');
-                setMenuOpen(false);
-              }}
-              aria-label={isAr ? 'إغلاق القائمة' : 'Close menu'}
-              className="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
-            >
-              <Icon name="close" size={18} />
-            </button>
-          </div>
-
-          <div className="px-4 py-3 bg-black/20 border-b border-white/10 flex items-center justify-between text-xs">
-            <span className="text-emerald-100/80 font-semibold">
-              {isAr ? 'مجموع النقاط' : 'Score'}
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-accent font-mono font-bold tabular-nums">
-              <Icon name="stars" size={14} />
-              {alMizanProgress.score.toLocaleString()}
-            </span>
-          </div>
-
-          <nav className="flex-1 overflow-y-auto p-3 space-y-1.5">
-            {tabs.map((t) => {
-              const isActive = active === t.id;
-              return (
-                <button
-                  key={t.id}
-                  onClick={() => {
-                    playSound('click');
-                    setMenuOpen(false);
-                    navigate(t.route);
-                  }}
-                  className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-sm font-bold cursor-pointer transition-colors ${
-                    isActive
-                      ? 'bg-accent text-[#241a00]'
-                      : 'text-emerald-50 hover:bg-white/10'
-                  }`}
-                >
-                  <span className="flex items-center gap-3">
-                    <Icon name={t.icon} size={18} />
-                    <span>{isAr ? t.ar : t.en}</span>
-                  </span>
-                  <Icon name={isAr ? 'chevron_left' : 'chevron_right'} size={16} className={isActive ? 'text-[#241a00]' : 'text-white/50'} />
-                </button>
-              );
-            })}
-          </nav>
-
-          <div className="p-3.5 border-t border-white/10 shrink-0">
-            <button
-              onClick={() => {
-                playSound('click');
-                setMenuOpen(false);
-                navigate('/');
-              }}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold cursor-pointer"
-            >
-              <Icon name={isAr ? 'arrow_forward' : 'arrow_back'} size={15} />
-              {isAr ? 'العودة إلى البوابة الرئيسية' : 'Back to Main Portal'}
-            </button>
-          </div>
-        </aside>
-      </div>
     </>
   );
 };

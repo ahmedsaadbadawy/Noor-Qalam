@@ -3,6 +3,7 @@ import { useApp } from '../context/AppContext';
 import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
 import { useIslamicFactPopup } from '../components/IslamicFactPopup';
+import { MobileMenuDropdown } from '../components/MobileMenuDropdown';
 
 // Direction bitmask: N=1, E=2, S=4, W=8
 const N = 1;
@@ -499,7 +500,7 @@ export const MosaicTiles: React.FC = () => {
       )}
 
       {/* Header */}
-      <header className="relative z-20 border-b border-[#fcca66]/20 bg-black/25 backdrop-blur-md">
+      <header className="relative z-30 border-b border-[#fcca66]/20 bg-black/25 backdrop-blur-md">
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2.5">
             <button
@@ -527,7 +528,7 @@ export const MosaicTiles: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="hidden md:flex items-center gap-1.5 sm:gap-2">
             <button
               onClick={() => {
                 playSound('click');
@@ -552,6 +553,49 @@ export const MosaicTiles: React.FC = () => {
               {lang === 'ar' ? 'EN' : 'AR'}
             </button>
           </div>
+
+          <MobileMenuDropdown
+            ariaLabel={lang === 'ar' ? 'قائمة الخيارات' : 'Options Menu'}
+            buttonClassName="bg-white/10 hover:bg-white/20 border-[#fcca66]/35 text-[#fcca66]"
+            panelClassName="bg-[#112432]/95 border-[#fcca66]/45 text-white"
+          >
+            {(close) => (
+              <div className="space-y-2">
+                <button
+                  onClick={() => {
+                    playSound('click');
+                    setShowLevels(true);
+                    close();
+                  }}
+                  className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#fcca66]/20 border border-[#fcca66]/40 text-[#fcca66] text-xs font-bold cursor-pointer"
+                >
+                  <Icon name="layers" size={16} />
+                  <span>{lang === 'ar' ? `المراحل (${MOSAIC_LEVELS.length})` : `Levels (${MOSAIC_LEVELS.length})`}</span>
+                </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    onClick={() => {
+                      toggleSound();
+                      playSound('click');
+                    }}
+                    className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold cursor-pointer"
+                  >
+                    <Icon name={soundEnabled ? 'volume_up' : 'volume_off'} size={15} />
+                    <span>{soundEnabled ? (lang === 'ar' ? 'الصوت' : 'Sound') : (lang === 'ar' ? 'مكتوم' : 'Muted')}</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      toggleLang();
+                      close();
+                    }}
+                    className="flex items-center justify-center px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold cursor-pointer"
+                  >
+                    {lang === 'ar' ? 'EN' : 'AR'}
+                  </button>
+                </div>
+              </div>
+            )}
+          </MobileMenuDropdown>
         </div>
       </header>
 

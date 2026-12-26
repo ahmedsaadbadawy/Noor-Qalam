@@ -3,6 +3,9 @@ import { useApp } from '../context/AppContext';
 import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
 import { useIslamicFactPopup } from '../components/IslamicFactPopup';
+import { MobileMenuDropdown } from '../components/MobileMenuDropdown';
+import { VirtualJoystick } from '../components/VirtualJoystick';
+import { JoystickOutput } from '../utils/mobileControls';
 
 const CW = 960;
 const CH = 540;
@@ -515,6 +518,7 @@ export const OasisBouncer: React.FC = () => {
   const [worldBanner, setWorldBanner] = useState<string | null>(null);
 
   const inputRef = useRef({ left: false, right: false, jumpQueued: false, slamQueued: false, dashQueued: false });
+  const joyJumpHeldRef = useRef(false);
   const levelRef = useRef<BouncerLevel>(BOUNCER_LEVELS[0]);
   const modeRef = useRef(mode);
   modeRef.current = mode;
@@ -1239,22 +1243,22 @@ export const OasisBouncer: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#06241d] via-[#0b3838] to-[#081d22] text-[#f8f3e6] flex flex-col" dir={isAr ? 'rtl' : 'ltr'}>
-      <header className="border-b border-[#5eead4]/25 bg-black/30 backdrop-blur-md">
-        <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-2.5">
-            <button onClick={() => { playSound('click'); navigate('/'); }} className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold cursor-pointer">
+      <header className="relative z-30 border-b border-[#5eead4]/25 bg-black/30 backdrop-blur-md">
+        <div className="max-w-5xl mx-auto px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <button onClick={() => { playSound('click'); navigate('/'); }} className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold cursor-pointer shrink-0">
               <Icon name={isAr ? 'arrow_forward' : 'arrow_back'} size={15} />
               <span className="hidden sm:inline">{isAr ? 'البوابة' : 'Portal'}</span>
             </button>
-            <div className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2dd4bf] to-[#059669] text-[#042f2e] flex items-center justify-center shadow-lg">
-                <Icon name="stars" size={20} />
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#2dd4bf] to-[#059669] text-[#042f2e] flex items-center justify-center shadow-lg shrink-0">
+                <Icon name="stars" size={18} />
               </div>
-              <div>
-                <h1 className="text-base sm:text-lg font-extrabold text-[#5eead4] leading-tight">
+              <div className="min-w-0">
+                <h1 className="text-sm sm:text-lg font-extrabold text-[#5eead4] leading-tight truncate">
                   {isAr ? 'وثبة الجوهرة' : 'Oasis Bouncer'}
                 </h1>
-                <p className="text-[11px] text-white/70">
+                <p className="text-[10px] sm:text-[11px] text-white/70 truncate">
                   {isOW
                     ? (isAr ? `العالم المفتوح · ${hud.owBeacons}/6 منارات` : `Open World · ${hud.owBeacons}/6 Beacons`)
                     : (isAr ? `مرحلة ${lvl.id}/${BOUNCER_LEVELS.length} · ${totalStarsEarned} نجمة` : `Stage ${lvl.id}/${BOUNCER_LEVELS.length} · ${totalStarsEarned} stars`)}
@@ -1262,7 +1266,7 @@ export const OasisBouncer: React.FC = () => {
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="hidden md:flex items-center gap-2">
             {progress.openWorldUnlocked && (
               <button
                 onClick={() => { playSound('click'); if (isOW) resetLevel(levelIdx); else startOpenWorld(false); }}
@@ -1285,11 +1289,62 @@ export const OasisBouncer: React.FC = () => {
               {isAr ? 'EN' : 'AR'}
             </button>
           </div>
+
+          <MobileMenuDropdown
+            ariaLabel={isAr ? 'قائمة الخيارات' : 'Options Menu'}
+            buttonClassName="bg-white/10 hover:bg-white/20 border-[#5eead4]/35 text-[#5eead4]"
+            panelClassName="bg-[#072b28]/95 border-[#5eead4]/45 text-white"
+          >
+            {(close) => (
+              <div className="space-y-2">
+                {progress.openWorldUnlocked && (
+                  <button
+                    onClick={() => { playSound('click'); if (isOW) resetLevel(levelIdx); else startOpenWorld(false); close(); }}
+                    className={`w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border text-xs font-extrabold cursor-pointer ${
+                      isOW ? 'bg-[#fde047] text-[#1c1404] border-[#fef08a]' : 'bg-[#fde047]/20 border-[#fde047]/50 text-[#fde047]'
+                    }`}
+                  >
+                    <Icon name="explore" size={16} />
+                    <span>{isOW ? (isAr ? 'المراحل' : 'Stages') : (isAr ? 'العالم المفتوح' : 'Open World')}</span>
+                  </button>
+                )}
+                <button
+                  onClick={() => { playSound('click'); setMode('levels'); close(); }}
+                  className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#5eead4]/20 border border-[#5eead4]/40 text-[#5eead4] text-xs font-bold cursor-pointer"
+                >
+                  <Icon name="layers" size={16} />
+                  <span>{isAr ? `المراحل (${BOUNCER_LEVELS.length})` : `Levels (${BOUNCER_LEVELS.length})`}</span>
+                </button>
+                <button
+                  onClick={() => { playSound('click'); if (isOW) startOpenWorld(false); else resetLevel(levelIdx); close(); }}
+                  className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold cursor-pointer"
+                >
+                  <Icon name="restart_alt" size={16} />
+                  <span>{isAr ? 'إعادة المرحلة' : 'Reset Stage'}</span>
+                </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    onClick={() => { toggleSound(); playSound('click'); }}
+                    className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold cursor-pointer"
+                  >
+                    <Icon name={soundEnabled ? 'volume_up' : 'volume_off'} size={15} />
+                    <span>{soundEnabled ? (isAr ? 'الصوت' : 'Sound') : (isAr ? 'مكتوم' : 'Muted')}</span>
+                  </button>
+                  <button
+                    onClick={() => { toggleLang(); close(); }}
+                    className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold cursor-pointer"
+                  >
+                    <span>{isAr ? 'EN' : 'عربي'}</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </MobileMenuDropdown>
         </div>
       </header>
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-4 flex flex-col items-center gap-3">
-        <div className="w-full rounded-2xl bg-black/35 border border-[#5eead4]/25 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+      <main className="flex-1 max-w-5xl w-full mx-auto px-2.5 sm:px-4 py-2.5 sm:py-4 flex flex-col items-center gap-2.5 sm:gap-3">
+        <div className="w-full rounded-2xl bg-black/35 border border-[#5eead4]/25 px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
           <div className="font-extrabold text-white flex items-center gap-2">
             <span className="text-[#5eead4]">{isOW ? (isAr ? 'أرض الواحات المفتوحة' : 'Open Oasis Realm') : (isAr ? lvl.titleAr : lvl.titleEn)}</span>
             <span className="text-white/45">·</span>
@@ -1322,25 +1377,56 @@ export const OasisBouncer: React.FC = () => {
           )}
         </div>
 
-        <div className="w-full flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div className="flex items-center gap-2" dir="ltr">
-            <button onPointerDown={() => { inputRef.current.left = true; }} onPointerUp={() => { inputRef.current.left = false; }} onPointerLeave={() => { inputRef.current.left = false; }} className="w-13 h-12 rounded-2xl bg-white/15 active:bg-[#5eead4] active:text-[#042f2e] border border-white/20 flex items-center justify-center cursor-pointer touch-none"><Icon name="arrow_back" size={22} /></button>
-            <button onPointerDown={() => { inputRef.current.right = true; }} onPointerUp={() => { inputRef.current.right = false; }} onPointerLeave={() => { inputRef.current.right = false; }} className="w-13 h-12 rounded-2xl bg-white/15 active:bg-[#5eead4] active:text-[#042f2e] border border-white/20 flex items-center justify-center cursor-pointer touch-none"><Icon name="arrow_forward" size={22} /></button>
-          </div>
-          <p className="hidden md:block text-xs text-white/65">
-            {isAr ? 'A/D حركة · Space قفز مزدوج · S/أسفل بالهواء للضربة الصادمة · Shift اندفاع!' : 'A/D move · Space double-jump · S/Down midair Ground-Slam · Shift dash!'}
-          </p>
-          <div className="flex items-center gap-2">
-            <button onPointerDown={() => { inputRef.current.jumpQueued = true; }} className="px-4 h-12 rounded-2xl bg-[#5eead4]/25 border border-[#5eead4]/60 text-[#99f6e4] font-extrabold text-xs sm:text-sm flex items-center gap-1 cursor-pointer touch-none">
+        {/* Phone & Tablet Joystick + Action Buttons */}
+        <div className="flex lg:hidden w-full items-center justify-between gap-3 pt-1 px-1" dir="ltr">
+          <VirtualJoystick
+            onChange={(st: JoystickOutput) => {
+              inputRef.current.left = st.left;
+              inputRef.current.right = st.right;
+              if (st.dy < -0.7 && !joyJumpHeldRef.current) {
+                inputRef.current.jumpQueued = true;
+                joyJumpHeldRef.current = true;
+              } else if (st.dy >= -0.45) {
+                joyJumpHeldRef.current = false;
+              }
+            }}
+            accent="teal"
+            size={108}
+            ariaLabel={isAr ? 'عصا التحكم بالقفز والحركة' : 'Movement Joystick'}
+          />
+          <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-end">
+            <button onPointerDown={() => { inputRef.current.jumpQueued = true; }} className="px-3 sm:px-4 h-12 rounded-2xl bg-[#5eead4]/25 border border-[#5eead4]/60 text-[#99f6e4] font-extrabold text-xs sm:text-sm flex items-center gap-1 cursor-pointer touch-none select-none active:scale-95">
               <Icon name="arrow_upward" size={17} /><span>{isAr ? 'قفز' : 'Jump'}</span>
             </button>
-            <button onPointerDown={() => { inputRef.current.slamQueued = true; }} className="px-4 h-12 rounded-2xl bg-[#fde047]/25 border border-[#fde047]/60 text-[#fef08a] font-extrabold text-xs sm:text-sm flex items-center gap-1 cursor-pointer touch-none">
+            <button onPointerDown={() => { inputRef.current.slamQueued = true; }} className="px-3 sm:px-4 h-12 rounded-2xl bg-[#fde047]/25 border border-[#fde047]/60 text-[#fef08a] font-extrabold text-xs sm:text-sm flex items-center gap-1 cursor-pointer touch-none select-none active:scale-95">
               <Icon name="arrow_downward" size={17} /><span>{isAr ? 'ضربة' : 'Slam'}</span>
             </button>
-            <button onPointerDown={() => { inputRef.current.dashQueued = true; }} className={`px-4 h-12 rounded-2xl font-extrabold text-xs sm:text-sm flex items-center gap-1 border cursor-pointer touch-none ${hud.dashReady >= 1 ? 'bg-[#5eead4] text-[#042f2e] border-white shadow-lg' : 'bg-white/10 text-white/40 border-white/15'}`}>
+            <button onPointerDown={() => { inputRef.current.dashQueued = true; }} className={`px-3 sm:px-4 h-12 rounded-2xl font-extrabold text-xs sm:text-sm flex items-center gap-1 border cursor-pointer touch-none select-none active:scale-95 ${hud.dashReady >= 1 ? 'bg-[#5eead4] text-[#042f2e] border-white shadow-lg' : 'bg-white/10 text-white/40 border-white/15'}`}>
               <Icon name="bolt" size={17} /><span>{isAr ? 'اندفاع' : 'Dash'}</span>
             </button>
-            <button onClick={() => (isOW ? startOpenWorld(false) : resetLevel(levelIdx))} className="w-11 h-12 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer">
+          </div>
+        </div>
+
+        {/* Desktop Buttons & Keyboard Hint */}
+        <div className="hidden lg:flex w-full items-center justify-between gap-1.5 pt-1" dir="ltr">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <button onPointerDown={() => { inputRef.current.left = true; }} onPointerUp={() => { inputRef.current.left = false; }} onPointerLeave={() => { inputRef.current.left = false; }} onPointerCancel={() => { inputRef.current.left = false; }} className="w-12 h-12 sm:w-14 rounded-2xl bg-white/15 active:bg-[#5eead4] active:text-[#042f2e] border border-white/20 flex items-center justify-center cursor-pointer touch-none select-none"><Icon name="arrow_back" size={20} /></button>
+            <button onPointerDown={() => { inputRef.current.right = true; }} onPointerUp={() => { inputRef.current.right = false; }} onPointerLeave={() => { inputRef.current.right = false; }} onPointerCancel={() => { inputRef.current.right = false; }} className="w-12 h-12 sm:w-14 rounded-2xl bg-white/15 active:bg-[#5eead4] active:text-[#042f2e] border border-white/20 flex items-center justify-center cursor-pointer touch-none select-none"><Icon name="arrow_forward" size={20} /></button>
+          </div>
+          <p className="text-xs text-white/65" dir={isAr ? 'rtl' : 'ltr'}>
+            {isAr ? 'A/D حركة · Space قفز مزدوج · S/أسفل بالهواء للضربة الصادمة · Shift اندفاع!' : 'A/D move · Space double-jump · S/Down midair Ground-Slam · Shift dash!'}
+          </p>
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <button onPointerDown={() => { inputRef.current.jumpQueued = true; }} className="px-4 h-12 rounded-2xl bg-[#5eead4]/25 border border-[#5eead4]/60 text-[#99f6e4] font-extrabold text-sm flex items-center gap-1 cursor-pointer touch-none select-none">
+              <Icon name="arrow_upward" size={16} /><span>{isAr ? 'قفز' : 'Jump'}</span>
+            </button>
+            <button onPointerDown={() => { inputRef.current.slamQueued = true; }} className="px-4 h-12 rounded-2xl bg-[#fde047]/25 border border-[#fde047]/60 text-[#fef08a] font-extrabold text-sm flex items-center gap-1 cursor-pointer touch-none select-none">
+              <Icon name="arrow_downward" size={16} /><span>{isAr ? 'ضربة' : 'Slam'}</span>
+            </button>
+            <button onPointerDown={() => { inputRef.current.dashQueued = true; }} className={`px-4 h-12 rounded-2xl font-extrabold text-sm flex items-center gap-1 border cursor-pointer touch-none select-none ${hud.dashReady >= 1 ? 'bg-[#5eead4] text-[#042f2e] border-white shadow-lg' : 'bg-white/10 text-white/40 border-white/15'}`}>
+              <Icon name="bolt" size={16} /><span>{isAr ? 'اندفاع' : 'Dash'}</span>
+            </button>
+            <button onClick={() => (isOW ? startOpenWorld(false) : resetLevel(levelIdx))} className="flex w-11 h-12 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 items-center justify-center cursor-pointer">
               <Icon name="restart_alt" size={19} />
             </button>
           </div>

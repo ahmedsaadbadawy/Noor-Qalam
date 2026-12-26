@@ -260,7 +260,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const addXp = useCallback((amount: number) => {
     setGlobalXp((prev) => {
-      const next = prev + amount;
+      const next = Math.max(0, prev + amount);
       writeJson('noorQalamXp', next);
       return next;
     });

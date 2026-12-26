@@ -3,6 +3,9 @@ import { useApp } from '../context/AppContext';
 import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
 import { useIslamicFactPopup } from '../components/IslamicFactPopup';
+import { MobileMenuDropdown } from '../components/MobileMenuDropdown';
+import { VirtualJoystick } from '../components/VirtualJoystick';
+import type { JoystickOutput } from '../utils/mobileControls';
 
 const CW = 960;
 const CH = 540;
@@ -307,6 +310,12 @@ export const PearlDiver: React.FC = () => {
   const awardedRef = useRef(false);
 
   const inputRef = useRef({ left: false, right: false, up: false, down: false, sonar: false });
+  const handleJoystick = useCallback((st: JoystickOutput) => {
+    inputRef.current.left = st.left;
+    inputRef.current.right = st.right;
+    inputRef.current.up = st.up;
+    inputRef.current.down = st.down;
+  }, []);
   const simRef = useRef({
     px: 110, py: 360, vx: 0, vy: 0, facing: 1,
     hp: 3, invuln: 0, sonarCd: 0, sonarWave: 0,
@@ -805,25 +814,25 @@ export const PearlDiver: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#061826] text-white flex flex-col" dir={isAr ? 'rtl' : 'ltr'}>
-      <header className="relative z-20 border-b border-[#5eead4]/25 bg-[#04111d]/90 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-2">
+      <header className="relative z-30 border-b border-[#5eead4]/25 bg-[#04111d]/90 backdrop-blur-md">
+        <div className="max-w-6xl mx-auto px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
             <button
               onClick={() => { playSound('click'); navigate('/'); }}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold cursor-pointer shrink-0"
             >
               <Icon name={isAr ? 'arrow_forward' : 'arrow_back'} size={16} />
               <span className="hidden sm:inline">{isAr ? 'البوابة' : 'Portal'}</span>
             </button>
-            <div className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2dd4bf] to-[#0d9488] text-[#042322] flex items-center justify-center shadow-lg">
-                <Icon name="water_drop" size={20} />
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#2dd4bf] to-[#0d9488] text-[#042322] flex items-center justify-center shadow-lg shrink-0">
+                <Icon name="water_drop" size={18} />
               </div>
-              <div>
-                <h1 className="font-display font-extrabold text-sm sm:text-base leading-none text-[#5eead4]">
+              <div className="min-w-0">
+                <h1 className="font-display font-extrabold text-sm sm:text-base leading-none text-[#5eead4] truncate">
                   {isAr ? 'غوّاص اللؤلؤ' : 'Pearl Diver'}
                 </h1>
-                <p className="text-[11px] text-white/70 mt-0.5">
+                <p className="text-[10px] sm:text-[11px] text-white/70 mt-0.5 truncate">
                   {isOpenWorld
                     ? isAr ? `العالم المفتوح · ${REEF_PALETTES[hud.biome].nameAr}` : `Open World · ${REEF_PALETTES[hud.biome].nameEn}`
                     : isAr ? `المرحلة ${lvl.id} · ${lvl.titleAr}` : `Stage ${lvl.id} · ${lvl.titleEn}`}
@@ -832,7 +841,7 @@ export const PearlDiver: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="hidden md:flex items-center gap-2 flex-wrap">
             {progress.openWorldUnlocked && (
               <button
                 onClick={() => { playSound('click'); resetStage(levelIdx, !isOpenWorld); }}
@@ -854,10 +863,58 @@ export const PearlDiver: React.FC = () => {
               {isAr ? 'EN' : 'عربي'}
             </button>
           </div>
+
+          <MobileMenuDropdown
+            ariaLabel={isAr ? 'قائمة الخيارات' : 'Options Menu'}
+            buttonClassName="bg-white/10 hover:bg-white/20 border-[#5eead4]/35 text-[#5eead4]"
+            panelClassName="bg-[#071f30]/95 border-[#5eead4]/45 text-white"
+          >
+            {(close) => (
+              <div className="space-y-2">
+                {progress.openWorldUnlocked && (
+                  <button
+                    onClick={() => { playSound('click'); resetStage(levelIdx, !isOpenWorld); close(); }}
+                    className="w-full px-3 py-2.5 rounded-xl bg-gradient-to-r from-[#5eead4] to-[#fcca66] text-[#042322] text-xs font-extrabold cursor-pointer"
+                  >
+                    {isOpenWorld ? (isAr ? 'المراحل' : 'Stages') : (isAr ? 'العالم المفتوح' : 'Open World')}
+                  </button>
+                )}
+                <button
+                  onClick={() => { playSound('click'); setMode('levels'); close(); }}
+                  className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#5eead4]/20 border border-[#5eead4]/40 text-[#5eead4] text-xs font-bold cursor-pointer"
+                >
+                  <Icon name="layers" size={16} />
+                  <span>{isAr ? `المراحل (${clearedCount}/12)` : `Stages (${clearedCount}/12)`}</span>
+                </button>
+                <button
+                  onClick={() => { playSound('click'); resetStage(levelIdx, isOpenWorld); close(); }}
+                  className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold cursor-pointer"
+                >
+                  <Icon name="restart_alt" size={16} />
+                  <span>{isAr ? 'إعادة المرحلة' : 'Reset Stage'}</span>
+                </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    onClick={() => { toggleSound(); playSound('click'); }}
+                    className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold cursor-pointer"
+                  >
+                    <Icon name={soundEnabled ? 'volume_up' : 'volume_off'} size={15} />
+                    <span>{soundEnabled ? (isAr ? 'الصوت' : 'Sound') : (isAr ? 'مكتوم' : 'Muted')}</span>
+                  </button>
+                  <button
+                    onClick={() => { toggleLang(); close(); }}
+                    className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold cursor-pointer"
+                  >
+                    <span>{isAr ? 'EN' : 'عربي'}</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </MobileMenuDropdown>
         </div>
       </header>
 
-      <main className="flex-1 flex flex-col items-center justify-center p-3 sm:p-5 gap-3">
+      <main className="flex-1 flex flex-col items-center justify-start md:justify-center p-2.5 sm:p-5 gap-2.5 sm:gap-3">
         <div className="w-full max-w-[960px] flex items-center justify-between gap-2 text-xs font-bold flex-wrap">
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1">
@@ -938,25 +995,42 @@ export const PearlDiver: React.FC = () => {
           )}
         </div>
 
-        {/* Touch controls (always LTR) */}
-        <div className="w-full max-w-[960px] flex items-center justify-between gap-2" dir="ltr">
+        {/* Phone & Tablet Joystick + Sonar Row */}
+        <div className="flex lg:hidden w-full max-w-[960px] items-center justify-between gap-4 pt-1 px-2" dir="ltr">
+          <VirtualJoystick
+            onChange={handleJoystick}
+            accent="teal"
+            size={112}
+            ariaLabel={isAr ? 'عصا التحكم بالغوص' : 'Dive Joystick'}
+          />
+          <button
+            onPointerDown={() => { inputRef.current.sonar = true; }}
+            className="w-24 h-24 rounded-full bg-gradient-to-br from-[#5eead4]/35 to-[#0d9488]/60 border-2 border-[#5eead4] text-[#ccfbf1] font-extrabold text-sm flex flex-col items-center justify-center gap-1 shadow-[0_0_24px_rgba(94,234,212,0.35)] active:scale-95 cursor-pointer touch-none select-none shrink-0"
+          >
+            <Icon name="explore" size={26} />
+            <span>{isAr ? 'سونار' : 'Sonar'}</span>
+          </button>
+        </div>
+
+        {/* Desktop controls (always LTR) */}
+        <div className="hidden lg:flex w-full max-w-[960px] items-center justify-between gap-2" dir="ltr">
           <div className="flex items-center gap-1.5">
-            <button onPointerDown={() => { inputRef.current.left = true; }} onPointerUp={() => { inputRef.current.left = false; }} onPointerLeave={() => { inputRef.current.left = false; }} className="w-11 h-11 rounded-xl bg-white/10 active:bg-white/25 border border-white/15 flex items-center justify-center cursor-pointer">
+            <button onPointerDown={() => { inputRef.current.left = true; }} onPointerUp={() => { inputRef.current.left = false; }} onPointerLeave={() => { inputRef.current.left = false; }} onPointerCancel={() => { inputRef.current.left = false; }} className="w-11 h-11 rounded-xl bg-white/10 active:bg-white/25 border border-white/15 flex items-center justify-center cursor-pointer">
               <Icon name="arrow_back" size={20} />
             </button>
             <div className="flex flex-col gap-1">
-              <button onPointerDown={() => { inputRef.current.up = true; }} onPointerUp={() => { inputRef.current.up = false; }} onPointerLeave={() => { inputRef.current.up = false; }} className="w-11 h-9 rounded-lg bg-white/10 active:bg-white/25 border border-white/15 flex items-center justify-center cursor-pointer">
+              <button onPointerDown={() => { inputRef.current.up = true; }} onPointerUp={() => { inputRef.current.up = false; }} onPointerLeave={() => { inputRef.current.up = false; }} onPointerCancel={() => { inputRef.current.up = false; }} className="w-11 h-9 rounded-lg bg-white/10 active:bg-white/25 border border-white/15 flex items-center justify-center cursor-pointer">
                 <Icon name="arrow_upward" size={18} />
               </button>
-              <button onPointerDown={() => { inputRef.current.down = true; }} onPointerUp={() => { inputRef.current.down = false; }} onPointerLeave={() => { inputRef.current.down = false; }} className="w-11 h-9 rounded-lg bg-white/10 active:bg-white/25 border border-white/15 flex items-center justify-center cursor-pointer">
+              <button onPointerDown={() => { inputRef.current.down = true; }} onPointerUp={() => { inputRef.current.down = false; }} onPointerLeave={() => { inputRef.current.down = false; }} onPointerCancel={() => { inputRef.current.down = false; }} className="w-11 h-9 rounded-lg bg-white/10 active:bg-white/25 border border-white/15 flex items-center justify-center cursor-pointer">
                 <Icon name="arrow_downward" size={18} />
               </button>
             </div>
-            <button onPointerDown={() => { inputRef.current.right = true; }} onPointerUp={() => { inputRef.current.right = false; }} onPointerLeave={() => { inputRef.current.right = false; }} className="w-11 h-11 rounded-xl bg-white/10 active:bg-white/25 border border-white/15 flex items-center justify-center cursor-pointer">
+            <button onPointerDown={() => { inputRef.current.right = true; }} onPointerUp={() => { inputRef.current.right = false; }} onPointerLeave={() => { inputRef.current.right = false; }} onPointerCancel={() => { inputRef.current.right = false; }} className="w-11 h-11 rounded-xl bg-white/10 active:bg-white/25 border border-white/15 flex items-center justify-center cursor-pointer">
               <Icon name="arrow_forward" size={20} />
             </button>
           </div>
-          <p className="hidden sm:block text-xs text-white/60">
+          <p className="text-xs text-white/60">
             {isAr ? 'الأسهم / WASD للغوص الحر · Space نبضة سونار لإبعاد الألغام' : 'Arrows / WASD Free Swim · Space Sonar Pulse to Repel Mines'}
           </p>
           <button

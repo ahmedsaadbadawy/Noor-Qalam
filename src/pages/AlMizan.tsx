@@ -9,6 +9,12 @@ import {
   AL_MIZAN_ADVENTURES,
   MizanCard,
 } from '../data/alMizanData';
+import {
+  AdventureOutcome,
+  PreparedAdventureChoice,
+  applyAdventureOutcome,
+  resolveAdventureChoices,
+} from '../utils/alMizanRules';
 
 export const AlMizan: React.FC = () => {
   const { lang, routeParams, alMizanProgress, updateAlMizanProgress, addXp } = useApp();
@@ -30,6 +36,8 @@ export const AlMizan: React.FC = () => {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
   const [advTriggered, setAdvTriggered] = useState(false);
+  const [advSeed, setAdvSeed] = useState(0);
+  const [advOutcome, setAdvOutcome] = useState<AdventureOutcome | null>(null);
   const [modal, setModal] = useState<'story' | 'adventure' | 'lore' | 'win' | null>('story');
   const [loreCard, setLoreCard] = useState<MizanCard | null>(null);
   const [lastEarned, setLastEarned] = useState({ xp: 300, stars: 2 });
@@ -46,6 +54,7 @@ export const AlMizan: React.FC = () => {
     setElapsed(0);
     setChecked(false);
     setAdvTriggered(false);
+    setAdvOutcome(null);
     setFeedback(null);
     setModal(showStory ? 'story' : null);
   }, []);
@@ -97,6 +106,8 @@ export const AlMizan: React.FC = () => {
     const newPlaced = nextSlots.filter(Boolean).length;
     if (newPlaced >= 4 && !advTriggered) {
       setAdvTriggered(true);
+      setAdvOutcome(null);
+      setAdvSeed(Math.floor(Math.random() * 1000));
       playSound('chime');
       setModal('adventure');
     }
@@ -180,10 +191,42 @@ export const AlMizan: React.FC = () => {
   const mm = String(Math.floor(elapsed / 60)).padStart(2, '0');
   const ss = String(elapsed % 60).padStart(2, '0');
   const adv = AL_MIZAN_ADVENTURES[chapter.adv];
+  const advChoices: PreparedAdventureChoice[] = resolveAdventureChoices(adv.choices, advSeed);
+
+  const handleAdventureChoice = (choice: PreparedAdventureChoice) => {
+    const outcome = applyAdventureOutcome({ score: alMizanProgress.score, streak }, choice);
+    updateAlMizanProgress({
+      ...alMizanProgress,
+      score: outcome.nextScore,
+      streak: outcome.nextStreak,
+    });
+    setStreak(outcome.nextStreak);
+    addXp(outcome.xpDelta);
+    setAdvOutcome(outcome);
+    playSound(outcome.isCorrect ? 'success' : 'error');
+  };
 
   return (
     <div className="min-h-screen bg-[#f4efe3] text-[#1c1c17] flex flex-col">
-      <AlMizanHeader active="play" />
+      <AlMizanHeader
+        active="play"
+        extraSettings={() => (
+          <button
+            onClick={() => {
+              playSound('click');
+              setHistorianMode((m) => !m);
+            }}
+            className={`w-full px-3 py-2 rounded-xl text-xs font-bold border flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+              historianMode
+                ? 'bg-accent text-[#241a00] border-accent'
+                : 'bg-white/10 text-emerald-50 border-white/20 hover:bg-white/15'
+            }`}
+          >
+            <span>{isAr ? 'وضع المؤرخ (+50%)' : 'Historian Mode (+50%)'}</span>
+            <Icon name={historianMode ? 'check_circle' : 'radio_button_unchecked'} size={16} />
+          </button>
+        )}
+      />
 
       {/* Sub-header Telemetry */}
       <div className="bg-[#124d38] text-white border-b border-accent/30 px-4 sm:px-6 py-2.5">
@@ -197,43 +240,14 @@ export const AlMizan: React.FC = () => {
               {isAr ? chapter.titleAr : chapter.titleEn}
             </button>
             <span className="font-mono text-emerald-200 tabular-nums">{chapter.era}</span>
-            <button
-              onClick={() => {
-                playSound('click');
-                setHistorianMode((m) => !m);
-              }}
-              className={`px-2.5 py-1 rounded-lg font-bold border cursor-pointer ${
-                historianMode
-                  ? 'bg-accent text-[#241a00] border-accent'
-                  : 'bg-white/10 text-emerald-100 border-white/20'
-              }`}
-            >
-              {isAr ? 'وضع المؤرخ (+50%)' : 'Historian (+50%)'}
-            </button>
+            {historianMode && (
+              <span className="px-2 py-0.5 rounded-md bg-accent/20 text-accent font-bold border border-accent/40">
+                {isAr ? 'وضع المؤرخ' : 'Historian'}
+              </span>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-3 font-mono tabular-nums max-w-full">
-            <div className="flex flex-wrap items-center gap-1 max-w-full py-0.5">
-              {AL_MIZAN_CHAPTERS.map((c, idx) => (
-                <button
-                  key={c.id}
-                  onClick={() => {
-                    playSound('click');
-                    loadChapter(idx, true);
-                  }}
-                  title={isAr ? c.titleAr : c.titleEn}
-                  className={`w-7 h-7 sm:w-6 sm:h-6 shrink-0 rounded-full text-[11px] font-bold cursor-pointer transition-transform active:scale-95 ${
-                    idx === chapterIdx
-                      ? 'bg-accent text-[#241a00]'
-                      : alMizanProgress.stars[c.id]
-                      ? 'bg-emerald-500 text-white'
-                      : 'bg-white/15 text-white/75 hover:bg-white/25'
-                  }`}
-                >
-                  {c.id}
-                </button>
-              ))}
-            </div>
             <span className="inline-flex items-center gap-1 text-amber-200">
               <Icon name="flame" size={14} className="text-accent" />×{Math.min(3, Math.max(1, streak))}
             </span>
@@ -487,35 +501,89 @@ export const AlMizan: React.FC = () => {
 
             {modal === 'adventure' && (
               <>
-                <div className="w-16 h-16 mx-auto rounded-2xl bg-accent/15 border border-accent/40 flex items-center justify-center text-accent">
-                  <Icon name={adv.icon} size={32} />
+                <div
+                  className={`w-16 h-16 mx-auto rounded-2xl border flex items-center justify-center ${
+                    advOutcome
+                      ? advOutcome.isCorrect
+                        ? 'bg-emerald-50 border-emerald-400 text-emerald-600'
+                        : 'bg-red-50 border-red-400 text-red-600'
+                      : 'bg-accent/15 border-accent/40 text-accent'
+                  }`}
+                >
+                  <Icon
+                    name={advOutcome ? (advOutcome.isCorrect ? 'check_circle' : 'error') : adv.icon}
+                    size={32}
+                  />
                 </div>
                 <h2 className="font-display text-2xl font-bold text-[#0e3f2d]">
-                  {isAr ? adv.titleAr : adv.titleEn}
+                  {advOutcome
+                    ? advOutcome.isCorrect
+                      ? isAr
+                        ? 'قرار صائب!'
+                        : 'Wise Decision!'
+                      : isAr
+                      ? 'قرار خاطئ!'
+                      : 'Costly Mistake!'
+                    : isAr
+                    ? adv.titleAr
+                    : adv.titleEn}
                 </h2>
-                <p className="text-sm text-light-on-surface-variant">
-                  {isAr ? adv.descAr : adv.descEn}
-                </p>
-                <div className="space-y-2">
-                  {adv.choices.map((ch, idx) => (
+                {!advOutcome ? (
+                  <>
+                    <p className="text-sm text-light-on-surface-variant">
+                      {isAr ? adv.descAr : adv.descEn}
+                    </p>
+                    <p className="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5">
+                      {isAr
+                        ? 'اختر بحذر — القرار الخاطئ قد يكلّفك نقاطاً ويكسر السلسلة!'
+                        : 'Choose carefully — a wrong decision costs XP and resets your streak!'}
+                    </p>
+                    <div className="space-y-2">
+                      {advChoices.map((ch) => (
+                        <button
+                          key={ch.id}
+                          onClick={() => handleAdventureChoice(ch)}
+                          className="w-full py-3 px-4 rounded-xl bg-[#0e3f2d] hover:bg-[#155a41] text-white font-bold text-xs cursor-pointer transition-colors"
+                        >
+                          {isAr ? ch.labelAr : ch.labelEn}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div
+                      className={`rounded-xl border p-4 space-y-1.5 ${
+                        advOutcome.isCorrect
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                          : 'bg-red-50 border-red-200 text-red-800'
+                      }`}
+                    >
+                      <div className="font-mono text-2xl font-extrabold tabular-nums">
+                        {advOutcome.xpDelta > 0 ? `+${advOutcome.xpDelta}` : advOutcome.xpDelta} XP
+                      </div>
+                      <div className="text-xs font-bold">
+                        {advOutcome.isCorrect
+                          ? isAr
+                            ? `أحسنت! ارتفعت سلسلتك (+${advOutcome.streakGain}).`
+                            : `Well judged! Your streak increased (+${advOutcome.streakGain}).`
+                          : isAr
+                          ? 'خسرت نقاطاً وانقطعت سلسلتك بسبب هذا القرار.'
+                          : 'You lost XP and your streak was reset by this decision.'}
+                      </div>
+                    </div>
                     <button
-                      key={idx}
                       onClick={() => {
-                        updateAlMizanProgress({
-                          ...alMizanProgress,
-                          score: alMizanProgress.score + ch.xp,
-                          streak: streak + ch.streak,
-                        });
-                        setStreak((s) => s + ch.streak);
-                        addXp(ch.xp);
+                        playSound('click');
+                        setAdvOutcome(null);
                         setModal(null);
                       }}
-                      className="w-full py-2.5 px-4 rounded-xl bg-[#0e3f2d] hover:bg-[#155a41] text-white font-bold text-xs cursor-pointer"
+                      className="px-6 py-2.5 rounded-xl bg-[#0e3f2d] text-accent font-bold text-sm cursor-pointer"
                     >
-                      {isAr ? ch.labelAr : ch.labelEn}
+                      {isAr ? 'متابعة' : 'Continue'}
                     </button>
-                  ))}
-                </div>
+                  </>
+                )}
               </>
             )}
 

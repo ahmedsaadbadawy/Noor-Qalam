@@ -3,6 +3,8 @@ import { useApp } from '../context/AppContext';
 import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
 import { useIslamicFactPopup } from '../components/IslamicFactPopup';
+import { VirtualJoystick } from '../components/VirtualJoystick';
+import { JoystickOutput } from '../utils/mobileControls';
 import {
   isObstacleActive,
   isSupplyAvailable,
@@ -22,6 +24,8 @@ type Tab = 'voyage' | 'charts' | 'almanac' | 'achievements';
 
 const W = 1280;
 const H = 760;
+const MOBILE_VIEW_X = 280;
+const MOBILE_VIEW_W = 600;
 
 // Open World Indian Ocean dimensions
 const OW_W = 2400;
@@ -368,6 +372,9 @@ export const Rahmani: React.FC = () => {
   const [owState, setOwState] = useState<RahmaniOWState>(loadOW);
   const [worldBanner, setWorldBanner] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isMobilePortrait, setIsMobilePortrait] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
   const [chapterIdx, setChapterIdx] = useState(0);
   const [hull, setHull] = useState(computedMaxHull);
   const [stamina, setStamina] = useState(100);
@@ -423,7 +430,18 @@ export const Rahmani: React.FC = () => {
     showHint: hasAstrolabeUpgrade,
     hasSails: hasSailsUpgrade,
     chapterIdx: 0,
+    mobilePortrait: typeof window !== 'undefined' ? window.innerWidth < 768 : false,
   });
+
+  useEffect(() => {
+    const onResize = () => {
+      const mp = window.innerWidth < 768;
+      setIsMobilePortrait(mp);
+      simRef.current.mobilePortrait = mp;
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   useEffect(() => {
     simRef.current.sailing = sailing;
@@ -557,29 +575,46 @@ export const Rahmani: React.FC = () => {
     [isAr]
   );
 
-  const steer = useCallback((dx: number, dy: number) => {
+  const steer = useCallback((dx: number, dy: number, silent = false) => {
     const s = simRef.current;
     if (s.modalOpen || s.finished) return;
-    s.undoPos.push({ ...s.ship });
-    if (s.undoPos.length > 20) s.undoPos.shift();
+    if (!silent) {
+      s.undoPos.push({ ...s.ship });
+      if (s.undoPos.length > 20) s.undoPos.shift();
+    }
     if (s.openWorld) {
       s.ship.x = Math.max(60, Math.min(OW_W - 60, s.ship.x + dx * 1.4));
       s.ship.y = Math.max(60, Math.min(OW_H - 60, s.ship.y + dy * 1.4));
       applyVitals({
-        water: s.water - RAHMANI_BALANCE.owMoveWaterCost,
-        stamina: s.stamina - RAHMANI_BALANCE.owMoveStaminaCost,
+        water: s.water - RAHMANI_BALANCE.owMoveWaterCost * (silent ? 0.55 : 1),
+        stamina: s.stamina - RAHMANI_BALANCE.owMoveStaminaCost * (silent ? 0.55 : 1),
       });
     } else {
       s.ship.x = Math.max(365, Math.min(840, s.ship.x + dx));
       s.ship.y = Math.max(60, Math.min(H - 60, s.ship.y + dy));
       applyVitals({
-        water: s.water - RAHMANI_BALANCE.moveWaterCost,
-        stamina: s.stamina - RAHMANI_BALANCE.moveStaminaCost,
+        water: s.water - RAHMANI_BALANCE.moveWaterCost * (silent ? 0.55 : 1),
+        stamina: s.stamina - RAHMANI_BALANCE.moveStaminaCost * (silent ? 0.55 : 1),
       });
     }
     s.heading = Math.atan2(dy, dx);
-    playSound('click');
+    if (!silent) playSound('click');
   }, [applyVitals]);
+
+  const joyVecRef = useRef<{ nx: number; ny: number }>({ nx: 0, ny: 0 });
+  const handleJoystick = useCallback((st: JoystickOutput) => {
+    joyVecRef.current = { nx: st.nx, ny: st.ny };
+  }, []);
+
+  useEffect(() => {
+    if (tab !== 'voyage') return;
+    const id = window.setInterval(() => {
+      const { nx, ny } = joyVecRef.current;
+      if (Math.abs(nx) < 0.15 && Math.abs(ny) < 0.15) return;
+      steer(nx * 20, ny * 20, true);
+    }, 110);
+    return () => window.clearInterval(id);
+  }, [tab, steer]);
 
   useEffect(() => {
     if (tab !== 'voyage') return;
@@ -625,7 +660,10 @@ export const Rahmani: React.FC = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * W + (simRef.current.openWorld ? simRef.current.camX : 0);
+    const mp = simRef.current.mobilePortrait;
+    const viewW = mp ? MOBILE_VIEW_W : W;
+    const offsetX = simRef.current.openWorld ? simRef.current.camX : (mp ? MOBILE_VIEW_X : 0);
+    const x = ((e.clientX - rect.left) / rect.width) * viewW + offsetX;
     const y = ((e.clientY - rect.top) / rect.height) * H + (simRef.current.openWorld ? simRef.current.camY : 0);
     if (simRef.current.openWorld) {
       setWaypoints((prev) => [...prev, { x: Math.max(80, Math.min(OW_W - 80, x)), y: Math.max(80, Math.min(OW_H - 80, y)) }]);
@@ -716,7 +754,8 @@ export const Rahmani: React.FC = () => {
             }
           }
           // Smooth camera
-          const tx = Math.max(0, Math.min(OW_W - W, s.ship.x - W / 2));
+          const owViewW = s.mobilePortrait ? MOBILE_VIEW_W : W;
+          const tx = Math.max(0, Math.min(OW_W - owViewW, s.ship.x - owViewW / 2));
           const ty = Math.max(0, Math.min(OW_H - H, s.ship.y - H / 2));
           s.camX += (tx - s.camX) * 0.1;
           s.camY += (ty - s.camY) * 0.1;
@@ -872,26 +911,31 @@ export const Rahmani: React.FC = () => {
       }
 
       // ==== RENDER RICH MARITIME CANVAS ====
-      const seaGrad = ctx.createLinearGradient(0, 0, W, H);
+      const viewW = s.mobilePortrait ? MOBILE_VIEW_W : W;
+      const chapterOffsetX = s.mobilePortrait ? MOBILE_VIEW_X : 0;
+      const activeCamX = s.openWorld ? s.camX : chapterOffsetX;
+      const activeCamY = s.openWorld ? s.camY : 0;
+
+      const seaGrad = ctx.createLinearGradient(0, 0, viewW, H);
       seaGrad.addColorStop(0, '#072a3b');
       seaGrad.addColorStop(0.5, '#0f4c63');
       seaGrad.addColorStop(1, '#083042');
       ctx.fillStyle = seaGrad;
-      ctx.fillRect(0, 0, W, H);
+      ctx.fillRect(0, 0, viewW, H);
 
       // Subtle antique latitude/longitude rhumb lines
       ctx.strokeStyle = 'rgba(252, 202, 102, 0.08)';
       ctx.lineWidth = 1;
-      for (let gx = 0; gx < W; gx += 128) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
-      for (let gy = 0; gy < H; gy += 128) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+      for (let gx = 0; gx < viewW; gx += 128) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+      for (let gy = 0; gy < H; gy += 128) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(viewW, gy); ctx.stroke(); }
 
       // Shimmering animated wave crests
       ctx.strokeStyle = 'rgba(186, 230, 253, 0.14)';
       ctx.lineWidth = 2;
       for (let y = 38; y < H; y += 52) {
         ctx.beginPath();
-        for (let x = 0; x <= W; x += 32) {
-          const wy = y + Math.sin((x + s.camX) * 0.018 + s.frame * 0.035 + y) * 5;
+        for (let x = 0; x <= viewW; x += 32) {
+          const wy = y + Math.sin((x + activeCamX) * 0.018 + s.frame * 0.035 + y) * 5;
           if (x === 0) ctx.moveTo(x, wy);
           else ctx.lineTo(x, wy);
         }
@@ -899,7 +943,7 @@ export const Rahmani: React.FC = () => {
       }
 
       ctx.save();
-      ctx.translate(-s.camX, -s.camY);
+      ctx.translate(-activeCamX, -activeCamY);
 
       if (!s.openWorld) {
         // Layered turquoise shoal glow around coastlines
@@ -1016,7 +1060,10 @@ export const Rahmani: React.FC = () => {
 
       // Open World live minimap
       if (s.openWorld) {
-        const mw = 176, mh = 104, mx = W - mw - 16, my = 16;
+        const mw = s.mobilePortrait ? 132 : 176;
+        const mh = s.mobilePortrait ? 78 : 104;
+        const mx = viewW - mw - 14;
+        const my = 14;
         ctx.save();
         ctx.fillStyle = 'rgba(7, 25, 36, 0.84)';
         ctx.strokeStyle = 'rgba(252, 202, 102, 0.72)'; ctx.lineWidth = 1.6;
@@ -1039,15 +1086,15 @@ export const Rahmani: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#0c2430] text-white flex flex-col">
-      <header className="bg-[#0e2e3d] border-b border-accent/40 px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <button onClick={() => navigate('/')} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold cursor-pointer">
+      <header className="bg-[#0e2e3d] border-b border-accent/40 px-2.5 sm:px-6 h-12 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <button onClick={() => navigate('/')} className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold cursor-pointer shrink-0">
             <Icon name={isAr ? 'arrow_forward' : 'arrow_back'} size={15} />
-            {isAr ? 'البوابة' : 'Portal'}
+            <span className="hidden sm:inline">{isAr ? 'البوابة' : 'Portal'}</span>
           </button>
-          <div>
-            <div className="font-display font-bold text-xl text-accent leading-none">{isAr ? 'رحّماني' : 'Rahmani'}</div>
-            <div className="text-[11px] text-white/65">
+          <div className="min-w-0">
+            <div className="font-display font-bold text-lg sm:text-xl text-accent leading-none truncate">{isAr ? 'رحّماني' : 'Rahmani'}</div>
+            <div className="hidden sm:block text-[11px] text-white/65 truncate">
               {openWorld
                 ? (isAr ? `البحر المفتوح · ${owState.visited.length}/${OW_PORTS.length} موانئ` : `Open Ocean · ${owState.visited.length}/${OW_PORTS.length} Ports`)
                 : (isAr ? `${RAHMANI_CHAPTERS.length} رحلات بحرية و${RAHMANI_CHAPTERS.length * 2} ميناءً ساحلياً` : `${RAHMANI_CHAPTERS.length} Voyages & ${RAHMANI_CHAPTERS.length * 2} Coastal Ports`)}
@@ -1124,21 +1171,24 @@ export const Rahmani: React.FC = () => {
         </div>
       )}
 
-      <div className="bg-[#091c26] border-b border-white/10 px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs font-mono tabular-nums">
-        <div className="flex flex-wrap items-center gap-3.5">
+      <div className="bg-[#091c26] border-b border-white/10 px-2.5 sm:px-6 py-1.5 sm:py-2 flex items-center justify-between gap-2 text-[11px] sm:text-xs font-mono tabular-nums overflow-x-auto whitespace-nowrap">
+        <div className="flex items-center gap-2.5 sm:gap-3.5">
           <span className="text-accent font-bold">
             {openWorld
-              ? (isAr ? `المحيط المفتوح · ${owState.visited.length}/${OW_PORTS.length} موانئ` : `OPEN SEA · ${owState.visited.length}/${OW_PORTS.length} PORTS`)
-              : (isAr ? `رحلة ${chapter.id}/${RAHMANI_CHAPTERS.length} • ${chapter.routeAr}` : `CH ${chapter.id}/${RAHMANI_CHAPTERS.length} • ${chapter.routeEn}`)}
+              ? (isAr ? `المفتوح · ${owState.visited.length}/${OW_PORTS.length}` : `SEA · ${owState.visited.length}/${OW_PORTS.length}`)
+              : (isAr ? `رحلة ${chapter.id}/${RAHMANI_CHAPTERS.length}` : `CH ${chapter.id}/${RAHMANI_CHAPTERS.length}`)}
+            <span className="hidden sm:inline">
+              {openWorld ? '' : (isAr ? ` • ${chapter.routeAr}` : ` • ${chapter.routeEn}`)}
+            </span>
           </span>
-          <span className="flex items-center gap-1 text-emerald-200"><Icon name="shield" size={14} className="text-emerald-300" />{hull}/{computedMaxHull}</span>
-          <span className="flex items-center gap-1 text-amber-200"><Icon name="bolt" size={14} className="text-amber-300" />{stamina}</span>
-          <span className="flex items-center gap-1 text-sky-200"><Icon name="water_drop" size={14} className="text-sky-300" />{water}</span>
-          <span className="flex items-center gap-1 text-accent font-bold"><Icon name="coins" size={14} />{gold}</span>
+          <span className="flex items-center gap-0.5 sm:gap-1 text-emerald-200"><Icon name="shield" size={13} className="text-emerald-300" />{Math.ceil(hull)}/{computedMaxHull}</span>
+          <span className="flex items-center gap-0.5 sm:gap-1 text-amber-200"><Icon name="bolt" size={13} className="text-amber-300" />{Math.ceil(stamina)}</span>
+          <span className="flex items-center gap-0.5 sm:gap-1 text-sky-200"><Icon name="water_drop" size={13} className="text-sky-300" />{Math.ceil(water)}</span>
+          <span className="flex items-center gap-0.5 sm:gap-1 text-accent font-bold"><Icon name="coins" size={13} />{Math.round(gold)}</span>
         </div>
-        <div className="flex items-center gap-3 font-bold text-emerald-300">
+        <div className="flex items-center gap-2 sm:gap-3 font-bold text-emerald-300 shrink-0">
           <span className="text-white/65 hidden sm:inline">{rahmaniProgress.completed.length}/{RAHMANI_CHAPTERS.length}</span>
-          <span>SCORE {score.toLocaleString()}</span>
+          <span>{Math.round(score).toLocaleString()}</span>
         </div>
       </div>
 
@@ -1215,34 +1265,75 @@ export const Rahmani: React.FC = () => {
           {hasCrewUpgrade && <div className="text-xs text-emerald-300">{isAr ? 'طاقمك المجهز يمنحك انطلاقة كاملة!' : 'Outfitted crew active.'}</div>}
         </main>
       ) : (
-        <main className="flex-1 flex flex-col items-center justify-center p-3 sm:p-5 gap-3 relative">
-          <div className="relative w-full max-w-[1280px] flex flex-col lg:block gap-3">
-            <div className="relative w-full aspect-[1280/760] rounded-2xl overflow-hidden border border-accent/40 shadow-2xl bg-[#0c2330]">
-              <canvas ref={canvasRef} width={W} height={H} onClick={handleCanvasClick} className={`w-full h-full block ${plotting ? 'cursor-crosshair' : 'cursor-default'}`} />
+        <main className="flex-1 flex flex-col items-center justify-start md:justify-center p-1.5 sm:p-5 gap-2 sm:gap-3 relative">
+          <div className="relative w-full max-w-[1280px] flex flex-col lg:block gap-2 sm:gap-3">
+            <div className={`relative w-full ${isMobilePortrait ? 'aspect-[600/760] max-h-[60vh]' : 'aspect-[1280/760]'} rounded-xl sm:rounded-2xl overflow-hidden border border-accent/40 shadow-2xl bg-[#0c2330]`}>
+              <canvas
+                ref={canvasRef}
+                width={isMobilePortrait ? MOBILE_VIEW_W : W}
+                height={H}
+                onClick={handleCanvasClick}
+                className={`w-full h-full block ${plotting ? 'cursor-crosshair' : 'cursor-default'}`}
+              />
               {worldBanner && (
-                <div className="absolute top-5 inset-x-0 flex justify-center pointer-events-none px-4">
-                  <div className="px-5 py-2 rounded-2xl bg-[#07202e]/90 border border-accent text-accent font-extrabold text-sm shadow-xl animate-modal-pop">
+                <div className="absolute top-3 sm:top-5 inset-x-0 flex justify-center pointer-events-none px-3">
+                  <div className="px-4 py-1.5 sm:px-5 sm:py-2 rounded-2xl bg-[#07202e]/90 border border-accent text-accent font-extrabold text-xs sm:text-sm shadow-xl animate-modal-pop text-center">
                     {worldBanner}
                   </div>
                 </div>
               )}
             </div>
 
-            <aside className="w-full lg:w-60 lg:absolute lg:top-3 lg:start-3 bg-[#0c2330]/95 backdrop-blur-md border border-accent/50 rounded-xl p-3.5 space-y-3 shadow-xl">
-              <div className="flex items-center justify-between text-xs font-bold text-accent">
+            <aside className="w-full lg:w-60 lg:absolute lg:top-3 lg:start-3 bg-[#0c2330]/95 backdrop-blur-md border border-accent/50 rounded-xl p-2 sm:p-3.5 space-y-2 sm:space-y-3 shadow-xl">
+              <div className="hidden lg:flex items-center justify-between text-xs font-bold text-accent">
                 <span className="flex items-center gap-1.5"><Icon name="explore" size={14} />{isAr ? 'سجل الرحّماني' : 'Voyage Log'}</span>
                 <button onClick={() => { playSound('click'); setPlotting((p) => !p); }} className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${plotting ? 'bg-accent text-[#241a00]' : 'bg-white/10 text-white'}`}>
                   {plotting ? (isAr ? 'إنهاء الرسم' : 'Done') : isAr ? 'رسم المسار' : 'Plot Route'}
                 </button>
               </div>
-              <p className="text-xs lg:text-[11px] text-white/85 leading-relaxed">{logMsg}</p>
+              <p className="hidden lg:block text-[11px] text-white/85 leading-relaxed">{logMsg}</p>
 
-              <button onClick={() => { playSound('click'); setSailing((s) => !s); }} className="w-full min-h-[42px] py-2 rounded-lg bg-accent hover:bg-[#c39535] text-[#241a00] font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+              {/* Phone & Tablet compact controls: VirtualJoystick + action stack */}
+              <div className="flex lg:hidden items-center gap-3">
+                <div className="flex-1 flex flex-col gap-1.5 min-w-0">
+                  <button onClick={() => { playSound('click'); setSailing((s) => !s); }} className="w-full min-h-[42px] py-2 rounded-lg bg-accent hover:bg-[#c39535] text-[#241a00] font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                    <Icon name={sailing ? 'pause' : 'play_arrow'} size={16} />
+                    <span>{sailing ? (isAr ? 'إيقاف' : 'Stop') : (isAr ? 'أبحر' : 'Sail')}</span>
+                  </button>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button onClick={() => { playSound('click'); setPlotting((p) => !p); }} className={`min-h-[38px] px-2 rounded-lg text-[11px] font-bold cursor-pointer border flex items-center justify-center gap-1 ${plotting ? 'bg-accent text-[#241a00] border-accent' : 'bg-white/10 text-white border-white/15'}`}>
+                      <Icon name="route" size={14} />
+                      <span>{plotting ? (isAr ? 'تم' : 'Done') : (isAr ? 'مسار' : 'Route')}</span>
+                    </button>
+                    <button onClick={handleAnchorRest} className="min-h-[38px] px-2 rounded-lg bg-emerald-700/85 active:bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer touch-none">
+                      <Icon name="anchor" size={14} />
+                      <span>{isAr ? 'مرساة' : 'Anchor'}</span>
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    <button onClick={handleUndo} aria-label={isAr ? 'تراجع' : 'Undo'} className="h-9 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"><Icon name="undo" size={16} /></button>
+                    <button onClick={() => { playSound('click'); setShowHint((h) => !h); }} aria-label={isAr ? 'تلميح' : 'Hint'} className="h-9 rounded-lg bg-accent/25 hover:bg-accent/40 text-accent flex items-center justify-center cursor-pointer"><Icon name="lightbulb" size={16} /></button>
+                    <button onClick={() => { playSound('click'); if (openWorld) startOpenWorld(false); else loadChapter(chapterIdx, false); }} aria-label={isAr ? 'إعادة' : 'Reset'} className="h-9 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"><Icon name="restart_alt" size={16} /></button>
+                  </div>
+                </div>
+
+                {/* Virtual Steering Joystick */}
+                <VirtualJoystick
+                  onChange={handleJoystick}
+                  accent="amber"
+                  size={112}
+                  ariaLabel={isAr ? 'عصا توجيه السفينة' : 'Ship Steering Joystick'}
+                />
+              </div>
+
+              {/* Desktop full Sail button */}
+              <button onClick={() => { playSound('click'); setSailing((s) => !s); }} className="hidden lg:flex w-full min-h-[42px] py-2 rounded-lg bg-accent hover:bg-[#c39535] text-[#241a00] font-bold text-xs items-center justify-center gap-1.5 cursor-pointer">
                 <Icon name={sailing ? 'pause' : 'play_arrow'} size={15} />
                 {sailing ? (isAr ? 'إيقاف الشراع' : 'Furl Sails') : (isAr ? 'ارفع الشراع وأبحر' : 'Set Sail')}
               </button>
 
-              <div className="grid grid-cols-3 gap-1.5 max-w-[220px] mx-auto lg:max-w-none" dir="ltr">
+              {/* Desktop 3x3 D-pad */}
+              <div className="hidden lg:grid grid-cols-3 gap-1.5" dir="ltr">
                 <div />
                 <button onClick={() => steer(0, -28)} className="min-h-[38px] rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"><Icon name="arrow_upward" size={16} /></button>
                 <div />
@@ -1254,7 +1345,7 @@ export const Rahmani: React.FC = () => {
                 <div />
               </div>
 
-              <div className="grid grid-cols-3 gap-1.5">
+              <div className="hidden lg:grid grid-cols-3 gap-1.5">
                 <button onClick={handleUndo} className="py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer"><Icon name="undo" size={13} />{isAr ? 'تراجع' : 'Undo'}</button>
                 <button onClick={() => { playSound('click'); setShowHint((h) => !h); }} className="py-1.5 rounded-lg bg-accent/25 hover:bg-accent/40 text-accent text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer"><Icon name="lightbulb" size={13} />{isAr ? 'تلميح' : 'Hint'}</button>
                 <button onClick={() => { playSound('click'); if (openWorld) startOpenWorld(false); else loadChapter(chapterIdx, false); }} className="py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer"><Icon name="restart_alt" size={13} />{isAr ? 'إعادة' : 'Reset'}</button>

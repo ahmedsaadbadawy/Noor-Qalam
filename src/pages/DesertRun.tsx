@@ -5,6 +5,8 @@ import { playSound } from '../utils/sound';
 import { IslamicFactPopup } from '../components/IslamicFactPopup';
 import { IslamicFact, getNextIslamicFact } from '../data/islamicFacts';
 import { computeNextRockSpawnX } from '../utils/desertSpacing';
+import { MobileMenuDropdown } from '../components/MobileMenuDropdown';
+import { canShowDesertFact, formatSteppedTimer, quantizeElapsedSeconds } from '../utils/mobileControls';
 
 type SkyMode = 'auto' | 'dawn' | 'day' | 'sunset' | 'night';
 type BiomeMode = 'auto' | 'oasis' | 'petra' | 'caravan';
@@ -225,6 +227,7 @@ export const DesertRun: React.FC = () => {
   const [hudDashReady, setHudDashReady] = useState(true);
   const [hudMultiplier, setHudMultiplier] = useState(1);
   const [hudStage, setHudStage] = useState(1);
+  const [hudTimer, setHudTimer] = useState('00:00');
   const [stageBanner, setStageBanner] = useState<string | null>(null);
   const [activeFact, setActiveFact] = useState<IslamicFact | null>(null);
 
@@ -235,6 +238,8 @@ export const DesertRun: React.FC = () => {
   const speedSettingRef = useRef(desertSpeed);
   const autoRampRef = useRef(desertAutoRamp);
   const isArRef = useRef(isAr);
+  const lastFactAtRef = useRef(0);
+  const lastSteppedSecRef = useRef(0);
 
   useEffect(() => { skyModeRef.current = skyMode; }, [skyMode]);
   useEffect(() => {
@@ -267,6 +272,7 @@ export const DesertRun: React.FC = () => {
     lastStage: 1,
     scroll: 0,
     frame: 0,
+    elapsedFrames: 0,
     player: {
       x: 320,
       y: GROUND_Y - 62,
@@ -391,6 +397,8 @@ export const DesertRun: React.FC = () => {
     s.shakeTimer = 0;
     s.lastStage = 1;
     s.scroll = 0;
+    s.elapsedFrames = 0;
+    lastSteppedSecRef.current = 0;
     s.player = {
       x: 320,
       y: GROUND_Y - 62,
@@ -422,6 +430,7 @@ export const DesertRun: React.FC = () => {
     setHudLanterns(0);
     setHudMultiplier(1);
     setHudStage(1);
+    setHudTimer('00:00');
     setHudLiveSpeed(speedSettingRef.current);
     setPaused(false);
   }, [addXp]);
@@ -714,6 +723,12 @@ export const DesertRun: React.FC = () => {
 
       if (!pausedRef.current) {
         s.frame++;
+        s.elapsedFrames++;
+        const steppedSec = quantizeElapsedSeconds(s.elapsedFrames / 60);
+        if (steppedSec !== lastSteppedSecRef.current) {
+          lastSteppedSecRef.current = steppedSec;
+          setHudTimer(formatSteppedTimer(steppedSec));
+        }
         if (s.tailwindTimer > 0) s.tailwindTimer--;
         if (s.multiplierTimer > 0) s.multiplierTimer--;
         if (s.shakeTimer > 0) s.shakeTimer--;
@@ -737,9 +752,13 @@ export const DesertRun: React.FC = () => {
             );
           }
           playSound('success');
-          pausedRef.current = true;
-          setPaused(true);
-          setActiveFact(getNextIslamicFact());
+          const now = Date.now();
+          if (canShowDesertFact(lastFactAtRef.current, now)) {
+            lastFactAtRef.current = now;
+            pausedRef.current = true;
+            setPaused(true);
+            setActiveFact(getNextIslamicFact());
+          }
         }
 
         if (autoRampRef.current) {
@@ -1246,68 +1265,198 @@ export const DesertRun: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#0c141d] text-white flex flex-col">
       {/* Top Bar */}
-      <header className="bg-[#0e1a24]/95 border-b border-accent/30 px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
+      <header className="relative z-30 bg-[#0e1a24]/95 border-b border-accent/30 px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             onClick={() => {
               playSound('click');
               navigate('/');
             }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold cursor-pointer whitespace-nowrap"
+            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
           >
             <Icon name={isAr ? 'arrow_forward' : 'arrow_back'} size={15} />
-            {isAr ? 'البوابة' : 'Portal'}
+            <span className="hidden sm:inline">{isAr ? 'البوابة' : 'Portal'}</span>
           </button>
-          <div className="font-display font-bold text-lg text-accent whitespace-nowrap">
+          <div className="font-display font-bold text-base sm:text-lg text-accent whitespace-nowrap truncate">
             {isAr ? 'عدّاء الصحراء' : 'Desert Run'}
           </div>
         </div>
 
-        {/* Sky Mode Selector */}
-        <div className="hidden lg:flex items-center gap-1 bg-black/30 p-1 rounded-lg border border-white/10">
-          {(
-            [
-              { id: 'auto', ar: 'تلقائي', en: 'Live' },
-              { id: 'dawn', ar: 'فجر', en: 'Dawn' },
-              { id: 'day', ar: 'نهار', en: 'Day' },
-              { id: 'sunset', ar: 'غروب', en: 'Sunset' },
-              { id: 'night', ar: 'ليل', en: 'Night' },
-            ] as const
-          ).map((m) => (
-            <button
-              key={m.id}
-              onClick={() => {
-                playSound('click');
-                setSkyMode(m.id);
-              }}
-              className={`px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap ${
-                skyMode === m.id ? 'bg-accent text-[#281b00]' : 'text-white/75 hover:text-white'
-              }`}
-            >
-              {isAr ? m.ar : m.en}
-            </button>
-          ))}
-        </div>
-
-        {/* Score & Sound */}
-        <div className="flex items-center gap-2 font-mono text-xs tabular-nums">
+        {/* Score, 5s Timer & Unified Settings Menu */}
+        <div className="flex items-center gap-2 font-mono text-xs tabular-nums shrink-0">
           <span className="text-white/90 font-bold">{hudScore.toLocaleString()}</span>
           <span className="text-white/30">·</span>
+          <span className="inline-flex items-center gap-1 text-emerald-300 font-bold">
+            <Icon name="schedule" size={13} />
+            {hudTimer}
+          </span>
+          <span className="hidden sm:inline text-white/30">·</span>
           <span className="hidden sm:inline text-accent font-bold">
             BEST {desertBest.toLocaleString()}
           </span>
           <button
             onClick={toggleSound}
             aria-label={soundEnabled ? 'Mute' : 'Unmute'}
-            className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer ms-1"
+            className="hidden md:flex w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 items-center justify-center cursor-pointer ms-1"
           >
             <Icon name={soundEnabled ? 'volume_up' : 'volume_off'} size={15} />
           </button>
+
+          <MobileMenuDropdown
+            ariaLabel={isAr ? 'الإعدادات' : 'Settings'}
+            label={isAr ? 'الإعدادات' : 'Settings'}
+            icon="settings"
+            alwaysVisible
+            panelClassName="bg-[#101e2b]/95 border-accent/45 text-white"
+            dir={isAr ? 'rtl' : 'ltr'}
+          >
+            {(close) => (
+              <>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    onClick={() => {
+                      playSound('click');
+                      setPaused((p) => !p);
+                      close();
+                    }}
+                    className="py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <Icon name={paused ? 'play_arrow' : 'pause'} size={15} />
+                    {paused ? (isAr ? 'متابعة' : 'Resume') : isAr ? 'إيقاف' : 'Pause'}
+                  </button>
+                  <button
+                    onClick={() => {
+                      resetRun();
+                      close();
+                    }}
+                    className="py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <Icon name="restart_alt" size={15} />
+                    {isAr ? 'إعادة' : 'Reset'}
+                  </button>
+                </div>
+
+                <div className="border-t border-white/10 pt-2 space-y-1.5">
+                  <div className="text-[11px] font-bold text-accent">{isAr ? 'السرعة' : 'Speed'} ({desertSpeed.toFixed(1)}×)</div>
+                  <div className="grid grid-cols-3 gap-1">
+                    {SPEED_PRESETS.map((preset) => {
+                      const active = Math.abs(desertSpeed - preset.value) < 0.06;
+                      return (
+                        <button
+                          key={preset.value}
+                          onClick={() => {
+                            setDesertSpeed(preset.value);
+                            playSound('click');
+                          }}
+                          className={`py-1.5 rounded-lg text-[11px] font-bold cursor-pointer ${
+                            active ? 'bg-accent text-[#281b00]' : 'bg-white/10 text-white/80'
+                          }`}
+                        >
+                          {isAr ? preset.ar : preset.en}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <input
+                    type="range"
+                    min={0.4}
+                    max={2.2}
+                    step={0.1}
+                    value={desertSpeed}
+                    onChange={(e) => setDesertSpeed(Number(e.target.value))}
+                    className="w-full accent-[#D2A444] cursor-pointer"
+                    aria-label={isAr ? 'شريط سرعة اللعبة' : 'Game speed slider'}
+                  />
+                  <label className="inline-flex items-center gap-2 text-xs text-white/85 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={desertAutoRamp}
+                      onChange={(e) => {
+                        setDesertAutoRamp(e.target.checked);
+                        playSound('click');
+                      }}
+                      className="accent-[#D2A444] w-4 h-4"
+                    />
+                    <span>{isAr ? 'تسارع تدريجي' : 'Auto-Ramp'}</span>
+                  </label>
+                </div>
+
+                <div className="border-t border-white/10 pt-2 space-y-1.5">
+                  <div className="text-[11px] font-bold text-accent">{isAr ? 'البيئة' : 'Biome'}</div>
+                  <div className="grid grid-cols-2 gap-1">
+                    {(
+                      [
+                        { id: 'auto', ar: 'تلقائي', en: 'Auto' },
+                        { id: 'oasis', ar: 'واحة الكثبان', en: 'Oasis' },
+                        { id: 'petra', ar: 'أخدود البتراء', en: 'Petra' },
+                        { id: 'caravan', ar: 'قافلة النجوم', en: 'Caravan' },
+                      ] as const
+                    ).map((b) => (
+                      <button
+                        key={b.id}
+                        onClick={() => {
+                          playSound('click');
+                          setBiomeMode(b.id);
+                        }}
+                        className={`py-1.5 rounded-lg text-[11px] font-bold cursor-pointer ${
+                          biomeMode === b.id ? 'bg-emerald-500 text-[#05241a]' : 'bg-white/10 text-white/80'
+                        }`}
+                      >
+                        {isAr ? b.ar : b.en}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="border-t border-white/10 pt-2 space-y-1.5">
+                  <div className="text-[11px] font-bold text-accent">{isAr ? 'السماء' : 'Sky'}</div>
+                  <div className="grid grid-cols-3 gap-1">
+                    {(
+                      [
+                        { id: 'auto', ar: 'تلقائي', en: 'Live' },
+                        { id: 'dawn', ar: 'فجر', en: 'Dawn' },
+                        { id: 'day', ar: 'نهار', en: 'Day' },
+                        { id: 'sunset', ar: 'غروب', en: 'Sunset' },
+                        { id: 'night', ar: 'ليل', en: 'Night' },
+                      ] as const
+                    ).map((m) => (
+                      <button
+                        key={m.id}
+                        onClick={() => {
+                          playSound('click');
+                          setSkyMode(m.id);
+                        }}
+                        className={`py-1.5 rounded-lg text-[11px] font-bold cursor-pointer ${
+                          skyMode === m.id ? 'bg-accent text-[#281b00]' : 'bg-white/10 text-white/80'
+                        }`}
+                      >
+                        {isAr ? m.ar : m.en}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="border-t border-white/10 pt-2 flex items-center justify-between gap-2">
+                  <span className="text-[11px] text-accent font-mono">BEST {desertBest.toLocaleString()}</span>
+                  <button
+                    onClick={() => {
+                      toggleSound();
+                      playSound('click');
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-white/10 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Icon name={soundEnabled ? 'volume_up' : 'volume_off'} size={14} />
+                    {soundEnabled ? (isAr ? 'كتم' : 'Mute') : isAr ? 'صوت' : 'Sound'}
+                  </button>
+                </div>
+              </>
+            )}
+          </MobileMenuDropdown>
         </div>
       </header>
 
       {/* Main Stage */}
-      <main className="flex-1 flex flex-col items-center justify-center p-3 sm:p-5 gap-3.5">
+      <main className="flex-1 flex flex-col items-center justify-start md:justify-center p-2.5 sm:p-5 gap-3 sm:gap-3.5">
         <div className="relative w-full max-w-[1280px] aspect-[16/9] rounded-2xl overflow-hidden border border-accent/40 shadow-2xl bg-black animate-fade-up">
           <canvas ref={canvasRef} width={W} height={H} className="w-full h-full block" />
 
@@ -1379,174 +1528,62 @@ export const DesertRun: React.FC = () => {
           )}
         </div>
 
-        {/* Biome & Sky Controls (No native scrollbar sliders!) */}
-        <section className="w-full max-w-[1280px] rounded-2xl bg-[#12202c] border border-accent/35 p-3.5 sm:p-4 flex flex-col gap-3 animate-fade-up" style={{ animationDelay: '60ms' }}>
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            {/* Speed Presets */}
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-accent whitespace-nowrap">
-                <Icon name="sliders" size={16} />
-                <span>{isAr ? 'التحكم بالسرعة' : 'Speed Control'}</span>
-              </div>
-              <div className="flex flex-wrap items-center gap-1 bg-black/30 p-1 rounded-xl border border-white/10">
-                {SPEED_PRESETS.map((preset) => {
-                  const active = Math.abs(desertSpeed - preset.value) < 0.06;
-                  return (
-                    <button
-                      key={preset.value}
-                      onClick={() => {
-                        setDesertSpeed(preset.value);
-                        playSound('click');
-                      }}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors whitespace-nowrap ${
-                        active
-                          ? 'bg-accent text-[#281b00]'
-                          : 'text-white/75 hover:text-white hover:bg-white/10'
-                      }`}
-                    >
-                      {isAr ? preset.ar : preset.en}{' '}
-                      <span className="font-mono text-[11px] opacity-80">{preset.value.toFixed(1)}×</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Fine Slider + Auto-Ramp */}
-            <div className="flex flex-wrap sm:flex-nowrap items-center gap-4 flex-1 lg:max-w-md">
-              <label className="flex items-center gap-3 flex-1 text-xs font-mono">
-                <span className="text-white/60 whitespace-nowrap">0.4×</span>
-                <input
-                  type="range"
-                  min={0.4}
-                  max={2.2}
-                  step={0.1}
-                  value={desertSpeed}
-                  onChange={(e) => setDesertSpeed(Number(e.target.value))}
-                  className="w-full accent-[#D2A444] cursor-pointer"
-                  aria-label={isAr ? 'شريط سرعة اللعبة' : 'Game speed slider'}
-                />
-                <span className="text-accent font-bold w-11 text-end tabular-nums">
-                  {desertSpeed.toFixed(1)}×
-                </span>
-              </label>
-
-              <label className="inline-flex items-center gap-2 text-xs font-semibold text-white/85 cursor-pointer whitespace-nowrap">
-                <input
-                  type="checkbox"
-                  checked={desertAutoRamp}
-                  onChange={(e) => {
-                    setDesertAutoRamp(e.target.checked);
-                    playSound('click');
-                  }}
-                  className="accent-[#D2A444] w-4 h-4 cursor-pointer"
-                />
-                <span>{isAr ? 'تسارع تدريجي' : 'Auto-Ramp'}</span>
-              </label>
-            </div>
-          </div>
-
-          {/* Desert Biomes Selector */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-bold text-white/60 me-1">
-                {isAr ? 'البيئة:' : 'Biome:'}
-              </span>
-              {(
-                [
-                  { id: 'auto', ar: 'تلقائي (كل 1500)', en: 'Auto (1500 pts)' },
-                  { id: 'oasis', ar: 'واحة الكثبان', en: 'Oasis Dunes' },
-                  { id: 'petra', ar: 'أخدود البتراء', en: 'Petra Canyon' },
-                  { id: 'caravan', ar: 'قافلة النجوم', en: 'Starlight Caravan' },
-                ] as const
-              ).map((b) => (
-                <button
-                  key={b.id}
-                  onClick={() => {
-                    playSound('click');
-                    setBiomeMode(b.id);
-                  }}
-                  className={`px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap ${
-                    biomeMode === b.id
-                      ? 'bg-emerald-500 text-[#05241a] font-bold'
-                      : 'bg-white/5 text-white/75 hover:text-white border border-white/10'
-                  }`}
-                >
-                  {isAr ? b.ar : b.en}
-                </button>
-              ))}
-            </div>
-
-            {/* Wrapped Mobile Sky Selector */}
-            <div className="flex lg:hidden flex-wrap items-center gap-1.5">
-              {(
-                [
-                  { id: 'dawn', ar: 'فجر', en: 'Dawn' },
-                  { id: 'day', ar: 'نهار', en: 'Day' },
-                  { id: 'sunset', ar: 'غروب', en: 'Sunset' },
-                  { id: 'night', ar: 'ليل', en: 'Night' },
-                ] as const
-              ).map((m) => (
-                <button
-                  key={m.id}
-                  onClick={() => {
-                    playSound('click');
-                    setSkyMode(m.id);
-                  }}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
-                    skyMode === m.id ? 'bg-accent text-[#281b00]' : 'bg-white/5 text-white/75'
-                  }`}
-                >
-                  {isAr ? m.ar : m.en}
-                </button>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Touch & Action Controls */}
-        <div className="w-full max-w-[1280px] flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+        {/* Touch & Action Controls — single row (direction left, Jump & Dash right) */}
+        <div
+          dir="ltr"
+          className="w-full max-w-[1280px] flex items-center justify-between gap-2 sm:gap-3"
+        >
           <div className="flex items-center gap-2">
             <button
               onPointerDown={() => stateRef.current.keys.add('ArrowLeft')}
               onPointerUp={() => stateRef.current.keys.delete('ArrowLeft')}
               onPointerCancel={() => stateRef.current.keys.delete('ArrowLeft')}
               onPointerLeave={() => stateRef.current.keys.delete('ArrowLeft')}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center gap-1.5 text-sm font-semibold cursor-pointer active:scale-95 touch-none"
+              aria-label={isAr ? 'يسار' : 'Left'}
+              className="w-13 h-12 sm:w-auto sm:min-h-[44px] sm:px-4 rounded-2xl sm:rounded-xl bg-white/15 hover:bg-white/20 border border-white/20 flex items-center justify-center gap-1.5 text-sm font-semibold cursor-pointer active:scale-95 active:bg-accent active:text-[#281b00] touch-none"
             >
-              <Icon name="arrow_back" size={16} />
-              {isAr ? 'يسار' : 'Left'}
+              <Icon name="arrow_back" size={20} />
+              <span className="hidden sm:inline">{isAr ? 'يسار' : 'Left'}</span>
             </button>
             <button
               onPointerDown={() => stateRef.current.keys.add('ArrowRight')}
               onPointerUp={() => stateRef.current.keys.delete('ArrowRight')}
               onPointerCancel={() => stateRef.current.keys.delete('ArrowRight')}
               onPointerLeave={() => stateRef.current.keys.delete('ArrowRight')}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center gap-1.5 text-sm font-semibold cursor-pointer active:scale-95 touch-none"
+              aria-label={isAr ? 'يمين' : 'Right'}
+              className="w-13 h-12 sm:w-auto sm:min-h-[44px] sm:px-4 rounded-2xl sm:rounded-xl bg-white/15 hover:bg-white/20 border border-white/20 flex items-center justify-center gap-1.5 text-sm font-semibold cursor-pointer active:scale-95 active:bg-accent active:text-[#281b00] touch-none"
             >
-              {isAr ? 'يمين' : 'Right'}
-              <Icon name="arrow_forward" size={16} />
+              <span className="hidden sm:inline">{isAr ? 'يمين' : 'Right'}</span>
+              <Icon name="arrow_forward" size={20} />
             </button>
           </div>
 
           <div className="flex items-center gap-2">
             <button
-              onClick={triggerJump}
-              className="min-h-[44px] px-5 sm:px-6 py-2 rounded-xl bg-accent hover:bg-[#c39535] text-[#281b00] font-bold text-sm flex items-center gap-1.5 shadow-md cursor-pointer active:scale-95"
+              onPointerDown={(e) => {
+                e.preventDefault();
+                triggerJump();
+              }}
+              className="h-12 sm:min-h-[44px] px-4 sm:px-6 rounded-2xl sm:rounded-xl bg-accent hover:bg-[#c39535] text-[#281b00] font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-md cursor-pointer active:scale-95 touch-none whitespace-nowrap"
             >
-              <Icon name="arrow_upward" size={16} />
-              {isAr ? 'قفز مزدوج (Space)' : 'Double Jump (Space)'}
+              <Icon name="arrow_upward" size={18} />
+              <span className="sm:hidden">{isAr ? 'قفز' : 'Jump'}</span>
+              <span className="hidden sm:inline">{isAr ? 'قفز مزدوج (Space)' : 'Double Jump (Space)'}</span>
             </button>
             <button
-              onClick={triggerDash}
-              className="min-h-[44px] px-4 sm:px-5 py-2 rounded-xl bg-light-primary hover:bg-light-primary-container border border-accent/40 text-white font-bold text-sm flex items-center gap-1.5 cursor-pointer active:scale-95"
+              onPointerDown={(e) => {
+                e.preventDefault();
+                triggerDash();
+              }}
+              className="h-12 sm:min-h-[44px] px-3.5 sm:px-5 rounded-2xl sm:rounded-xl bg-light-primary hover:bg-light-primary-container border border-accent/40 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer active:scale-95 touch-none whitespace-nowrap"
             >
-              <Icon name="bolt" size={16} className="text-accent" />
-              {isAr ? 'اندفاع (Shift)' : 'Dash (Shift)'}
+              <Icon name="bolt" size={17} className="text-accent" />
+              <span className="sm:hidden">{isAr ? 'اندفاع' : 'Dash'}</span>
+              <span className="hidden sm:inline">{isAr ? 'اندفاع (Shift)' : 'Dash (Shift)'}</span>
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="hidden md:flex items-center gap-2">
             <button
               onClick={() => {
                 playSound('click');
@@ -1567,7 +1604,7 @@ export const DesertRun: React.FC = () => {
           </div>
         </div>
 
-        <p className="text-[11px] text-white/55 text-center">
+        <p className="hidden md:block text-[11px] text-white/55 text-center">
           {isAr
             ? `Space للقفز المزدوج · Shift للاندفاع وتحطيم الصخور · P للإيقاف · [ / ] للسرعة · ${palette.labelAr}`
             : `Space Double Jump · Shift Dash & Smash · P Pause · [ / ] Speed · ${palette.labelEn}`}

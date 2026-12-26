@@ -3,6 +3,7 @@ import { useApp } from '../context/AppContext';
 import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
 import { useIslamicFactPopup } from '../components/IslamicFactPopup';
+import { MobileMenuDropdown } from '../components/MobileMenuDropdown';
 import {
   NOOR_LIGHT_LEVELS,
   NOOR_THEMES,
@@ -216,7 +217,6 @@ export const NoorLight: React.FC = () => {
   const [sandboxTheme, setSandboxTheme] = useState<CourtyardTheme>('emerald');
   const [firefliesOn, setFirefliesOn] = useState(true);
   const [progress, setProgress] = useState<LightProgress>(() => loadLightProgress());
-  const [menuOpen, setMenuOpen] = useState(false);
   const [dragMoveMode, setDragMoveMode] = useState(false);
 
   const activeLevel: NoorLightLevel =
@@ -296,15 +296,6 @@ export const NoorLight: React.FC = () => {
     simRef.current.hintMirrorId = hintMirrorId;
   }, [mirrors, selectedId, activeLevel, mode, firefliesOn, hintMirrorId]);
 
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenuOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [menuOpen]);
-
   const spawnBurst = useCallback((cx: number, cy: number, color: string, count = 26) => {
     for (let i = 0; i < count; i++) {
       const a = (Math.PI * 2 * i) / count + Math.random() * 0.2;
@@ -381,7 +372,6 @@ export const NoorLight: React.FC = () => {
   const switchMode = useCallback(
     (nextMode: ModeTab) => {
       playSound('click');
-      setMenuOpen(false);
       setMode(nextMode);
       prevAlignedRef.current = false;
       setHintMirrorId(null);
@@ -908,7 +898,7 @@ export const NoorLight: React.FC = () => {
           <button
             onClick={toggleSound}
             aria-label={soundEnabled ? 'Mute' : 'Unmute'}
-            className="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
+            className="hidden md:flex w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 items-center justify-center cursor-pointer"
           >
             <Icon name={soundEnabled ? 'volume_up' : 'volume_off'} size={16} />
           </button>
@@ -917,82 +907,65 @@ export const NoorLight: React.FC = () => {
               playSound('click');
               toggleLang();
             }}
-            className="px-2.5 h-9 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer whitespace-nowrap"
+            className="hidden md:flex items-center justify-center px-2.5 h-9 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer whitespace-nowrap"
           >
             {isAr ? 'EN' : 'عربي'}
           </button>
-          <button
-            onClick={() => {
-              playSound('click');
-              setMenuOpen(true);
-            }}
-            aria-label={isAr ? 'فتح القائمة الجانبية' : 'Open menu'}
-            className="md:hidden w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer"
+          <MobileMenuDropdown
+            ariaLabel={isAr ? 'قائمة الخيارات' : 'Options Menu'}
+            buttonClassName="bg-white/10 hover:bg-white/20 border-accent/35 text-accent"
+            panelClassName="bg-[#0b1c27]/95 border-accent/45 text-white"
           >
-            <Icon name="menu" size={19} />
-          </button>
+            {(close) => (
+              <div className="space-y-2">
+                <div className="px-3 py-2 rounded-xl bg-black/25 border border-white/10 flex items-center justify-between text-xs font-mono">
+                  <span className="text-white/75">{isAr ? 'النجوم' : 'Stars'}</span>
+                  <span className="text-accent font-bold">{totalStars}/36 ★</span>
+                </div>
+                <div className="space-y-1.5">
+                  {modes.map((t) => (
+                    <button
+                      key={t.id}
+                      onClick={() => {
+                        switchMode(t.id);
+                        close();
+                      }}
+                      className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold cursor-pointer ${
+                        mode === t.id ? 'bg-accent text-[#241a00]' : 'bg-white/5 text-white/85 hover:bg-white/10'
+                      }`}
+                    >
+                      <Icon name={t.icon} size={16} />
+                      <span>{isAr ? t.ar : t.en}</span>
+                    </button>
+                  ))}
+                </div>
+                <div className="grid grid-cols-2 gap-2 pt-1 border-t border-white/10">
+                  <button
+                    onClick={() => {
+                      toggleSound();
+                      playSound('click');
+                    }}
+                    className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold cursor-pointer"
+                  >
+                    <Icon name={soundEnabled ? 'volume_up' : 'volume_off'} size={15} />
+                    <span>{soundEnabled ? (isAr ? 'الصوت' : 'Sound') : (isAr ? 'مكتوم' : 'Muted')}</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      playSound('click');
+                      toggleLang();
+                      close();
+                    }}
+                    className="flex items-center justify-center px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold cursor-pointer"
+                  >
+                    {isAr ? 'EN' : 'عربي'}
+                  </button>
+                </div>
+              </div>
+            )}
+          </MobileMenuDropdown>
         </div>
       </header>
-
-      {/* Mobile Slide-Over Navigation Sidebar */}
-      <div
-        className={`md:hidden fixed inset-0 z-50 transition-opacity duration-200 ${
-          menuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-        }`}
-        aria-hidden={!menuOpen}
-      >
-        <div className="absolute inset-0 bg-black/60 backdrop-blur-xs" onClick={() => setMenuOpen(false)} />
-        <aside
-          role="dialog"
-          aria-modal="true"
-          className={`absolute top-0 bottom-0 start-0 w-[80%] max-w-xs bg-[#0b1c27] border-e border-accent/40 shadow-2xl flex flex-col transition-transform duration-300 ease-out ${
-            menuOpen ? 'translate-x-0' : isAr ? 'translate-x-full' : '-translate-x-full'
-          }`}
-        >
-          <div className="h-16 px-4 flex items-center justify-between border-b border-accent/30">
-            <span className="font-display font-bold text-lg text-accent">{isAr ? 'نور الضياء' : 'Noor Light'}</span>
-            <button
-              onClick={() => setMenuOpen(false)}
-              className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center cursor-pointer"
-            >
-              <Icon name="close" size={18} />
-            </button>
-          </div>
-          <div className="px-4 py-3 bg-black/20 border-b border-white/10 flex items-center justify-between text-xs font-mono">
-            <span className="text-white/75">{isAr ? 'النجوم المجموعة' : 'Stars'}</span>
-            <span className="text-accent font-bold">{totalStars} / 36 ★</span>
-          </div>
-          <nav className="flex-1 p-3 space-y-1.5 overflow-y-auto">
-            {modes.map((t) => (
-              <button
-                key={t.id}
-                onClick={() => switchMode(t.id)}
-                className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold cursor-pointer ${
-                  mode === t.id ? 'bg-accent text-[#241a00]' : 'text-white/85 hover:bg-white/10'
-                }`}
-              >
-                <span className="flex items-center gap-3">
-                  <Icon name={t.icon} size={18} />
-                  {isAr ? t.ar : t.en}
-                </span>
-                <Icon name={isAr ? 'chevron_left' : 'chevron_right'} size={16} />
-              </button>
-            ))}
-          </nav>
-          <div className="p-3.5 border-t border-white/10">
-            <button
-              onClick={() => {
-                setMenuOpen(false);
-                navigate('/');
-              }}
-              className="w-full py-2.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <Icon name={isAr ? 'arrow_forward' : 'arrow_back'} size={15} />
-              {isAr ? 'البوابة الرئيسية' : 'Main Portal'}
-            </button>
-          </div>
-        </aside>
-      </div>
 
       {/* Mode Content */}
       {mode === 'gallery' ? (
@@ -1063,7 +1036,7 @@ export const NoorLight: React.FC = () => {
           </div>
         </main>
       ) : (
-        <main className="flex-1 relative flex flex-col items-center justify-center p-3 sm:p-5 gap-3">
+        <main className="flex-1 relative flex flex-col items-center justify-start md:justify-center p-3 sm:p-5 gap-3">
           {/* Active Mode & Fact Strip */}
           <div className="w-full max-w-[1280px] rounded-xl bg-[#102634] border border-accent/30 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2">
@@ -1297,26 +1270,10 @@ export const NoorLight: React.FC = () => {
           <span className="text-accent font-bold">{selectedMirror?.angle ?? 0}°</span>
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-1.5">
-          {NOOR_LIGHT_LEVELS.map((lvl, idx) => {
-            const isCur = mode === 'levels' && idx === levelIdx;
-            const won = (progress.stars[lvl.id] || 0) > 0;
-            return (
-              <button
-                key={lvl.id}
-                onClick={() => loadLevel(idx)}
-                className={`w-7 h-7 rounded-full text-[11px] font-mono font-bold transition-colors cursor-pointer ${
-                  isCur
-                    ? 'bg-accent text-[#241a00]'
-                    : won
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-white/10 text-white/75 hover:bg-white/20'
-                }`}
-              >
-                {lvl.id}
-              </button>
-            );
-          })}
+        <div className="font-mono text-white/75 tabular-nums">
+          {isAr
+            ? `القاعة ${levelIdx + 1} / ${NOOR_LIGHT_LEVELS.length}`
+            : `Chamber ${levelIdx + 1} / ${NOOR_LIGHT_LEVELS.length}`}
         </div>
 
         <button

@@ -3,6 +3,9 @@ import { useApp } from '../context/AppContext';
 import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
 import { useIslamicFactPopup } from '../components/IslamicFactPopup';
+import { MobileMenuDropdown } from '../components/MobileMenuDropdown';
+import { VirtualJoystick } from '../components/VirtualJoystick';
+import type { JoystickOutput } from '../utils/mobileControls';
 
 const CW = 960;
 const CH = 540;
@@ -610,6 +613,12 @@ export const SkyGlider: React.FC = () => {
   const [worldBanner, setWorldBanner] = useState<string | null>(null);
 
   const inputRef = useRef({ left: false, right: false, up: false, down: false, fireQueued: false });
+  const handleJoystick = useCallback((st: JoystickOutput) => {
+    inputRef.current.left = st.left;
+    inputRef.current.right = st.right;
+    inputRef.current.up = st.up;
+    inputRef.current.down = st.down;
+  }, []);
   const levelRef = useRef<SkyLevel>(SKY_LEVELS[0]);
   const modeRef = useRef(mode);
   modeRef.current = mode;
@@ -1335,22 +1344,22 @@ export const SkyGlider: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#081b2e] via-[#102c46] to-[#1e1b4b] text-[#f8f3e6] flex flex-col" dir={isAr ? 'rtl' : 'ltr'}>
-      <header className="border-b border-[#fde047]/25 bg-black/30 backdrop-blur-md">
-        <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-2.5">
-            <button onClick={() => { playSound('click'); navigate('/'); }} className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold cursor-pointer">
+      <header className="relative z-30 border-b border-[#fde047]/25 bg-black/30 backdrop-blur-md">
+        <div className="max-w-5xl mx-auto px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <button onClick={() => { playSound('click'); navigate('/'); }} className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold cursor-pointer shrink-0">
               <Icon name={isAr ? 'arrow_forward' : 'arrow_back'} size={15} />
               <span className="hidden sm:inline">{isAr ? 'البوابة' : 'Portal'}</span>
             </button>
-            <div className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#38bdf8] to-[#0284c7] text-white flex items-center justify-center shadow-lg">
-                <Icon name="cyclone" size={20} />
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#38bdf8] to-[#0284c7] text-white flex items-center justify-center shadow-lg shrink-0">
+                <Icon name="cyclone" size={18} />
               </div>
-              <div>
-                <h1 className="text-base sm:text-lg font-extrabold text-[#fde047] leading-tight">
+              <div className="min-w-0">
+                <h1 className="text-sm sm:text-lg font-extrabold text-[#fde047] leading-tight truncate">
                   {isAr ? 'محلّق النجوم' : 'Sky Glider'}
                 </h1>
-                <p className="text-[11px] text-white/70">
+                <p className="text-[10px] sm:text-[11px] text-white/70 truncate">
                   {isOW
                     ? (isAr ? `العالم المفتوح · ${hud.owBeacons}/6 منارات` : `Open World · ${hud.owBeacons}/6 Beacons`)
                     : (isAr ? `مرحلة ${lvl.id}/${SKY_LEVELS.length} · ${totalStarsEarned} نجمة` : `Stage ${lvl.id}/${SKY_LEVELS.length} · ${totalStarsEarned} stars`)}
@@ -1359,7 +1368,7 @@ export const SkyGlider: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="hidden md:flex items-center gap-2">
             {progress.openWorldUnlocked && (
               <button
                 onClick={() => { playSound('click'); if (isOW) resetLevel(levelIdx); else startOpenWorld(false); }}
@@ -1382,11 +1391,62 @@ export const SkyGlider: React.FC = () => {
               {isAr ? 'EN' : 'AR'}
             </button>
           </div>
+
+          <MobileMenuDropdown
+            ariaLabel={isAr ? 'قائمة الخيارات' : 'Options Menu'}
+            buttonClassName="bg-white/10 hover:bg-white/20 border-[#fde047]/35 text-[#fde047]"
+            panelClassName="bg-[#0b233d]/95 border-[#fde047]/45 text-white"
+          >
+            {(close) => (
+              <div className="space-y-2">
+                {progress.openWorldUnlocked && (
+                  <button
+                    onClick={() => { playSound('click'); if (isOW) resetLevel(levelIdx); else startOpenWorld(false); close(); }}
+                    className={`w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border text-xs font-extrabold cursor-pointer ${
+                      isOW ? 'bg-[#5eead4] text-[#042f2e] border-[#99f6e4]' : 'bg-[#5eead4]/20 border-[#5eead4]/50 text-[#5eead4]'
+                    }`}
+                  >
+                    <Icon name="explore" size={16} />
+                    <span>{isOW ? (isAr ? 'المراحل' : 'Stages') : (isAr ? 'العالم المفتوح' : 'Open World')}</span>
+                  </button>
+                )}
+                <button
+                  onClick={() => { playSound('click'); setMode('levels'); close(); }}
+                  className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#fde047]/20 border border-[#fde047]/40 text-[#fde047] text-xs font-bold cursor-pointer"
+                >
+                  <Icon name="layers" size={16} />
+                  <span>{isAr ? `المراحل (${SKY_LEVELS.length})` : `Levels (${SKY_LEVELS.length})`}</span>
+                </button>
+                <button
+                  onClick={() => { playSound('click'); if (isOW) startOpenWorld(false); else resetLevel(levelIdx); close(); }}
+                  className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold cursor-pointer"
+                >
+                  <Icon name="restart_alt" size={16} />
+                  <span>{isAr ? 'إعادة المرحلة' : 'Reset Stage'}</span>
+                </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    onClick={() => { toggleSound(); playSound('click'); }}
+                    className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold cursor-pointer"
+                  >
+                    <Icon name={soundEnabled ? 'volume_up' : 'volume_off'} size={15} />
+                    <span>{soundEnabled ? (isAr ? 'الصوت' : 'Sound') : (isAr ? 'مكتوم' : 'Muted')}</span>
+                  </button>
+                  <button
+                    onClick={() => { toggleLang(); close(); }}
+                    className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold cursor-pointer"
+                  >
+                    <span>{isAr ? 'EN' : 'عربي'}</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </MobileMenuDropdown>
         </div>
       </header>
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-4 flex flex-col items-center gap-3">
-        <div className="w-full rounded-2xl bg-black/35 border border-[#fde047]/25 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+      <main className="flex-1 max-w-5xl w-full mx-auto px-2.5 sm:px-4 py-2.5 sm:py-4 flex flex-col items-center gap-2.5 sm:gap-3">
+        <div className="w-full rounded-2xl bg-black/35 border border-[#fde047]/25 px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
           <div className="font-extrabold text-white flex items-center gap-2">
             <span className="text-[#fde047]">{isOW ? (isAr ? 'بحر السماء المفتوح' : 'Open Sky Sea') : (isAr ? lvl.titleAr : lvl.titleEn)}</span>
             <span className="text-white/45">·</span>
@@ -1423,16 +1483,33 @@ export const SkyGlider: React.FC = () => {
           )}
         </div>
 
-        {/* Touch & Keyboard Controls */}
-        <div className="w-full flex flex-wrap items-center justify-between gap-3 pt-1">
+        {/* Phone & Tablet Joystick + Pulse Row */}
+        <div className="flex lg:hidden w-full items-center justify-between gap-4 pt-1 px-2" dir="ltr">
+          <VirtualJoystick
+            onChange={handleJoystick}
+            accent="amber"
+            size={112}
+            ariaLabel={isAr ? 'عصا التحكم بالتحليق' : 'Flight Joystick'}
+          />
+          <button
+            onPointerDown={() => { inputRef.current.fireQueued = true; }}
+            className="w-24 h-24 rounded-full bg-gradient-to-br from-[#fde047] to-[#f59e0b] text-[#1c1404] border-2 border-[#fef9c3] font-extrabold text-sm flex flex-col items-center justify-center gap-1 shadow-[0_0_24px_rgba(253,224,71,0.4)] active:scale-95 cursor-pointer touch-none select-none shrink-0"
+          >
+            <Icon name="bolt" size={26} />
+            <span>{isAr ? 'نبضة' : 'Pulse'}</span>
+          </button>
+        </div>
+
+        {/* Desktop Keyboard & Buttons Row */}
+        <div className="hidden lg:flex w-full items-center justify-between gap-3 pt-1">
           <div className="flex items-center gap-1.5" dir="ltr">
-            <button onPointerDown={() => { inputRef.current.left = true; }} onPointerUp={() => { inputRef.current.left = false; }} onPointerLeave={() => { inputRef.current.left = false; }} className="w-12 h-11 rounded-xl bg-white/15 active:bg-[#fde047] active:text-[#1c1404] border border-white/20 flex items-center justify-center cursor-pointer touch-none"><Icon name="arrow_back" size={20} /></button>
-            <button onPointerDown={() => { inputRef.current.up = true; }} onPointerUp={() => { inputRef.current.up = false; }} onPointerLeave={() => { inputRef.current.up = false; }} className="w-12 h-11 rounded-xl bg-white/15 active:bg-[#fde047] active:text-[#1c1404] border border-white/20 flex items-center justify-center cursor-pointer touch-none"><Icon name="arrow_upward" size={20} /></button>
-            <button onPointerDown={() => { inputRef.current.down = true; }} onPointerUp={() => { inputRef.current.down = false; }} onPointerLeave={() => { inputRef.current.down = false; }} className="w-12 h-11 rounded-xl bg-white/15 active:bg-[#fde047] active:text-[#1c1404] border border-white/20 flex items-center justify-center cursor-pointer touch-none"><Icon name="arrow_downward" size={20} /></button>
-            <button onPointerDown={() => { inputRef.current.right = true; }} onPointerUp={() => { inputRef.current.right = false; }} onPointerLeave={() => { inputRef.current.right = false; }} className="w-12 h-11 rounded-xl bg-white/15 active:bg-[#fde047] active:text-[#1c1404] border border-white/20 flex items-center justify-center cursor-pointer touch-none"><Icon name="arrow_forward" size={20} /></button>
+            <button onPointerDown={() => { inputRef.current.left = true; }} onPointerUp={() => { inputRef.current.left = false; }} onPointerLeave={() => { inputRef.current.left = false; }} onPointerCancel={() => { inputRef.current.left = false; }} className="w-12 h-11 rounded-xl bg-white/15 active:bg-[#fde047] active:text-[#1c1404] border border-white/20 flex items-center justify-center cursor-pointer touch-none"><Icon name="arrow_back" size={20} /></button>
+            <button onPointerDown={() => { inputRef.current.up = true; }} onPointerUp={() => { inputRef.current.up = false; }} onPointerLeave={() => { inputRef.current.up = false; }} onPointerCancel={() => { inputRef.current.up = false; }} className="w-12 h-11 rounded-xl bg-white/15 active:bg-[#fde047] active:text-[#1c1404] border border-white/20 flex items-center justify-center cursor-pointer touch-none"><Icon name="arrow_upward" size={20} /></button>
+            <button onPointerDown={() => { inputRef.current.down = true; }} onPointerUp={() => { inputRef.current.down = false; }} onPointerLeave={() => { inputRef.current.down = false; }} onPointerCancel={() => { inputRef.current.down = false; }} className="w-12 h-11 rounded-xl bg-white/15 active:bg-[#fde047] active:text-[#1c1404] border border-white/20 flex items-center justify-center cursor-pointer touch-none"><Icon name="arrow_downward" size={20} /></button>
+            <button onPointerDown={() => { inputRef.current.right = true; }} onPointerUp={() => { inputRef.current.right = false; }} onPointerLeave={() => { inputRef.current.right = false; }} onPointerCancel={() => { inputRef.current.right = false; }} className="w-12 h-11 rounded-xl bg-white/15 active:bg-[#fde047] active:text-[#1c1404] border border-white/20 flex items-center justify-center cursor-pointer touch-none"><Icon name="arrow_forward" size={20} /></button>
           </div>
 
-          <p className="hidden md:block text-xs text-white/65">
+          <p className="text-xs text-white/65">
             {isAr ? 'الأسهم أو WASD للتحليق · المسافة أو Shift لإطلاق نبضة النور!' : 'Arrows/WASD to glide · Space/Shift to fire Light Pulse!'}
           </p>
 

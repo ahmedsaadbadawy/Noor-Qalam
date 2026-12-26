@@ -3,6 +3,7 @@ import { useApp } from '../context/AppContext';
 import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
 import { useIslamicFactPopup } from '../components/IslamicFactPopup';
+import { MobileMenuDropdown } from '../components/MobileMenuDropdown';
 
 const CW = 960;
 const CH = 540;
@@ -1076,25 +1077,25 @@ export const SandSkimmer: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#0b1929] text-white flex flex-col" dir={isAr ? 'rtl' : 'ltr'}>
-      <header className="relative z-20 border-b border-[#fcca66]/20 bg-[#081320]/90 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-2">
+      <header className="relative z-30 border-b border-[#fcca66]/20 bg-[#081320]/90 backdrop-blur-md">
+        <div className="max-w-6xl mx-auto px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
             <button
               onClick={() => { playSound('click'); navigate('/'); }}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold cursor-pointer shrink-0"
             >
               <Icon name={isAr ? 'arrow_forward' : 'arrow_back'} size={16} />
               <span className="hidden sm:inline">{isAr ? 'البوابة' : 'Portal'}</span>
             </button>
-            <div className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#fcca66] to-[#d97706] text-[#1c1404] flex items-center justify-center shadow-lg">
-                <Icon name="sailing" size={20} />
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#fcca66] to-[#d97706] text-[#1c1404] flex items-center justify-center shadow-lg shrink-0">
+                <Icon name="sailing" size={18} />
               </div>
-              <div>
-                <h1 className="font-display font-extrabold text-sm sm:text-base leading-none text-[#fcca66]">
+              <div className="min-w-0">
+                <h1 className="font-display font-extrabold text-sm sm:text-base leading-none text-[#fcca66] truncate">
                   {isAr ? 'متزلّج الكثبان' : 'Sand Skimmer'}
                 </h1>
-                <p className="text-[11px] text-white/70 mt-0.5">
+                <p className="text-[10px] sm:text-[11px] text-white/70 mt-0.5 truncate">
                   {isOpenWorld
                     ? isAr ? `العالم المفتوح · ${BIOMES[hud.zone].nameAr}` : `Open World · ${BIOMES[hud.zone].nameEn}`
                     : isAr ? `المرحلة ${lvl.id} · ${lvl.titleAr}` : `Stage ${lvl.id} · ${lvl.titleEn}`}
@@ -1103,7 +1104,7 @@ export const SandSkimmer: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="hidden md:flex items-center gap-2 flex-wrap">
             {progress.openWorldUnlocked && (
               <button
                 onClick={() => { playSound('click'); resetStage(levelIdx, !isOpenWorld); }}
@@ -1125,10 +1126,58 @@ export const SandSkimmer: React.FC = () => {
               {isAr ? 'EN' : 'عربي'}
             </button>
           </div>
+
+          <MobileMenuDropdown
+            ariaLabel={isAr ? 'قائمة الخيارات' : 'Options Menu'}
+            buttonClassName="bg-white/10 hover:bg-white/20 border-[#fcca66]/35 text-[#fcca66]"
+            panelClassName="bg-[#0e2236]/95 border-[#fcca66]/45 text-white"
+          >
+            {(close) => (
+              <div className="space-y-2">
+                {progress.openWorldUnlocked && (
+                  <button
+                    onClick={() => { playSound('click'); resetStage(levelIdx, !isOpenWorld); close(); }}
+                    className="w-full px-3 py-2.5 rounded-xl bg-gradient-to-r from-[#2dd4bf] to-[#fcca66] text-[#08222a] text-xs font-extrabold cursor-pointer"
+                  >
+                    {isOpenWorld ? (isAr ? 'المراحل' : 'Stages') : (isAr ? 'العالم المفتوح' : 'Open World')}
+                  </button>
+                )}
+                <button
+                  onClick={() => { playSound('click'); setMode('levels'); close(); }}
+                  className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#fcca66]/20 border border-[#fcca66]/40 text-[#fcca66] text-xs font-bold cursor-pointer"
+                >
+                  <Icon name="layers" size={16} />
+                  <span>{isAr ? `المراحل (${clearedCount}/12)` : `Stages (${clearedCount}/12)`}</span>
+                </button>
+                <button
+                  onClick={() => { playSound('click'); resetStage(levelIdx, isOpenWorld); close(); }}
+                  className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold cursor-pointer"
+                >
+                  <Icon name="restart_alt" size={16} />
+                  <span>{isAr ? 'إعادة المرحلة' : 'Reset Stage'}</span>
+                </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    onClick={() => { toggleSound(); playSound('click'); }}
+                    className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold cursor-pointer"
+                  >
+                    <Icon name={soundEnabled ? 'volume_up' : 'volume_off'} size={15} />
+                    <span>{soundEnabled ? (isAr ? 'الصوت' : 'Sound') : (isAr ? 'مكتوم' : 'Muted')}</span>
+                  </button>
+                  <button
+                    onClick={() => { toggleLang(); close(); }}
+                    className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold cursor-pointer"
+                  >
+                    <span>{isAr ? 'EN' : 'عربي'}</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </MobileMenuDropdown>
         </div>
       </header>
 
-      <main className="flex-1 flex flex-col items-center justify-center p-3 sm:p-5 gap-3">
+      <main className="flex-1 flex flex-col items-center justify-start md:justify-center p-2.5 sm:p-5 gap-2.5 sm:gap-3">
         <div className="w-full max-w-[960px] flex items-center justify-between gap-2 text-xs font-bold flex-wrap">
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1 text-rose-400">
@@ -1209,14 +1258,15 @@ export const SandSkimmer: React.FC = () => {
           )}
         </div>
 
-        {/* Touch controls (always LTR) */}
+        {/* Touch controls (single horizontal row, always LTR) */}
         <div className="w-full max-w-[960px] flex items-center justify-between gap-2" dir="ltr">
           <div className="flex items-center gap-2">
             <button
               onPointerDown={() => { inputRef.current.left = true; }}
               onPointerUp={() => { inputRef.current.left = false; }}
               onPointerLeave={() => { inputRef.current.left = false; }}
-              className="w-12 h-12 rounded-xl bg-white/10 active:bg-white/25 border border-white/15 flex items-center justify-center cursor-pointer"
+              onPointerCancel={() => { inputRef.current.left = false; }}
+              className="w-13 h-12 rounded-2xl bg-white/15 active:bg-white/25 border border-white/20 flex items-center justify-center cursor-pointer touch-none select-none"
             >
               <Icon name="arrow_back" size={22} />
             </button>
@@ -1224,26 +1274,29 @@ export const SandSkimmer: React.FC = () => {
               onPointerDown={() => { inputRef.current.right = true; }}
               onPointerUp={() => { inputRef.current.right = false; }}
               onPointerLeave={() => { inputRef.current.right = false; }}
-              className="w-12 h-12 rounded-xl bg-white/10 active:bg-white/25 border border-white/15 flex items-center justify-center cursor-pointer"
+              onPointerCancel={() => { inputRef.current.right = false; }}
+              className="w-13 h-12 rounded-2xl bg-white/15 active:bg-white/25 border border-white/20 flex items-center justify-center cursor-pointer touch-none select-none"
             >
               <Icon name="arrow_forward" size={22} />
             </button>
           </div>
-          <p className="hidden sm:block text-xs text-white/60">
+          <p className="hidden md:block text-xs text-white/60" dir={isAr ? 'rtl' : 'ltr'}>
             {isAr ? '← / → للحركة · Space قفز مزدوج · Shift اندفاع وتحطيم الصناديق' : '← / → Move · Space Double Jump · Shift Whirl-Dash & Smash'}
           </p>
-          <div className="flex items-center gap-2">
-            <button
-              onPointerDown={() => { inputRef.current.dash = true; }}
-              className="px-4 h-12 rounded-xl bg-[#2dd4bf]/20 border border-[#2dd4bf]/50 text-[#5eead4] text-xs font-extrabold cursor-pointer"
-            >
-              {isAr ? 'اندفاع' : 'Dash'}
-            </button>
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               onPointerDown={() => { inputRef.current.jump = true; }}
-              className="px-5 h-12 rounded-xl bg-[#fcca66]/20 border border-[#fcca66]/55 text-[#fde047] text-xs font-extrabold cursor-pointer"
+              className="px-4 sm:px-5 h-12 rounded-2xl bg-[#fcca66]/20 border border-[#fcca66]/55 text-[#fde047] text-xs sm:text-sm font-extrabold flex items-center gap-1 cursor-pointer touch-none select-none"
             >
-              {isAr ? 'قفز' : 'Jump'}
+              <Icon name="arrow_upward" size={17} />
+              <span>{isAr ? 'قفز' : 'Jump'}</span>
+            </button>
+            <button
+              onPointerDown={() => { inputRef.current.dash = true; }}
+              className="px-4 sm:px-5 h-12 rounded-2xl bg-[#2dd4bf]/20 border border-[#2dd4bf]/50 text-[#5eead4] text-xs sm:text-sm font-extrabold flex items-center gap-1 cursor-pointer touch-none select-none"
+            >
+              <Icon name="bolt" size={17} />
+              <span>{isAr ? 'اندفاع' : 'Dash'}</span>
             </button>
           </div>
         </div>
