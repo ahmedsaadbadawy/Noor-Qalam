@@ -2,6 +2,9 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useApp } from '../context/AppContext';
 import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
+import { IslamicFactPopup } from '../components/IslamicFactPopup';
+import { IslamicFact, getNextIslamicFact } from '../data/islamicFacts';
+import { computeNextRockSpawnX } from '../utils/desertSpacing';
 
 type SkyMode = 'auto' | 'dawn' | 'day' | 'sunset' | 'night';
 type BiomeMode = 'auto' | 'oasis' | 'petra' | 'caravan';
@@ -223,6 +226,7 @@ export const DesertRun: React.FC = () => {
   const [hudMultiplier, setHudMultiplier] = useState(1);
   const [hudStage, setHudStage] = useState(1);
   const [stageBanner, setStageBanner] = useState<string | null>(null);
+  const [activeFact, setActiveFact] = useState<IslamicFact | null>(null);
 
   const skyModeRef = useRef<SkyMode>(skyMode);
   const biomeModeRef = useRef<BiomeMode>(biomeMode);
@@ -298,7 +302,7 @@ export const DesertRun: React.FC = () => {
     ] as WindGate[],
     rocks: [
       { x: 780, w: 38, h: 34, kind: 'rock' },
-      { x: 1120, w: 30, h: 48, kind: 'stele' },
+      { x: 1320, w: 30, h: 48, kind: 'stele' },
     ] as Rock[],
     particles: [] as Particle[],
     rings: [] as Ring[],
@@ -405,7 +409,7 @@ export const DesertRun: React.FC = () => {
     s.gates = [{ x: 1520, triggered: false }];
     s.rocks = [
       { x: 780, w: 38, h: 34, kind: 'rock' },
-      { x: 1120, w: 30, h: 48, kind: 'stele' },
+      { x: 1320, w: 30, h: 48, kind: 'stele' },
     ];
     s.particles = [];
     s.rings = [];
@@ -733,6 +737,9 @@ export const DesertRun: React.FC = () => {
             );
           }
           playSound('success');
+          pausedRef.current = true;
+          setPaused(true);
+          setActiveFact(getNextIslamicFact());
         }
 
         if (autoRampRef.current) {
@@ -874,14 +881,19 @@ export const DesertRun: React.FC = () => {
           }
         });
 
-        // Rocks & Steles
-        s.rocks.forEach((r) => {
+        // Rocks & Steles (guaranteed fair, speed-scaled horizontal gap)
+        const respawnRock = (rock: Rock, rockIdx: number) => {
+          const otherXs = s.rocks.filter((_, i) => i !== rockIdx).map((o) => o.x);
+          rock.x = computeNextRockSpawnX(otherXs, W, moveSpeed);
+          rock.kind = Math.random() > 0.5 ? 'rock' : 'stele';
+          rock.h = rock.kind === 'stele' ? 48 : 32;
+          rock.w = rock.kind === 'stele' ? 28 : 40;
+        };
+
+        s.rocks.forEach((r, idx) => {
           r.x -= moveSpeed;
           if (r.x < -80) {
-            r.x = W + 180 + Math.random() * 320;
-            r.kind = Math.random() > 0.5 ? 'rock' : 'stele';
-            r.h = r.kind === 'stele' ? 48 : 32;
-            r.w = r.kind === 'stele' ? 28 : 40;
+            respawnRock(r, idx);
           }
           const dx = Math.abs(s.player.x - r.x);
           const hitY = s.player.y + 52 > GROUND_Y - r.h;
@@ -889,7 +901,7 @@ export const DesertRun: React.FC = () => {
             if (s.player.dashTimer > 0) {
               const pts = 80 * scoreMult;
               s.score += pts;
-              r.x = -90;
+              respawnRock(r, idx);
               playSound('coin');
               s.popups.push({
                 x: s.player.x + 30,
@@ -917,7 +929,7 @@ export const DesertRun: React.FC = () => {
               s.rampBonus = Math.max(0, s.rampBonus - 0.12);
               s.player.vy = -8;
               s.player.onGround = false;
-              r.x = -90;
+              respawnRock(r, idx);
             }
           }
         });
@@ -1561,6 +1573,15 @@ export const DesertRun: React.FC = () => {
             : `Space Double Jump · Shift Dash & Smash · P Pause · [ / ] Speed · ${palette.labelEn}`}
         </p>
       </main>
+      <IslamicFactPopup
+        fact={activeFact}
+        lang={lang}
+        onClose={() => {
+          setActiveFact(null);
+          pausedRef.current = false;
+          setPaused(false);
+        }}
+      />
     </div>
   );
 };

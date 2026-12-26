@@ -2,17 +2,20 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
+import { useIslamicFactPopup } from '../components/IslamicFactPopup';
 
 const CW = 960;
 const CH = 540;
 const GRAVITY = 1520;
-const MOVE_ACCEL = 2400;
-const MAX_SPEED = 330;
-const JUMP_VEL = 595;
-const SLAM_VEL = 880;
-const DASH_SPEED = 640;
+const MOVE_ACCEL = 2450;
+const MAX_SPEED = 345;
+const JUMP_VEL = 600;
+const SLAM_VEL = 900;
+const DASH_SPEED = 660;
 const DASH_DURATION = 0.18;
-const DASH_COOLDOWN = 0.85;
+const DASH_COOLDOWN = 0.8;
+
+const WORLD_W = 3600;
 
 type OasisBiomeKey = 'terrace' | 'well' | 'court';
 
@@ -20,39 +23,51 @@ interface BiomeTheme {
   nameAr: string;
   nameEn: string;
   skyTop: string;
+  skyMid: string;
   skyBottom: string;
-  hill: string;
+  dune: string;
   platBody: string;
+  platRim: string;
   platTop: string;
+  water: string;
 }
 
 const BIOMES: Record<OasisBiomeKey, BiomeTheme> = {
   terrace: {
     nameAr: 'شرفة الواحة',
     nameEn: 'Oasis Terrace',
-    skyTop: '#064e3b',
-    skyBottom: '#115e59',
-    hill: '#042f2e',
-    platBody: '#134e4a',
+    skyTop: '#052925',
+    skyMid: '#0b5145',
+    skyBottom: '#1c7c6d',
+    dune: '#04221e',
+    platBody: '#16453e',
+    platRim: '#0f302b',
     platTop: '#5eead4',
+    water: '#0e7490',
   },
   well: {
     nameAr: 'بئر الياقوت',
     nameEn: 'Sapphire Well',
-    skyTop: '#0c2340',
-    skyBottom: '#1d4e89',
-    hill: '#08182e',
-    platBody: '#1e3a5f',
+    skyTop: '#091b36',
+    skyMid: '#133e70',
+    skyBottom: '#1d6f9e',
+    dune: '#071429',
+    platBody: '#173659',
+    platRim: '#0f253d',
     platTop: '#7dd3fc',
+    water: '#0369a1',
   },
   court: {
     nameAr: 'الصحن الذهبي',
     nameEn: 'Golden Court',
-    skyTop: '#3b1c32',
-    skyBottom: '#9a3412',
-    hill: '#271221',
-    platBody: '#5b2140',
+    skyTop: '#291026',
+    skyMid: '#6e283b',
+    skyBottom: '#b45309',
+    dune: '#1d0b1a',
+    platBody: '#521e33',
+    platRim: '#33111f',
     platTop: '#fde047',
+    water: '#9a3412',
   },
 };
 
@@ -79,9 +94,9 @@ const BOUNCER_LEVELS: BouncerLevel[] = [
     spawn: { x: 90, y: 410 }, crown: { x: 480, y: 120 },
     platforms: [
       { x: 0, y: 470, w: 960, h: 70 },
-      { x: 140, y: 345, w: 200, h: 24 },
-      { x: 620, y: 345, w: 200, h: 24 },
-      { x: 370, y: 215, w: 220, h: 24 },
+      { x: 140, y: 345, w: 200, h: 26 },
+      { x: 620, y: 345, w: 200, h: 26 },
+      { x: 370, y: 215, w: 220, h: 26 },
     ],
     beacons: [{ x: 240, y: 315 }, { x: 720, y: 315 }, { x: 480, y: 440 }],
     gems: [{ x: 190, y: 300 }, { x: 770, y: 300 }, { x: 420, y: 170 }, { x: 540, y: 170 }],
@@ -93,9 +108,9 @@ const BOUNCER_LEVELS: BouncerLevel[] = [
     spawn: { x: 480, y: 410 }, crown: { x: 480, y: 110 },
     platforms: [
       { x: 0, y: 470, w: 960, h: 70 },
-      { x: 80, y: 365, w: 120, h: 22, bounce: true },
-      { x: 760, y: 365, w: 120, h: 22, bounce: true },
-      { x: 270, y: 240, w: 420, h: 24 },
+      { x: 80, y: 365, w: 120, h: 24, bounce: true },
+      { x: 760, y: 365, w: 120, h: 24, bounce: true },
+      { x: 270, y: 240, w: 420, h: 26 },
     ],
     beacons: [{ x: 140, y: 440 }, { x: 820, y: 440 }, { x: 340, y: 210 }, { x: 620, y: 210 }],
     gems: [{ x: 140, y: 220 }, { x: 820, y: 220 }, { x: 480, y: 195 }, { x: 310, y: 420 }, { x: 650, y: 420 }],
@@ -107,10 +122,10 @@ const BOUNCER_LEVELS: BouncerLevel[] = [
     spawn: { x: 75, y: 410 }, crown: { x: 870, y: 110 },
     platforms: [
       { x: 0, y: 470, w: 960, h: 70 },
-      { x: 170, y: 365, w: 160, h: 22, moveX: 60, speed: 1.6 },
-      { x: 440, y: 275, w: 160, h: 22, bounce: true },
-      { x: 740, y: 195, w: 200, h: 24 },
-      { x: 40, y: 210, w: 190, h: 24 },
+      { x: 170, y: 365, w: 160, h: 24, moveX: 60, speed: 1.6 },
+      { x: 440, y: 275, w: 160, h: 24, bounce: true },
+      { x: 740, y: 195, w: 200, h: 26 },
+      { x: 40, y: 210, w: 190, h: 26 },
     ],
     beacons: [{ x: 135, y: 180 }, { x: 320, y: 440 }, { x: 650, y: 440 }, { x: 800, y: 165 }],
     gems: [{ x: 250, y: 320 }, { x: 520, y: 160 }, { x: 480, y: 420 }, { x: 80, y: 160 }],
@@ -122,11 +137,11 @@ const BOUNCER_LEVELS: BouncerLevel[] = [
     spawn: { x: 480, y: 160 }, crown: { x: 480, y: 400 },
     platforms: [
       { x: 0, y: 470, w: 960, h: 70 },
-      { x: 390, y: 210, w: 180, h: 24 },
-      { x: 110, y: 325, w: 170, h: 24 },
-      { x: 680, y: 325, w: 170, h: 24 },
-      { x: 295, y: 410, w: 95, h: 22, bounce: true },
-      { x: 570, y: 410, w: 95, h: 22, bounce: true },
+      { x: 390, y: 210, w: 180, h: 26 },
+      { x: 110, y: 325, w: 170, h: 26 },
+      { x: 680, y: 325, w: 170, h: 26 },
+      { x: 295, y: 410, w: 95, h: 24, bounce: true },
+      { x: 570, y: 410, w: 95, h: 24, bounce: true },
     ],
     beacons: [{ x: 195, y: 295 }, { x: 765, y: 295 }, { x: 120, y: 440 }, { x: 840, y: 440 }],
     gems: [{ x: 195, y: 245 }, { x: 765, y: 245 }, { x: 342, y: 280 }, { x: 618, y: 280 }],
@@ -138,12 +153,12 @@ const BOUNCER_LEVELS: BouncerLevel[] = [
     spawn: { x: 80, y: 410 }, crown: { x: 480, y: 95 },
     platforms: [
       { x: 0, y: 470, w: 960, h: 70 },
-      { x: 200, y: 380, w: 100, h: 22, bounce: true },
-      { x: 660, y: 380, w: 100, h: 22, bounce: true },
-      { x: 340, y: 285, w: 280, h: 24 },
-      { x: 50, y: 190, w: 170, h: 24 },
-      { x: 740, y: 190, w: 170, h: 24 },
-      { x: 390, y: 155, w: 180, h: 24 },
+      { x: 200, y: 380, w: 100, h: 24, bounce: true },
+      { x: 660, y: 380, w: 100, h: 24, bounce: true },
+      { x: 340, y: 285, w: 280, h: 26 },
+      { x: 50, y: 190, w: 170, h: 26 },
+      { x: 740, y: 190, w: 170, h: 26 },
+      { x: 390, y: 155, w: 180, h: 26 },
     ],
     beacons: [{ x: 135, y: 160 }, { x: 825, y: 160 }, { x: 480, y: 255 }, { x: 260, y: 440 }, { x: 700, y: 440 }],
     gems: [{ x: 250, y: 260 }, { x: 710, y: 260 }, { x: 480, y: 420 }, { x: 135, y: 120 }, { x: 825, y: 120 }],
@@ -157,11 +172,11 @@ const BOUNCER_LEVELS: BouncerLevel[] = [
       { x: 0, y: 470, w: 290, h: 70 },
       { x: 370, y: 470, w: 220, h: 70 },
       { x: 670, y: 470, w: 290, h: 70 },
-      { x: 270, y: 345, w: 110, h: 22, bounce: true },
-      { x: 580, y: 345, w: 110, h: 22, bounce: true },
-      { x: 380, y: 215, w: 200, h: 22, moveX: 80, speed: 1.9 },
-      { x: 760, y: 185, w: 180, h: 24 },
-      { x: 20, y: 205, w: 170, h: 24 },
+      { x: 270, y: 345, w: 110, h: 24, bounce: true },
+      { x: 580, y: 345, w: 110, h: 24, bounce: true },
+      { x: 380, y: 215, w: 200, h: 24, moveX: 80, speed: 1.9 },
+      { x: 760, y: 185, w: 180, h: 26 },
+      { x: 20, y: 205, w: 170, h: 26 },
     ],
     beacons: [{ x: 105, y: 175 }, { x: 480, y: 440 }, { x: 810, y: 440 }, { x: 820, y: 155 }],
     gems: [{ x: 325, y: 230 }, { x: 635, y: 230 }, { x: 480, y: 170 }, { x: 170, y: 425 }],
@@ -173,12 +188,12 @@ const BOUNCER_LEVELS: BouncerLevel[] = [
     spawn: { x: 80, y: 410 }, crown: { x: 480, y: 95 },
     platforms: [
       { x: 0, y: 470, w: 960, h: 70 },
-      { x: 150, y: 350, w: 150, h: 22, moveX: 70, speed: 2.0 },
-      { x: 660, y: 350, w: 150, h: 22, moveX: -70, speed: 2.0 },
-      { x: 415, y: 300, w: 130, h: 22, bounce: true },
-      { x: 40, y: 190, w: 165, h: 24 },
-      { x: 755, y: 190, w: 165, h: 24 },
-      { x: 390, y: 155, w: 180, h: 24 },
+      { x: 150, y: 350, w: 150, h: 24, moveX: 70, speed: 2.0 },
+      { x: 660, y: 350, w: 150, h: 24, moveX: -70, speed: 2.0 },
+      { x: 415, y: 300, w: 130, h: 24, bounce: true },
+      { x: 40, y: 190, w: 165, h: 26 },
+      { x: 755, y: 190, w: 165, h: 26 },
+      { x: 390, y: 155, w: 180, h: 26 },
     ],
     beacons: [{ x: 120, y: 160 }, { x: 840, y: 160 }, { x: 210, y: 440 }, { x: 480, y: 440 }, { x: 750, y: 440 }],
     gems: [{ x: 225, y: 305 }, { x: 735, y: 305 }, { x: 480, y: 205 }, { x: 120, y: 120 }, { x: 840, y: 120 }],
@@ -190,11 +205,11 @@ const BOUNCER_LEVELS: BouncerLevel[] = [
     spawn: { x: 480, y: 410 }, crown: { x: 480, y: 95 },
     platforms: [
       { x: 0, y: 470, w: 960, h: 70 },
-      { x: 70, y: 385, w: 100, h: 22, bounce: true },
-      { x: 790, y: 385, w: 100, h: 22, bounce: true },
-      { x: 220, y: 265, w: 180, h: 24 },
-      { x: 560, y: 265, w: 180, h: 24 },
-      { x: 390, y: 155, w: 180, h: 24 },
+      { x: 70, y: 385, w: 100, h: 24, bounce: true },
+      { x: 790, y: 385, w: 100, h: 24, bounce: true },
+      { x: 220, y: 265, w: 180, h: 26 },
+      { x: 560, y: 265, w: 180, h: 26 },
+      { x: 390, y: 155, w: 180, h: 26 },
     ],
     beacons: [{ x: 120, y: 440 }, { x: 840, y: 440 }, { x: 310, y: 235 }, { x: 650, y: 235 }, { x: 480, y: 440 }],
     gems: [{ x: 120, y: 235 }, { x: 840, y: 235 }, { x: 310, y: 195 }, { x: 650, y: 195 }, { x: 480, y: 110 }],
@@ -206,11 +221,11 @@ const BOUNCER_LEVELS: BouncerLevel[] = [
     spawn: { x: 70, y: 140 }, crown: { x: 870, y: 115 },
     platforms: [
       { x: 0, y: 470, w: 960, h: 70 },
-      { x: 15, y: 205, w: 155, h: 24 },
-      { x: 790, y: 185, w: 155, h: 24 },
-      { x: 240, y: 315, w: 140, h: 22, moveX: 75, speed: 2.2 },
-      { x: 580, y: 315, w: 140, h: 22, moveX: -75, speed: 2.2 },
-      { x: 425, y: 405, w: 110, h: 22, bounce: true },
+      { x: 15, y: 205, w: 155, h: 26 },
+      { x: 790, y: 185, w: 155, h: 26 },
+      { x: 240, y: 315, w: 140, h: 24, moveX: 75, speed: 2.2 },
+      { x: 580, y: 315, w: 140, h: 24, moveX: -75, speed: 2.2 },
+      { x: 425, y: 405, w: 110, h: 24, bounce: true },
     ],
     beacons: [{ x: 155, y: 440 }, { x: 805, y: 440 }, { x: 480, y: 205 }, { x: 85, y: 175 }, { x: 840, y: 155 }],
     gems: [{ x: 310, y: 270 }, { x: 650, y: 270 }, { x: 480, y: 130 }, { x: 330, y: 420 }, { x: 630, y: 420 }],
@@ -222,12 +237,12 @@ const BOUNCER_LEVELS: BouncerLevel[] = [
     spawn: { x: 480, y: 220 }, crown: { x: 480, y: 90 },
     platforms: [
       { x: 0, y: 470, w: 960, h: 70 },
-      { x: 375, y: 275, w: 210, h: 24 },
-      { x: 110, y: 385, w: 110, h: 22, bounce: true },
-      { x: 740, y: 385, w: 110, h: 22, bounce: true },
-      { x: 25, y: 200, w: 165, h: 24 },
-      { x: 770, y: 200, w: 165, h: 24 },
-      { x: 390, y: 145, w: 180, h: 24 },
+      { x: 375, y: 275, w: 210, h: 26 },
+      { x: 110, y: 385, w: 110, h: 24, bounce: true },
+      { x: 740, y: 385, w: 110, h: 24, bounce: true },
+      { x: 25, y: 200, w: 165, h: 26 },
+      { x: 770, y: 200, w: 165, h: 26 },
+      { x: 390, y: 145, w: 180, h: 26 },
     ],
     beacons: [{ x: 105, y: 170 }, { x: 855, y: 170 }, { x: 290, y: 440 }, { x: 670, y: 440 }, { x: 480, y: 440 }],
     gems: [{ x: 165, y: 270 }, { x: 795, y: 270 }, { x: 480, y: 230 }, { x: 105, y: 120 }, { x: 855, y: 120 }],
@@ -239,12 +254,12 @@ const BOUNCER_LEVELS: BouncerLevel[] = [
     spawn: { x: 75, y: 410 }, crown: { x: 870, y: 105 },
     platforms: [
       { x: 0, y: 470, w: 960, h: 70 },
-      { x: 170, y: 390, w: 100, h: 22, bounce: true },
-      { x: 430, y: 315, w: 100, h: 22, bounce: true },
-      { x: 690, y: 390, w: 100, h: 22, bounce: true },
-      { x: 20, y: 195, w: 175, h: 24 },
-      { x: 365, y: 165, w: 230, h: 22, moveX: 70, speed: 2.3 },
-      { x: 765, y: 175, w: 175, h: 24 },
+      { x: 170, y: 390, w: 100, h: 24, bounce: true },
+      { x: 430, y: 315, w: 100, h: 24, bounce: true },
+      { x: 690, y: 390, w: 100, h: 24, bounce: true },
+      { x: 20, y: 195, w: 175, h: 26 },
+      { x: 365, y: 165, w: 230, h: 24, moveX: 70, speed: 2.3 },
+      { x: 765, y: 175, w: 175, h: 26 },
     ],
     beacons: [{ x: 105, y: 165 }, { x: 480, y: 440 }, { x: 840, y: 145 }, { x: 295, y: 440 }, { x: 665, y: 440 }],
     gems: [{ x: 220, y: 255 }, { x: 480, y: 120 }, { x: 740, y: 255 }, { x: 105, y: 125 }, { x: 840, y: 110 }],
@@ -256,12 +271,12 @@ const BOUNCER_LEVELS: BouncerLevel[] = [
     spawn: { x: 480, y: 410 }, crown: { x: 480, y: 88 },
     platforms: [
       { x: 0, y: 470, w: 960, h: 70 },
-      { x: 140, y: 375, w: 160, h: 22, moveX: 55, speed: 2.4 },
-      { x: 660, y: 375, w: 160, h: 22, moveX: -55, speed: 2.4 },
-      { x: 420, y: 350, w: 120, h: 22, bounce: true },
-      { x: 20, y: 205, w: 170, h: 24 },
-      { x: 770, y: 205, w: 170, h: 24 },
-      { x: 390, y: 150, w: 180, h: 24 },
+      { x: 140, y: 375, w: 160, h: 24, moveX: 55, speed: 2.4 },
+      { x: 660, y: 375, w: 160, h: 24, moveX: -55, speed: 2.4 },
+      { x: 420, y: 350, w: 120, h: 24, bounce: true },
+      { x: 20, y: 205, w: 170, h: 26 },
+      { x: 770, y: 205, w: 170, h: 26 },
+      { x: 390, y: 150, w: 180, h: 26 },
     ],
     beacons: [{ x: 105, y: 175 }, { x: 855, y: 175 }, { x: 100, y: 440 }, { x: 860, y: 440 }, { x: 480, y: 440 }, { x: 480, y: 120 }],
     gems: [{ x: 220, y: 310 }, { x: 740, y: 310 }, { x: 480, y: 230 }, { x: 105, y: 130 }, { x: 855, y: 130 }],
@@ -273,13 +288,13 @@ const BOUNCER_LEVELS: BouncerLevel[] = [
     spawn: { x: 85, y: 410 }, crown: { x: 875, y: 405 },
     platforms: [
       { x: 0, y: 470, w: 960, h: 70 },
-      { x: 130, y: 390, w: 95, h: 22, bounce: true },
-      { x: 330, y: 390, w: 95, h: 22, bounce: true },
-      { x: 535, y: 390, w: 95, h: 22, bounce: true },
-      { x: 735, y: 390, w: 95, h: 22, bounce: true },
-      { x: 190, y: 215, w: 190, h: 24 },
-      { x: 580, y: 215, w: 190, h: 24 },
-      { x: 390, y: 125, w: 180, h: 24 },
+      { x: 130, y: 390, w: 95, h: 24, bounce: true },
+      { x: 330, y: 390, w: 95, h: 24, bounce: true },
+      { x: 535, y: 390, w: 95, h: 24, bounce: true },
+      { x: 735, y: 390, w: 95, h: 24, bounce: true },
+      { x: 190, y: 215, w: 190, h: 26 },
+      { x: 580, y: 215, w: 190, h: 26 },
+      { x: 390, y: 125, w: 180, h: 26 },
     ],
     beacons: [{ x: 285, y: 185 }, { x: 675, y: 185 }, { x: 480, y: 95 }, { x: 260, y: 440 }, { x: 480, y: 440 }, { x: 700, y: 440 }],
     gems: [{ x: 175, y: 290 }, { x: 375, y: 290 }, { x: 580, y: 290 }, { x: 780, y: 290 }, { x: 480, y: 210 }],
@@ -291,13 +306,13 @@ const BOUNCER_LEVELS: BouncerLevel[] = [
     spawn: { x: 480, y: 410 }, crown: { x: 480, y: 95 },
     platforms: [
       { x: 0, y: 470, w: 960, h: 70 },
-      { x: 75, y: 375, w: 105, h: 22, bounce: true },
-      { x: 780, y: 375, w: 105, h: 22, bounce: true },
-      { x: 250, y: 315, w: 150, h: 22, moveX: 55, speed: 2.5 },
-      { x: 560, y: 315, w: 150, h: 22, moveX: -55, speed: 2.5 },
-      { x: 35, y: 185, w: 165, h: 24 },
-      { x: 760, y: 185, w: 165, h: 24 },
-      { x: 385, y: 160, w: 190, h: 24 },
+      { x: 75, y: 375, w: 105, h: 24, bounce: true },
+      { x: 780, y: 375, w: 105, h: 24, bounce: true },
+      { x: 250, y: 315, w: 150, h: 24, moveX: 55, speed: 2.5 },
+      { x: 560, y: 315, w: 150, h: 24, moveX: -55, speed: 2.5 },
+      { x: 35, y: 185, w: 165, h: 26 },
+      { x: 760, y: 185, w: 165, h: 26 },
+      { x: 385, y: 160, w: 190, h: 26 },
     ],
     beacons: [{ x: 115, y: 155 }, { x: 845, y: 155 }, { x: 245, y: 440 }, { x: 715, y: 440 }, { x: 480, y: 440 }, { x: 480, y: 130 }],
     gems: [{ x: 125, y: 245 }, { x: 835, y: 245 }, { x: 325, y: 265 }, { x: 635, y: 265 }, { x: 480, y: 225 }],
@@ -309,14 +324,14 @@ const BOUNCER_LEVELS: BouncerLevel[] = [
     spawn: { x: 80, y: 410 }, crown: { x: 480, y: 85 },
     platforms: [
       { x: 0, y: 470, w: 960, h: 70 },
-      { x: 155, y: 390, w: 95, h: 22, bounce: true },
-      { x: 710, y: 390, w: 95, h: 22, bounce: true },
-      { x: 365, y: 340, w: 230, h: 22, moveX: 85, speed: 2.6 },
-      { x: 25, y: 205, w: 165, h: 24 },
-      { x: 770, y: 205, w: 165, h: 24 },
-      { x: 385, y: 145, w: 190, h: 24 },
-      { x: 245, y: 255, w: 95, h: 22, bounce: true },
-      { x: 620, y: 255, w: 95, h: 22, bounce: true },
+      { x: 155, y: 390, w: 95, h: 24, bounce: true },
+      { x: 710, y: 390, w: 95, h: 24, bounce: true },
+      { x: 365, y: 340, w: 230, h: 24, moveX: 85, speed: 2.6 },
+      { x: 25, y: 205, w: 165, h: 26 },
+      { x: 770, y: 205, w: 165, h: 26 },
+      { x: 385, y: 145, w: 190, h: 26 },
+      { x: 245, y: 255, w: 95, h: 24, bounce: true },
+      { x: 620, y: 255, w: 95, h: 24, bounce: true },
     ],
     beacons: [{ x: 105, y: 175 }, { x: 855, y: 175 }, { x: 280, y: 440 }, { x: 680, y: 440 }, { x: 480, y: 440 }, { x: 480, y: 115 }],
     gems: [{ x: 202, y: 270 }, { x: 758, y: 270 }, { x: 292, y: 150 }, { x: 668, y: 150 }, { x: 480, y: 280 }, { x: 105, y: 120 }],
@@ -330,6 +345,47 @@ const BOUNCER_LEVELS: BouncerLevel[] = [
   },
 ];
 
+// Open World data uniting Terrace (0..1200), Well (1200..2400), Golden Court (2400..3600)
+const OW_PLATFORMS: PlatformDef[] = [
+  { x: 0, y: 470, w: WORLD_W, h: 70 },
+  { x: 220, y: 345, w: 200, h: 26 },
+  { x: 560, y: 265, w: 120, h: 24, bounce: true },
+  { x: 800, y: 195, w: 220, h: 26 },
+  { x: 1280, y: 340, w: 210, h: 26 },
+  { x: 1620, y: 380, w: 110, h: 24, bounce: true },
+  { x: 1840, y: 245, w: 230, h: 26 },
+  { x: 2180, y: 330, w: 140, h: 24, moveX: 60, speed: 1.8 },
+  { x: 2540, y: 350, w: 200, h: 26 },
+  { x: 2860, y: 375, w: 110, h: 24, bounce: true },
+  { x: 3060, y: 225, w: 240, h: 26 },
+  { x: 3360, y: 340, w: 180, h: 26 },
+];
+
+const OW_BEACONS: Array<{ x: number; y: number; nameAr: string; nameEn: string }> = [
+  { x: 320, y: 315, nameAr: 'منارة الشرفة', nameEn: 'Terrace Beacon' },
+  { x: 910, y: 165, nameAr: 'برج النخيل', nameEn: 'Palm Spire' },
+  { x: 1385, y: 310, nameAr: 'بئر الياقوت', nameEn: 'Sapphire Well' },
+  { x: 1955, y: 215, nameAr: 'قوس الماء', nameEn: 'Aqueduct Arch' },
+  { x: 2640, y: 320, nameAr: 'بوابة الذهب', nameEn: 'Golden Gate' },
+  { x: 3180, y: 195, nameAr: 'عرش الواحة', nameEn: 'Oasis Crown' },
+];
+
+const OW_GEMS: Array<{ x: number; y: number }> = [
+  { x: 180, y: 420 }, { x: 420, y: 240 }, { x: 620, y: 150 }, { x: 750, y: 420 }, { x: 1080, y: 320 },
+  { x: 1190, y: 420 }, { x: 1480, y: 220 }, { x: 1675, y: 250 }, { x: 1890, y: 420 }, { x: 2040, y: 180 },
+  { x: 2250, y: 260 }, { x: 2430, y: 420 }, { x: 2740, y: 210 }, { x: 2915, y: 240 }, { x: 3120, y: 420 },
+  { x: 3280, y: 160 }, { x: 3450, y: 280 }, { x: 3510, y: 420 },
+];
+
+const OW_SPARKS: SparkDef[] = [
+  { x: 460, y: 444, range: 130, speed: 95 },
+  { x: 960, y: 444, range: 150, speed: 110 },
+  { x: 1540, y: 444, range: 140, speed: 115 },
+  { x: 2080, y: 444, range: 160, speed: 120 },
+  { x: 2700, y: 444, range: 150, speed: 125 },
+  { x: 3260, y: 444, range: 170, speed: 135 },
+];
+
 interface Particle { x: number; y: number; vx: number; vy: number; life: number; maxLife: number; color: string; size: number }
 interface Wave { x: number; y: number; r: number; maxR: number; life: number; color: string }
 interface FloatingText { x: number; y: number; text: string; life: number; color: string }
@@ -339,6 +395,9 @@ const STORAGE_KEY = 'noor_oasis_bouncer_v1';
 interface BouncerProgress {
   stars: Record<number, number>;
   bestScore: Record<number, number>;
+  openWorldUnlocked?: boolean;
+  owBeacons?: number[];
+  owGems?: number[];
 }
 
 function loadProgress(): BouncerProgress {
@@ -351,41 +410,123 @@ function loadProgress(): BouncerProgress {
   } catch {
     // ignore
   }
-  return { stars: {}, bestScore: {} };
+  return { stars: {}, bestScore: {}, openWorldUnlocked: false, owBeacons: [], owGems: [] };
+}
+
+function getWorldBiome(x: number): OasisBiomeKey {
+  if (x < 1200) return 'terrace';
+  if (x < 2400) return 'well';
+  return 'court';
+}
+
+// High-craft faceted Emerald Astrolabe Orb hero (no cartoon eyes, pure jeweled magic!)
+function drawEmeraldHero(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  sx: number,
+  sy: number,
+  t: number,
+  slamming: boolean,
+  dashing: boolean
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(sx, sy);
+
+  const glowR = slamming ? 82 : dashing ? 70 : 54;
+  const aura = ctx.createRadialGradient(0, 0, 6, 0, 0, glowR);
+  aura.addColorStop(0, slamming ? 'rgba(253,224,71,0.9)' : 'rgba(52,211,153,0.62)');
+  aura.addColorStop(0.55, slamming ? 'rgba(245,158,11,0.28)' : 'rgba(20,184,166,0.18)');
+  aura.addColorStop(1, 'rgba(20,184,166,0)');
+  ctx.fillStyle = aura;
+  ctx.beginPath(); ctx.arc(0, 0, glowR, 0, Math.PI * 2); ctx.fill();
+
+  // Outer engraved golden astrolabe ring 1
+  ctx.save();
+  ctx.rotate(t * 2.1);
+  ctx.strokeStyle = '#d97706';
+  ctx.lineWidth = 4.5;
+  ctx.beginPath(); ctx.ellipse(0, 0, 32, 13, 0.35, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = '#fef08a';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.ellipse(0, 0, 32, 13, 0.35, 0, Math.PI * 2); ctx.stroke();
+  // Orbiting diamond node
+  ctx.fillStyle = '#fffbeb';
+  ctx.beginPath(); ctx.arc(30, 8, 3.2, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // Counter-rotating golden astrolabe ring 2
+  ctx.save();
+  ctx.rotate(-t * 2.9);
+  ctx.strokeStyle = '#b45309';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.ellipse(0, 0, 29, 11, -0.55, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = '#fde047';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.ellipse(0, 0, 29, 11, -0.55, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#5eead4';
+  ctx.beginPath(); ctx.arc(-26, 9, 2.8, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // Faceted emerald core sphere
+  const og = ctx.createRadialGradient(-7, -9, 2, 0, 0, 22);
+  og.addColorStop(0, '#ecfdf5');
+  og.addColorStop(0.3, '#5eead4');
+  og.addColorStop(0.68, '#059669');
+  og.addColorStop(1, '#022c22');
+  ctx.fillStyle = og;
+  ctx.strokeStyle = slamming ? '#fde047' : '#a7f3d0';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // Inner crystal facet geometry
+  ctx.strokeStyle = 'rgba(236,253,245,0.58)';
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.moveTo(0, -19); ctx.lineTo(14, -4); ctx.lineTo(0, 19); ctx.lineTo(-14, -4); ctx.closePath();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-19, 0); ctx.lineTo(19, 0);
+  ctx.moveTo(0, -19); ctx.lineTo(0, 19);
+  ctx.stroke();
+
+  // Bright core star spark
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.moveTo(0, -7); ctx.lineTo(2.4, -2.4); ctx.lineTo(7, 0); ctx.lineTo(2.4, 2.4);
+  ctx.lineTo(0, 7); ctx.lineTo(-2.4, 2.4); ctx.lineTo(-7, 0); ctx.lineTo(-2.4, -2.4);
+  ctx.closePath(); ctx.fill();
+
+  ctx.restore();
 }
 
 export const OasisBouncer: React.FC = () => {
   const { lang, toggleLang, soundEnabled, toggleSound, navigate, addXp } = useApp();
   const isAr = lang === 'ar';
+  const { triggerFact, factModal } = useIslamicFactPopup(lang);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [progress, setProgress] = useState<BouncerProgress>(loadProgress);
   const [levelIdx, setLevelIdx] = useState(0);
-  const [mode, setMode] = useState<'playing' | 'won' | 'lost' | 'levels'>('playing');
-  const [hud, setHud] = useState({ score: 0, hp: 3, beacons: 0, totalBeacons: 3, dashReady: 1, crownReady: false });
+  const [mode, setMode] = useState<'playing' | 'won' | 'lost' | 'levels' | 'openworld'>('playing');
+  const [hud, setHud] = useState({ score: 0, hp: 3, beacons: 0, totalBeacons: 3, dashReady: 1, crownReady: false, owBeacons: 0, owGems: 0 });
   const [earnedStars, setEarnedStars] = useState(0);
+  const [worldBanner, setWorldBanner] = useState<string | null>(null);
 
   const inputRef = useRef({ left: false, right: false, jumpQueued: false, slamQueued: false, dashQueued: false });
   const levelRef = useRef<BouncerLevel>(BOUNCER_LEVELS[0]);
   const modeRef = useRef(mode);
   modeRef.current = mode;
+  const lastBiomeRef = useRef<OasisBiomeKey>('terrace');
+  const triggerFactRef = useRef(triggerFact);
+  triggerFactRef.current = triggerFact;
 
   const gameRef = useRef({
-    px: 90, py: 410, vx: 0, vy: 0,
-    facing: 1,
-    onGround: false,
-    jumpsLeft: 2,
-    slamming: false,
-    hp: 3,
-    invuln: 0,
-    dashTimer: 0,
-    dashCooldown: 0,
-    squashX: 1, squashY: 1,
-    smileTimer: 0,
-    blinkTimer: 2.2,
-    time: 0,
-    shake: 0,
-    score: 0,
+    px: 90, py: 410, vx: 0, vy: 0, camX: 0,
+    facing: 1, onGround: false, jumpsLeft: 2, slamming: false,
+    hp: 3, invuln: 0, dashTimer: 0, dashCooldown: 0,
+    squashX: 1, squashY: 1, time: 0, shake: 0, score: 0,
     lit: [] as boolean[],
     gemsCollected: [] as boolean[],
     sparks: [] as Array<{ x: number; y: number; baseX: number; dir: number; range: number; speed: number; alive: boolean; respawn: number }>,
@@ -393,13 +534,16 @@ export const OasisBouncer: React.FC = () => {
     particles: [] as Particle[],
     waves: [] as Wave[],
     popups: [] as FloatingText[],
+    owBeaconsLit: [] as boolean[],
+    owGemsTaken: [] as boolean[],
+    owCompletedBonus: false,
   });
 
-  const spawnBurst = (x: number, y: number, color: string, count = 14) => {
+  const spawnBurst = (x: number, y: number, color: string, count = 16) => {
     const g = gameRef.current;
     for (let i = 0; i < count; i++) {
       const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-      const spd = 70 + Math.random() * 210;
+      const spd = 70 + Math.random() * 220;
       g.particles.push({
         x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 60,
         life: 0.45 + Math.random() * 0.35, maxLife: 0.8, color, size: 3 + Math.random() * 4,
@@ -412,37 +556,53 @@ export const OasisBouncer: React.FC = () => {
     levelRef.current = lvl;
     setLevelIdx(idx);
     const g = gameRef.current;
-    g.px = lvl.spawn.x;
-    g.py = lvl.spawn.y;
-    g.vx = 0;
-    g.vy = 0;
-    g.facing = 1;
-    g.onGround = false;
-    g.jumpsLeft = 2;
-    g.slamming = false;
-    g.hp = 3;
-    g.invuln = 0.6;
-    g.dashTimer = 0;
-    g.dashCooldown = 0;
-    g.squashX = 1;
-    g.squashY = 1;
-    g.smileTimer = 0;
-    g.time = 0;
-    g.shake = 0;
-    g.score = 0;
+    g.px = lvl.spawn.x; g.py = lvl.spawn.y; g.camX = 0;
+    g.vx = 0; g.vy = 0; g.facing = 1;
+    g.onGround = false; g.jumpsLeft = 2; g.slamming = false;
+    g.hp = 3; g.invuln = 0.6; g.dashTimer = 0; g.dashCooldown = 0;
+    g.squashX = 1; g.squashY = 1; g.time = 0; g.shake = 0; g.score = 0;
     g.lit = lvl.beacons.map(() => false);
     g.gemsCollected = lvl.gems.map(() => false);
     g.sparks = lvl.sparks.map((s) => ({
       x: s.x, y: s.y, baseX: s.x, dir: 1, range: s.range, speed: s.speed, alive: true, respawn: 0,
     }));
-    g.ribbon = Array.from({ length: 7 }, () => ({ x: lvl.spawn.x, y: lvl.spawn.y }));
-    g.particles = [];
-    g.waves = [];
-    g.popups = [];
-    setHud({ score: 0, hp: 3, beacons: 0, totalBeacons: lvl.beacons.length, dashReady: 1, crownReady: false });
+    g.ribbon = Array.from({ length: 10 }, () => ({ x: lvl.spawn.x, y: lvl.spawn.y }));
+    g.particles = []; g.waves = []; g.popups = [];
+    setHud({ score: 0, hp: 3, beacons: 0, totalBeacons: lvl.beacons.length, dashReady: 1, crownReady: false, owBeacons: 0, owGems: 0 });
     setEarnedStars(0);
+    setWorldBanner(null);
     setMode('playing');
   }, []);
+
+  const startOpenWorld = useCallback((justUnlocked = false) => {
+    const p = loadProgress();
+    const g = gameRef.current;
+    g.px = 120; g.py = 400; g.camX = 0;
+    g.vx = 0; g.vy = 0; g.facing = 1;
+    g.onGround = false; g.jumpsLeft = 2; g.slamming = false;
+    g.hp = 5; g.invuln = 1.0; g.dashTimer = 0; g.dashCooldown = 0;
+    g.squashX = 1; g.squashY = 1; g.time = 0; g.shake = 0; g.score = 0;
+    g.owBeaconsLit = OW_BEACONS.map((_, i) => (p.owBeacons || []).includes(i));
+    g.owGemsTaken = OW_GEMS.map((_, i) => (p.owGems || []).includes(i));
+    g.owCompletedBonus = g.owBeaconsLit.every(Boolean);
+    g.sparks = OW_SPARKS.map((s) => ({
+      x: s.x, y: s.y, baseX: s.x, dir: 1, range: s.range, speed: s.speed, alive: true, respawn: 0,
+    }));
+    g.ribbon = Array.from({ length: 10 }, () => ({ x: 120, y: 400 }));
+    g.particles = []; g.waves = []; g.popups = [];
+    lastBiomeRef.current = 'terrace';
+    setMode('openworld');
+    setHud({
+      score: 0, hp: 5, beacons: 0, totalBeacons: 0, dashReady: 1, crownReady: false,
+      owBeacons: g.owBeaconsLit.filter(Boolean).length,
+      owGems: g.owGemsTaken.filter(Boolean).length,
+    });
+    const msg = justUnlocked
+      ? (isAr ? 'مبروك! انفتح العالم المفتوح عبر الواحات الثلاث!' : 'Unlocked! Open World Oasis Realm!')
+      : (isAr ? 'العالم المفتوح: شرفة الواحة' : 'Open World: Oasis Terrace');
+    setWorldBanner(msg);
+    window.setTimeout(() => setWorldBanner(null), 3200);
+  }, [isAr]);
 
   useEffect(() => {
     resetLevel(0);
@@ -457,7 +617,10 @@ export const OasisBouncer: React.FC = () => {
       if (k === 'arrowup' || k === 'w' || k === ' ') inputRef.current.jumpQueued = true;
       if (k === 'arrowdown' || k === 's') inputRef.current.slamQueued = true;
       if (k === 'shift' || k === 'k' || k === 'x') inputRef.current.dashQueued = true;
-      if (k === 'r') resetLevel(levelIdx);
+      if (k === 'r') {
+        if (modeRef.current === 'openworld') startOpenWorld(false);
+        else resetLevel(levelIdx);
+      }
     };
     const up = (e: KeyboardEvent) => {
       const k = e.key.toLowerCase();
@@ -470,7 +633,7 @@ export const OasisBouncer: React.FC = () => {
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
     };
-  }, [levelIdx, resetLevel]);
+  }, [levelIdx, resetLevel, startOpenWorld]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -484,31 +647,27 @@ export const OasisBouncer: React.FC = () => {
 
     const getPlat = (p: PlatformDef, t: number) => ({
       x: p.x + (p.moveX ? Math.sin(t * (p.speed || 1.6)) * p.moveX : 0),
-      y: p.y,
-      w: p.w,
-      h: p.h,
-      bounce: p.bounce,
+      y: p.y, w: p.w, h: p.h, bounce: p.bounce,
     });
 
     const tick = (now: number) => {
       const dt = Math.min(0.035, (now - lastTs) / 1000);
       lastTs = now;
       const g = gameRef.current;
+      const isOW = modeRef.current === 'openworld';
+      const active = modeRef.current === 'playing' || isOW;
       const lvl = levelRef.current;
-      const biome = BIOMES[lvl.biome];
+      const biomeKey: OasisBiomeKey = isOW ? getWorldBiome(g.px) : lvl.biome;
+      const biome = BIOMES[biomeKey];
 
-      if (modeRef.current === 'playing') {
+      if (active) {
         g.time += dt;
         g.invuln = Math.max(0, g.invuln - dt);
         g.dashCooldown = Math.max(0, g.dashCooldown - dt);
-        g.smileTimer = Math.max(0, g.smileTimer - dt);
         g.shake = Math.max(0, g.shake - dt * 20);
-        g.blinkTimer -= dt;
-        if (g.blinkTimer < -0.14) g.blinkTimer = 2.4 + Math.random() * 2;
         g.squashX += (1 - g.squashX) * Math.min(1, dt * 13);
         g.squashY += (1 - g.squashY) * Math.min(1, dt * 13);
 
-        // Dash
         if (inputRef.current.dashQueued) {
           inputRef.current.dashQueued = false;
           if (g.dashCooldown <= 0 && g.dashTimer <= 0) {
@@ -517,14 +676,13 @@ export const OasisBouncer: React.FC = () => {
             g.slamming = false;
             g.vx = g.facing * DASH_SPEED;
             g.vy = 0;
-            g.squashX = 1.4;
-            g.squashY = 0.7;
+            g.squashX = 1.42;
+            g.squashY = 0.68;
             playSound('dash');
-            spawnBurst(g.px, g.py, '#5eead4', 12);
+            spawnBurst(g.px, g.py, '#5eead4', 14);
           }
         }
 
-        // Ground-Slam!
         if (inputRef.current.slamQueued) {
           inputRef.current.slamQueued = false;
           if (!g.onGround && !g.slamming) {
@@ -532,8 +690,8 @@ export const OasisBouncer: React.FC = () => {
             g.dashTimer = 0;
             g.vx *= 0.2;
             g.vy = SLAM_VEL;
-            g.squashX = 0.65;
-            g.squashY = 1.45;
+            g.squashX = 0.64;
+            g.squashY = 1.46;
             playSound('dash');
           }
         }
@@ -563,23 +721,39 @@ export const OasisBouncer: React.FC = () => {
             g.onGround = false;
             g.slamming = false;
             g.dashTimer = 0;
-            g.squashX = 0.76;
-            g.squashY = 1.3;
+            g.squashX = 0.74;
+            g.squashY = 1.32;
             playSound('jump');
-            spawnBurst(g.px, g.py + 22, isDouble ? '#fde047' : '#5eead4', 8);
+            spawnBurst(g.px, g.py + 22, isDouble ? '#fde047' : '#5eead4', 10);
           }
         }
 
         const prevY = g.py;
         g.px += g.vx * dt;
         g.py += g.vy * dt;
-        if (g.px < 26) { g.px = 26; g.vx = Math.max(0, g.vx); }
-        if (g.px > CW - 26) { g.px = CW - 26; g.vx = Math.min(0, g.vx); }
-        if (g.py < 26) { g.py = 26; g.vy = Math.max(0, g.vy); }
+        const maxW = isOW ? WORLD_W : CW;
+        if (g.px < 28) { g.px = 28; g.vx = Math.max(0, g.vx); }
+        if (g.px > maxW - 28) { g.px = maxW - 28; g.vx = Math.min(0, g.vx); }
+        if (g.py < 28) { g.py = 28; g.vy = Math.max(0, g.vy); }
 
+        if (isOW) {
+          const targetCamX = Math.max(0, Math.min(WORLD_W - CW, g.px - CW / 2));
+          g.camX += (targetCamX - g.camX) * Math.min(1, dt * 6);
+          if (biomeKey !== lastBiomeRef.current) {
+            lastBiomeRef.current = biomeKey;
+            setWorldBanner(isAr ? `دخلت: ${BIOMES[biomeKey].nameAr}` : `Entering: ${BIOMES[biomeKey].nameEn}`);
+            window.setTimeout(() => setWorldBanner(null), 2400);
+          }
+        } else {
+          g.camX = 0;
+        }
+
+        const platforms = isOW ? OW_PLATFORMS : lvl.platforms;
+        const beacons = isOW ? OW_BEACONS : lvl.beacons;
         const radius = 22;
         let landed = false;
-        for (const pDef of lvl.platforms) {
+
+        for (const pDef of platforms) {
           const p = getPlat(pDef, g.time);
           if (
             g.vy >= 0 &&
@@ -593,94 +767,121 @@ export const OasisBouncer: React.FC = () => {
             g.slamming = false;
 
             if (wasSlam) {
-              // Massive shockwave blast on slam landing!
-              g.shake = 9;
-              g.squashX = 1.5;
-              g.squashY = 0.58;
+              g.shake = 10;
+              g.squashX = 1.52;
+              g.squashY = 0.56;
               playSound('match');
-              g.waves.push({ x: g.px, y: p.y, r: 16, maxR: 155, life: 0.42, color: '#fde047' });
-              spawnBurst(g.px, p.y, '#5eead4', 20);
+              g.waves.push({ x: g.px, y: p.y, r: 16, maxR: 165, life: 0.44, color: '#fde047' });
+              g.waves.push({ x: g.px, y: p.y, r: 8, maxR: 110, life: 0.34, color: '#5eead4' });
+              spawnBurst(g.px, p.y, '#fde047', 22);
 
-              // Shockwave defeats nearby sparks & lights nearby beacons!
               g.sparks.forEach((sp) => {
-                if (sp.alive && Math.hypot(sp.x - g.px, sp.y - p.y) < 155) {
-                  sp.alive = false;
-                  sp.respawn = 5.5;
+                if (sp.alive && Math.hypot(sp.x - g.px, sp.y - p.y) < 165) {
+                  sp.alive = false; sp.respawn = 6;
                   g.score += 200;
-                  g.smileTimer = 0.85;
                   spawnBurst(sp.x, sp.y, '#e879f9', 18);
                   g.popups.push({ x: sp.x, y: sp.y - 18, text: 'SLAM +200!', life: 0.9, color: '#fde047' });
                 }
               });
-              lvl.beacons.forEach((b, i) => {
-                if (!g.lit[i] && Math.hypot(b.x - g.px, b.y - p.y) < 135) {
-                  g.lit[i] = true;
-                  g.score += 180;
-                  g.smileTimer = 1.0;
-                  spawnBurst(b.x, b.y, '#fde047', 18);
-                  g.popups.push({ x: b.x, y: b.y - 24, text: isAr ? 'أُضيء!' : 'LIT!', life: 0.9, color: '#fde047' });
-                }
-              });
+
+              if (isOW) {
+                OW_BEACONS.forEach((b, i) => {
+                  if (!g.owBeaconsLit[i] && Math.hypot(b.x - g.px, b.y - p.y) < 150) {
+                    g.owBeaconsLit[i] = true; g.score += 260;
+                    spawnBurst(b.x, b.y, '#fde047', 26);
+                    addXp(180); triggerFactRef.current();
+                    const saved = g.owBeaconsLit.map((v, idx) => (v ? idx : -1)).filter((v) => v >= 0);
+                    setProgress((prev) => {
+                      const next = { ...prev, owBeacons: saved };
+                      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+                      return next;
+                    });
+                    if (!g.owCompletedBonus && g.owBeaconsLit.every(Boolean)) {
+                      g.owCompletedBonus = true; addXp(1000);
+                      setWorldBanner(isAr ? 'أضأت جميع منارات الواحة! +1000 XP' : 'All Oasis Beacons Lit! +1000 XP');
+                      window.setTimeout(() => setWorldBanner(null), 4000);
+                    }
+                  }
+                });
+              } else {
+                lvl.beacons.forEach((b, i) => {
+                  if (!g.lit[i] && Math.hypot(b.x - g.px, b.y - p.y) < 145) {
+                    g.lit[i] = true; g.score += 180;
+                    spawnBurst(b.x, b.y, '#fde047', 18);
+                    g.popups.push({ x: b.x, y: b.y - 24, text: isAr ? 'أُضيء!' : 'LIT!', life: 0.9, color: '#fde047' });
+                  }
+                });
+              }
             }
 
             if (p.bounce) {
               g.vy = -JUMP_VEL * (wasSlam ? 1.55 : 1.38);
-              g.jumpsLeft = 2;
-              g.squashX = 0.65;
-              g.squashY = 1.44;
+              g.jumpsLeft = 2; g.squashX = 0.65; g.squashY = 1.44;
               g.shake = Math.max(g.shake, 4);
               playSound('jump');
               spawnBurst(g.px, p.y, '#5eead4', 14);
             } else {
-              if (!g.onGround && !wasSlam && g.vy > 180) {
-                g.squashX = 1.25;
-                g.squashY = 0.78;
-              }
-              g.vy = 0;
-              g.onGround = true;
-              g.jumpsLeft = 2;
-              landed = true;
+              if (!g.onGround && !wasSlam && g.vy > 180) { g.squashX = 1.25; g.squashY = 0.78; }
+              g.vy = 0; g.onGround = true; g.jumpsLeft = 2; landed = true;
             }
           }
         }
         if (!landed && g.vy !== 0) g.onGround = false;
 
         if (g.py > CH + 60) {
-          g.hp -= 1;
-          g.shake = 7;
-          playSound('hit');
-          if (g.hp <= 0) setMode('lost');
+          if (isOW) { g.px = Math.max(120, g.px - 180); g.py = 380; g.vx = 0; g.vy = 0; }
           else {
-            g.px = lvl.spawn.x;
-            g.py = lvl.spawn.y;
-            g.vx = 0;
-            g.vy = 0;
-            g.invuln = 1.2;
+            g.hp -= 1; g.shake = 7; playSound('hit');
+            if (g.hp <= 0) setMode('lost');
+            else { g.px = lvl.spawn.x; g.py = lvl.spawn.y; g.vx = 0; g.vy = 0; g.invuln = 1.2; }
           }
         }
 
-        // Light up Lantern Beacons
-        lvl.beacons.forEach((b, i) => {
-          if (!g.lit[i] && Math.hypot(g.px - b.x, g.py - b.y) < 46) {
-            g.lit[i] = true;
-            g.score += 180;
-            g.smileTimer = 0.95;
-            g.shake = 3;
+        // Light up Beacons on touch
+        beacons.forEach((b, i) => {
+          const already = isOW ? g.owBeaconsLit[i] : g.lit[i];
+          if (!already && Math.hypot(g.px - b.x, g.py - b.y) < 48) {
+            if (isOW) {
+              g.owBeaconsLit[i] = true; g.score += 260; addXp(180); triggerFactRef.current();
+              const saved = g.owBeaconsLit.map((v, idx) => (v ? idx : -1)).filter((v) => v >= 0);
+              setProgress((prev) => {
+                const next = { ...prev, owBeacons: saved };
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+                return next;
+              });
+              if (!g.owCompletedBonus && g.owBeaconsLit.every(Boolean)) {
+                g.owCompletedBonus = true; addXp(1000);
+                setWorldBanner(isAr ? 'أضأت جميع منارات الواحة! +1000 XP' : 'All Oasis Beacons Lit! +1000 XP');
+                window.setTimeout(() => setWorldBanner(null), 4000);
+              }
+            } else {
+              g.lit[i] = true; g.score += 180;
+            }
+            g.shake = 3.5;
             playSound('match');
-            g.waves.push({ x: b.x, y: b.y, r: 10, maxR: 75, life: 0.38, color: '#fde047' });
-            spawnBurst(b.x, b.y, '#fde047', 18);
+            g.waves.push({ x: b.x, y: b.y, r: 10, maxR: 80, life: 0.4, color: '#fde047' });
+            spawnBurst(b.x, b.y, '#fde047', 20);
             g.popups.push({ x: b.x, y: b.y - 24, text: isAr ? 'نور! +180' : 'LIT! +180', life: 0.9, color: '#fde047' });
           }
         });
 
-        // Collect bonus Star Gems
-        lvl.gems.forEach((gm, i) => {
-          if (g.gemsCollected[i]) return;
-          if (Math.hypot(g.px - gm.x, g.py - gm.y) < 36) {
-            g.gemsCollected[i] = true;
-            g.score += 100;
-            g.smileTimer = 0.7;
-            playSound('coin');
+        // Collect Gems
+        const gems = isOW ? OW_GEMS : lvl.gems;
+        gems.forEach((gm, i) => {
+          if (isOW ? g.owGemsTaken[i] : g.gemsCollected[i]) return;
+          if (Math.hypot(g.px - gm.x, g.py - gm.y) < 38) {
+            if (isOW) {
+              g.owGemsTaken[i] = true;
+              const saved = g.owGemsTaken.map((v, idx) => (v ? idx : -1)).filter((v) => v >= 0);
+              setProgress((prev) => {
+                const next = { ...prev, owGems: saved };
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+                return next;
+              });
+            } else {
+              g.gemsCollected[i] = true;
+            }
+            g.score += 100; playSound('coin');
             spawnBurst(gm.x, gm.y, '#5eead4', 12);
             g.popups.push({ x: gm.x, y: gm.y - 12, text: '+100', life: 0.75, color: '#5eead4' });
           }
@@ -696,49 +897,48 @@ export const OasisBouncer: React.FC = () => {
           sp.x += sp.dir * sp.speed * dt;
           if (sp.x > sp.baseX + sp.range) sp.dir = -1;
           if (sp.x < sp.baseX - sp.range) sp.dir = 1;
-
           if (Math.hypot(g.px - sp.x, g.py - sp.y) < 38) {
             if (g.dashTimer > 0 || g.slamming || (g.vy > 120 && g.py < sp.y - 6)) {
-              sp.alive = false;
-              sp.respawn = 5.5;
+              sp.alive = false; sp.respawn = 6;
               g.vy = g.dashTimer > 0 ? g.vy : -JUMP_VEL * 0.78;
-              g.score += 160;
-              g.smileTimer = 0.85;
-              g.shake = 5;
-              playSound('match');
-              spawnBurst(sp.x, sp.y, '#e879f9', 18);
+              g.score += 160; g.shake = 5;
+              playSound('match'); spawnBurst(sp.x, sp.y, '#e879f9', 18);
               g.popups.push({ x: sp.x, y: sp.y - 16, text: '+160!', life: 0.85, color: '#f0abfc' });
             } else if (g.invuln <= 0) {
-              g.hp -= 1;
-              g.invuln = 1.4;
-              g.vy = -340;
-              g.vx = (g.px < sp.x ? -1 : 1) * 260;
-              g.shake = 8;
-              playSound('hit');
-              spawnBurst(g.px, g.py, '#fb7185', 14);
-              if (g.hp <= 0) setMode('lost');
+              g.hp = isOW ? Math.max(1, g.hp - 1) : g.hp - 1;
+              g.invuln = 1.4; g.vy = -340;
+              g.vx = (g.px < sp.x ? -1 : 1) * 260; g.shake = 8;
+              playSound('hit'); spawnBurst(g.px, g.py, '#fb7185', 14);
+              if (!isOW && g.hp <= 0) setMode('lost');
             }
           }
         }
 
-        // Star Crown Goal
-        const crownReady = g.lit.every(Boolean);
-        if (crownReady && Math.hypot(g.px - lvl.crown.x, g.py - lvl.crown.y) < 48) {
-          const allGems = g.gemsCollected.every(Boolean);
-          const stars = allGems && g.hp >= 2 ? 3 : g.hp >= 2 ? 2 : 1;
-          setEarnedStars(stars);
-          setMode('won');
-          playSound('success');
-          spawnBurst(lvl.crown.x, lvl.crown.y, '#fde047', 30);
-          setProgress((prev) => {
-            const next: BouncerProgress = {
-              stars: { ...prev.stars, [lvl.id]: Math.max(prev.stars[lvl.id] || 0, stars) },
-              bestScore: { ...prev.bestScore, [lvl.id]: Math.max(prev.bestScore[lvl.id] || 0, g.score) },
-            };
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* ignore */ }
-            return next;
-          });
-          addXp(lvl.xp);
+        // Level win check
+        if (!isOW) {
+          const crownReady = g.lit.every(Boolean);
+          if (crownReady && Math.hypot(g.px - lvl.crown.x, g.py - lvl.crown.y) < 50) {
+            const allGems = g.gemsCollected.every(Boolean);
+            const stars = allGems && g.hp >= 2 ? 3 : g.hp >= 2 ? 2 : 1;
+            const isFinal = lvl.id === BOUNCER_LEVELS.length;
+            setEarnedStars(stars);
+            playSound('success');
+            spawnBurst(lvl.crown.x, lvl.crown.y, '#fde047', 34);
+            setProgress((prev) => {
+              const next: BouncerProgress = {
+                ...prev,
+                stars: { ...prev.stars, [lvl.id]: Math.max(prev.stars[lvl.id] || 0, stars) },
+                bestScore: { ...prev.bestScore, [lvl.id]: Math.max(prev.bestScore[lvl.id] || 0, g.score) },
+                openWorldUnlocked: prev.openWorldUnlocked || isFinal,
+              };
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+              return next;
+            });
+            addXp(lvl.xp);
+            triggerFactRef.current();
+            if (isFinal) startOpenWorld(true);
+            else setMode('won');
+          }
         }
 
         // Silk ribbon
@@ -751,34 +951,20 @@ export const OasisBouncer: React.FC = () => {
           cur.y += (prev.y + Math.sin(g.time * 10 + i) * 3 - cur.y) * Math.min(1, dt * 14);
         }
 
-        g.particles = g.particles.filter((p) => {
-          p.life -= dt;
-          p.x += p.vx * dt;
-          p.y += p.vy * dt;
-          p.vy += 350 * dt;
-          return p.life > 0;
-        });
-        g.waves = g.waves.filter((w) => {
-          w.life -= dt;
-          w.r += (w.maxR - w.r) * Math.min(1, dt * 11);
-          return w.life > 0;
-        });
-        g.popups = g.popups.filter((f) => {
-          f.life -= dt;
-          f.y -= 48 * dt;
-          return f.life > 0;
-        });
+        g.particles = g.particles.filter((p) => { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 350 * dt; return p.life > 0; });
+        g.waves = g.waves.filter((w) => { w.life -= dt; w.r += (w.maxR - w.r) * Math.min(1, dt * 11); return w.life > 0; });
+        g.popups = g.popups.filter((f) => { f.life -= dt; f.y -= 48 * dt; return f.life > 0; });
 
         hudTimer += dt;
         if (hudTimer > 0.08) {
           hudTimer = 0;
           setHud({
-            score: g.score,
-            hp: g.hp,
-            beacons: g.lit.filter(Boolean).length,
-            totalBeacons: lvl.beacons.length,
+            score: g.score, hp: g.hp,
+            beacons: g.lit.filter(Boolean).length, totalBeacons: lvl.beacons.length,
             dashReady: Math.max(0, 1 - g.dashCooldown / DASH_COOLDOWN),
-            crownReady,
+            crownReady: g.lit.every(Boolean),
+            owBeacons: g.owBeaconsLit.filter(Boolean).length,
+            owGems: g.owGemsTaken.filter(Boolean).length,
           });
         }
       }
@@ -789,114 +975,186 @@ export const OasisBouncer: React.FC = () => {
 
       const sky = ctx.createLinearGradient(0, 0, 0, CH);
       sky.addColorStop(0, biome.skyTop);
+      sky.addColorStop(0.55, biome.skyMid);
       sky.addColorStop(1, biome.skyBottom);
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, CW, CH);
 
-      // Decorative Islamic arch hills
-      ctx.fillStyle = biome.hill;
+      // Luminous moon & stars
+      const mx = 740 - (g.camX * 0.05) % 240;
+      const mg = ctx.createRadialGradient(mx, 105, 8, mx, 105, 115);
+      mg.addColorStop(0, 'rgba(254,243,199,0.75)');
+      mg.addColorStop(0.4, 'rgba(253,224,71,0.18)');
+      mg.addColorStop(1, 'rgba(253,224,71,0)');
+      ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx, 105, 115, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fffbeb';
+      ctx.beginPath(); ctx.arc(mx, 105, 22, 0, Math.PI * 2); ctx.fill();
+
+      for (let i = 0; i < 30; i++) {
+        const sx = (((i * 197 + 29) - g.camX * 0.08) % CW + CW) % CW;
+        const sy = (i * 83 + 21) % 240;
+        ctx.fillStyle = `rgba(254,243,199,${0.25 + 0.65 * Math.abs(Math.sin(g.time * 1.8 + i))})`;
+        ctx.beginPath(); ctx.arc(sx, sy, i % 3 === 0 ? 2 : 1.2, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Layered desert dunes & palm silhouettes (flora only)
+      const duneShift = (g.camX * 0.25) % 480;
+      ctx.fillStyle = biome.dune;
       ctx.beginPath();
       ctx.moveTo(0, CH);
-      ctx.lineTo(0, 385);
-      for (let x = 0; x <= CW; x += 120) ctx.quadraticCurveTo(x + 60, 315, x + 120, 385);
+      ctx.lineTo(0, 390);
+      for (let x = -480; x <= CW + 480; x += 240) {
+        ctx.quadraticCurveTo(x + 120 - duneShift, 325, x + 240 - duneShift, 390);
+      }
       ctx.lineTo(CW, CH);
       ctx.closePath();
       ctx.fill();
 
-      // Twinkling stars
-      for (let i = 0; i < 24; i++) {
-        const sx = (i * 197 + 29) % CW;
-        const sy = (i * 83 + 21) % 240;
-        ctx.fillStyle = `rgba(254,243,199,${0.2 + 0.55 * Math.abs(Math.sin(g.time * 1.8 + i))})`;
-        ctx.beginPath(); ctx.arc(sx, sy, i % 3 === 0 ? 2 : 1.2, 0, Math.PI * 2); ctx.fill();
+      // Palms along distant oasis rim
+      const palmStep = 310;
+      const palmOff = (g.camX * 0.35) % palmStep;
+      for (let px = -palmStep; px < CW + palmStep; px += palmStep) {
+        const bx = px - palmOff + 140;
+        ctx.save();
+        ctx.translate(bx, 470);
+        ctx.fillStyle = 'rgba(2, 18, 16, 0.72)';
+        ctx.beginPath(); ctx.moveTo(-6, 0); ctx.quadraticCurveTo(6, -65, 10, -112); ctx.lineTo(15, -111); ctx.quadraticCurveTo(13, -64, 5, 0); ctx.closePath(); ctx.fill();
+        ctx.translate(12, -110);
+        [-2.3, -1.6, -0.7, 0.2, 0.9].forEach((ang) => {
+          ctx.save(); ctx.rotate(ang + Math.sin(g.time * 1.2 + bx) * 0.04);
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(24, -14, 46, 6); ctx.quadraticCurveTo(22, -2, 0, 0); ctx.fill();
+          ctx.restore();
+        });
+        ctx.restore();
       }
 
-      // Platforms
-      for (const pDef of lvl.platforms) {
+      // Reflecting oasis pool shimmer strip near horizon
+      ctx.fillStyle = `${biome.water}44`;
+      ctx.fillRect(0, 446, CW, 24);
+
+      ctx.save();
+      ctx.translate(-g.camX, 0);
+
+      // Ornate carved sandstone & zellige platforms
+      const platforms = isOW ? OW_PLATFORMS : lvl.platforms;
+      for (const pDef of platforms) {
         const p = getPlat(pDef, g.time);
-        ctx.fillStyle = p.bounce ? '#0f766e' : biome.platBody;
-        ctx.beginPath(); ctx.roundRect(p.x, p.y, p.w, p.h, 10); ctx.fill();
+        ctx.fillStyle = p.bounce ? '#0f766e' : biome.platRim;
+        ctx.beginPath(); ctx.roundRect(p.x, p.y + 4, p.w, p.h - 2, 10); ctx.fill();
+        ctx.fillStyle = p.bounce ? '#115e59' : biome.platBody;
+        ctx.beginPath(); ctx.roundRect(p.x, p.y, p.w, p.h - 3, 10); ctx.fill();
+        // Top highlight trim
         ctx.fillStyle = p.bounce ? '#2dd4bf' : biome.platTop;
-        ctx.beginPath(); ctx.roundRect(p.x, p.y, p.w, 8, [10, 10, 2, 2]); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(p.x + 2, p.y, p.w - 4, 7, [9, 9, 2, 2]); ctx.fill();
+        // Subtle geometric diamond frieze inside terrace platforms
+        ctx.fillStyle = p.bounce ? 'rgba(153,246,228,0.45)' : 'rgba(253,224,71,0.22)';
+        for (let dx = p.x + 18; dx < p.x + p.w - 18; dx += 26) {
+          ctx.beginPath();
+          ctx.moveTo(dx, p.y + 11); ctx.lineTo(dx + 5, p.y + 15); ctx.lineTo(dx, p.y + 19); ctx.lineTo(dx - 5, p.y + 15);
+          ctx.closePath(); ctx.fill();
+        }
         if (p.bounce) {
           ctx.strokeStyle = '#99f6e4';
           ctx.lineWidth = 2.5;
           const pulse = Math.sin(g.time * 6) * 3;
           ctx.beginPath();
           ctx.moveTo(p.x + 16, p.y - 4 + pulse);
-          ctx.quadraticCurveTo(p.x + p.w / 2, p.y - 13 + pulse, p.x + p.w - 16, p.y - 4 + pulse);
+          ctx.quadraticCurveTo(p.x + p.w / 2, p.y - 16 + pulse, p.x + p.w - 16, p.y - 4 + pulse);
           ctx.stroke();
         }
       }
 
-      // Lantern Beacons
-      lvl.beacons.forEach((b, i) => {
-        const lit = g.lit[i];
+      // Ornate Lantern Beacons
+      const beacons = isOW ? OW_BEACONS : lvl.beacons;
+      beacons.forEach((b, i) => {
+        const lit = isOW ? g.owBeaconsLit[i] : g.lit[i];
         ctx.save();
         ctx.translate(b.x, b.y);
         if (lit) {
-          const glow = ctx.createRadialGradient(0, -10, 5, 0, -10, 58);
-          glow.addColorStop(0, 'rgba(253,224,71,0.65)');
+          const glow = ctx.createRadialGradient(0, -14, 4, 0, -14, 68);
+          glow.addColorStop(0, 'rgba(253,224,71,0.72)');
+          glow.addColorStop(0.5, 'rgba(45,212,191,0.25)');
           glow.addColorStop(1, 'rgba(253,224,71,0)');
-          ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, -10, 58, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, -14, 68, 0, Math.PI * 2); ctx.fill();
         }
+        // Carved stone pedestal
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(-11, 22, 22, 8);
         ctx.fillStyle = '#475569';
-        ctx.fillRect(-5, 0, 10, 30);
-        ctx.fillStyle = lit ? '#fde047' : '#334155';
-        ctx.strokeStyle = lit ? '#fef9c3' : '#64748b';
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.roundRect(-14, -24, 28, 28, 9); ctx.fill(); ctx.stroke();
+        ctx.fillRect(-6, 0, 12, 24);
+        // Pointed lantern arch housing
+        ctx.fillStyle = lit ? '#b45309' : '#1e293b';
+        ctx.strokeStyle = lit ? '#fde047' : '#64748b';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-14, 0); ctx.lineTo(-14, -22); ctx.quadraticCurveTo(0, -38, 14, -22); ctx.lineTo(14, 0);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Glowing crystal window
+        ctx.fillStyle = lit ? '#fef08a' : '#0f172a';
+        ctx.beginPath();
+        ctx.moveTo(-8, -4); ctx.lineTo(-8, -20); ctx.quadraticCurveTo(0, -30, 8, -20); ctx.lineTo(8, -4);
+        ctx.closePath(); ctx.fill();
         if (lit) {
           ctx.fillStyle = '#ffffff';
-          ctx.beginPath(); ctx.arc(0, -10 + Math.sin(g.time * 8 + i) * 2, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(0, -13 + Math.sin(g.time * 9 + i) * 2, 4, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
       });
 
-      // Bonus Gems
-      lvl.gems.forEach((gm, i) => {
-        if (g.gemsCollected[i]) return;
+      // Faceted Turquoise Star Gems
+      const gems = isOW ? OW_GEMS : lvl.gems;
+      gems.forEach((gm, i) => {
+        if (isOW ? g.owGemsTaken[i] : g.gemsCollected[i]) return;
         const gy = gm.y + Math.sin(g.time * 4.5 + i) * 5;
         ctx.save();
         ctx.translate(gm.x, gy);
-        ctx.fillStyle = '#5eead4';
+        const gg = ctx.createLinearGradient(-10, -14, 10, 14);
+        gg.addColorStop(0, '#ccfbf1');
+        gg.addColorStop(0.5, '#2dd4bf');
+        gg.addColorStop(1, '#0f766e');
+        ctx.fillStyle = gg;
         ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(0, -13); ctx.lineTo(10, 0); ctx.lineTo(0, 13); ctx.lineTo(-10, 0); ctx.closePath();
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(0, -15); ctx.lineTo(11, 0); ctx.lineTo(0, 15); ctx.lineTo(-11, 0); ctx.closePath();
         ctx.fill(); ctx.stroke();
         ctx.restore();
       });
 
-      // Star Crown Exit
-      const crownReady = g.lit.every(Boolean);
-      ctx.save();
-      ctx.translate(lvl.crown.x, lvl.crown.y + Math.sin(g.time * 3.5) * 6);
-      if (crownReady) {
-        const cg = ctx.createRadialGradient(0, 0, 8, 0, 0, 62);
-        cg.addColorStop(0, 'rgba(253,224,71,0.72)');
-        cg.addColorStop(1, 'rgba(253,224,71,0)');
-        ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI * 2); ctx.fill();
-      } else {
-        ctx.globalAlpha = 0.28;
+      // Jeweled Star Crown Exit (Levels)
+      if (!isOW) {
+        const crownReady = g.lit.every(Boolean);
+        ctx.save();
+        ctx.translate(lvl.crown.x, lvl.crown.y + Math.sin(g.time * 3.5) * 6);
+        if (crownReady) {
+          const cg = ctx.createRadialGradient(0, 0, 8, 0, 0, 72);
+          cg.addColorStop(0, 'rgba(253,224,71,0.8)');
+          cg.addColorStop(1, 'rgba(253,224,71,0)');
+          ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, 0, 72, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.globalAlpha = 0.28;
+        }
+        const crg = ctx.createLinearGradient(0, -24, 0, 16);
+        crg.addColorStop(0, '#fef08a'); crg.addColorStop(0.6, '#f59e0b'); crg.addColorStop(1, '#b45309');
+        ctx.fillStyle = crg; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-24, 15); ctx.lineTo(-28, -12); ctx.lineTo(-11, 0);
+        ctx.lineTo(0, -24); ctx.lineTo(11, 0); ctx.lineTo(28, -12); ctx.lineTo(24, 15);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#2dd4bf';
+        ctx.beginPath(); ctx.arc(0, 4, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
       }
-      ctx.fillStyle = '#fde047';
-      ctx.strokeStyle = '#92400e';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(-22, 14); ctx.lineTo(-26, -12); ctx.lineTo(-10, 0);
-      ctx.lineTo(0, -20); ctx.lineTo(10, 0); ctx.lineTo(26, -12); ctx.lineTo(22, 14);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.restore();
 
       // Shadow Sparks
       for (const sp of g.sparks) {
         if (!sp.alive) continue;
         ctx.save();
         ctx.translate(sp.x, sp.y);
+        const sg = ctx.createRadialGradient(0, 0, 4, 0, 0, 32);
+        sg.addColorStop(0, 'rgba(232,121,249,0.5)'); sg.addColorStop(1, 'rgba(88,28,135,0)');
+        ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.fill();
         ctx.rotate(-g.time * 6);
-        ctx.fillStyle = '#581c87';
-        ctx.strokeStyle = '#e879f9';
-        ctx.lineWidth = 3;
+        ctx.fillStyle = '#4c1d95'; ctx.strokeStyle = '#e879f9'; ctx.lineWidth = 2.5;
         ctx.beginPath();
         for (let k = 0; k < 8; k++) {
           const r = k % 2 === 0 ? 22 : 11;
@@ -905,83 +1163,33 @@ export const OasisBouncer: React.FC = () => {
           else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
         }
         ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#f472b6';
-        ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
 
-      // Shockwave rings
+      // Expanding Shockwave Rings
       for (const w of g.waves) {
         ctx.save();
         ctx.globalAlpha = Math.max(0, w.life * 2.2);
         ctx.strokeStyle = w.color;
         ctx.lineWidth = 6;
-        ctx.beginPath(); ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(w.x, w.y, w.r, w.r * 0.42, 0, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
       }
 
-      // Ribbon trail
+      // Golden Ribbon Trail
       if (g.ribbon.length > 1) {
         ctx.save();
-        ctx.strokeStyle = '#fde047';
-        ctx.lineWidth = 7;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(g.ribbon[0].x, g.ribbon[0].y);
+        ctx.strokeStyle = 'rgba(94,234,212,0.55)'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(g.ribbon[0].x, g.ribbon[0].y);
         for (let i = 1; i < g.ribbon.length; i++) ctx.lineTo(g.ribbon[i].x, g.ribbon[i].y);
         ctx.stroke();
+        ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 3; ctx.stroke();
         ctx.restore();
       }
 
-      // === ANIMATED EMERALD ASTROLABE ORB HERO ===
       if (!(g.invuln > 0 && Math.floor(g.time * 16) % 2 === 0)) {
-        ctx.save();
-        ctx.translate(g.px, g.py);
-        ctx.scale(g.squashX, g.squashY);
-
-        const hg = ctx.createRadialGradient(0, 0, 8, 0, 0, g.slamming ? 70 : 50);
-        hg.addColorStop(0, g.slamming ? 'rgba(253,224,71,0.85)' : 'rgba(94,234,212,0.52)');
-        hg.addColorStop(1, 'rgba(94,234,212,0)');
-        ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(0, 0, 70, 0, Math.PI * 2); ctx.fill();
-
-        // Spinning golden astrolabe ring
-        ctx.save();
-        ctx.rotate(g.time * 2.5);
-        ctx.strokeStyle = '#fde047';
-        ctx.lineWidth = 3.5;
-        ctx.beginPath(); ctx.ellipse(0, 0, 29, 12, 0.35, 0, Math.PI * 2); ctx.stroke();
-        ctx.restore();
-
-        // Jewel core orb
-        const og = ctx.createRadialGradient(-6, -8, 3, 0, 0, 22);
-        og.addColorStop(0, '#ecfdf5');
-        og.addColorStop(0.45, '#2dd4bf');
-        og.addColorStop(1, '#047857');
-        ctx.fillStyle = og;
-        ctx.strokeStyle = '#fde047';
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-        // Expressive eyes
-        const ox = g.facing * 4;
-        if (g.smileTimer > 0) {
-          ctx.strokeStyle = '#064e3b';
-          ctx.lineWidth = 2.8;
-          ctx.beginPath(); ctx.arc(ox - 6, 0, 4, Math.PI, 0); ctx.stroke();
-          ctx.beginPath(); ctx.arc(ox + 6, 0, 4, Math.PI, 0); ctx.stroke();
-        } else if (g.blinkTimer < 0) {
-          ctx.strokeStyle = '#064e3b';
-          ctx.lineWidth = 2.6;
-          ctx.beginPath(); ctx.moveTo(ox - 9, 0); ctx.lineTo(ox - 3, 0); ctx.moveTo(ox + 3, 0); ctx.lineTo(ox + 9, 0); ctx.stroke();
-        } else {
-          ctx.fillStyle = '#064e3b';
-          ctx.beginPath(); ctx.ellipse(ox - 6, -1, 3.2, 4.4, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.ellipse(ox + 6, -1, 3.2, 4.4, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath(); ctx.arc(ox - 5, -2.5, 1.3, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(ox + 7, -2.5, 1.3, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.restore();
+        drawEmeraldHero(ctx, g.px, g.py, g.squashX, g.squashY, g.time, g.slamming, g.dashTimer > 0);
       }
 
       for (const p of g.particles) {
@@ -995,10 +1203,25 @@ export const OasisBouncer: React.FC = () => {
       ctx.font = 'bold 19px Cairo, sans-serif';
       ctx.textAlign = 'center';
       for (const f of g.popups) {
+        ctx.save(); ctx.globalAlpha = Math.max(0, f.life); ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y); ctx.restore();
+      }
+
+      ctx.restore(); // camera
+
+      // Open World live minimap
+      if (isOW) {
+        const mw = 156, mh = 34, mapX = CW - mw - 14, mapY = 14;
         ctx.save();
-        ctx.globalAlpha = Math.max(0, f.life);
-        ctx.fillStyle = f.color;
-        ctx.fillText(f.text, f.x, f.y);
+        ctx.fillStyle = 'rgba(4, 24, 22, 0.8)';
+        ctx.strokeStyle = 'rgba(94, 234, 212, 0.65)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(mapX, mapY, mw, mh, 8); ctx.fill(); ctx.stroke();
+        OW_BEACONS.forEach((b, i) => {
+          ctx.fillStyle = g.owBeaconsLit[i] ? '#fde047' : '#94a3b8';
+          ctx.beginPath(); ctx.arc(mapX + (b.x / WORLD_W) * mw, mapY + (b.y / CH) * mh, 3.2, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.fillStyle = '#5eead4'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(mapX + (g.px / WORLD_W) * mw, mapY + (g.py / CH) * mh, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.restore();
       }
 
@@ -1008,10 +1231,11 @@ export const OasisBouncer: React.FC = () => {
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [isAr, addXp]);
+  }, [isAr, addXp, startOpenWorld]);
 
   const lvl = BOUNCER_LEVELS[levelIdx];
   const totalStarsEarned = Object.values(progress.stars).reduce((a, b) => a + b, 0);
+  const isOW = mode === 'openworld';
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#06241d] via-[#0b3838] to-[#081d22] text-[#f8f3e6] flex flex-col" dir={isAr ? 'rtl' : 'ltr'}>
@@ -1031,12 +1255,25 @@ export const OasisBouncer: React.FC = () => {
                   {isAr ? 'وثبة الجوهرة' : 'Oasis Bouncer'}
                 </h1>
                 <p className="text-[11px] text-white/70">
-                  {isAr ? `مرحلة ${lvl.id}/${BOUNCER_LEVELS.length} · ${totalStarsEarned} نجمة` : `Stage ${lvl.id}/${BOUNCER_LEVELS.length} · ${totalStarsEarned} stars`}
+                  {isOW
+                    ? (isAr ? `العالم المفتوح · ${hud.owBeacons}/6 منارات` : `Open World · ${hud.owBeacons}/6 Beacons`)
+                    : (isAr ? `مرحلة ${lvl.id}/${BOUNCER_LEVELS.length} · ${totalStarsEarned} نجمة` : `Stage ${lvl.id}/${BOUNCER_LEVELS.length} · ${totalStarsEarned} stars`)}
                 </p>
               </div>
             </div>
           </div>
           <div className="flex items-center gap-2">
+            {progress.openWorldUnlocked && (
+              <button
+                onClick={() => { playSound('click'); if (isOW) resetLevel(levelIdx); else startOpenWorld(false); }}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer ${
+                  isOW ? 'bg-[#fde047] text-[#1c1404] border-[#fef08a]' : 'bg-[#fde047]/20 hover:bg-[#fde047]/30 border-[#fde047]/50 text-[#fde047]'
+                }`}
+              >
+                <Icon name="explore" size={15} />
+                <span>{isAr ? 'العالم المفتوح' : 'Open World'}</span>
+              </button>
+            )}
             <button onClick={() => { playSound('click'); setMode('levels'); }} className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#5eead4]/20 hover:bg-[#5eead4]/30 border border-[#5eead4]/40 text-[#5eead4] text-xs font-bold cursor-pointer">
               <Icon name="layers" size={15} />
               <span>{isAr ? `المراحل (${BOUNCER_LEVELS.length})` : `Levels (${BOUNCER_LEVELS.length})`}</span>
@@ -1054,71 +1291,56 @@ export const OasisBouncer: React.FC = () => {
       <main className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-4 flex flex-col items-center gap-3">
         <div className="w-full rounded-2xl bg-black/35 border border-[#5eead4]/25 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
           <div className="font-extrabold text-white flex items-center gap-2">
-            <span className="text-[#5eead4]">{isAr ? lvl.titleAr : lvl.titleEn}</span>
+            <span className="text-[#5eead4]">{isOW ? (isAr ? 'أرض الواحات المفتوحة' : 'Open Oasis Realm') : (isAr ? lvl.titleAr : lvl.titleEn)}</span>
             <span className="text-white/45">·</span>
-            <span className="text-[#fde047] text-xs">{isAr ? BIOMES[lvl.biome].nameAr : BIOMES[lvl.biome].nameEn}</span>
+            <span className="text-[#fde047] text-xs">{isOW ? (isAr ? '3 واحات متصلة · 6 منارات' : '3 Connected Oases · 6 Beacons') : (isAr ? BIOMES[lvl.biome].nameAr : BIOMES[lvl.biome].nameEn)}</span>
           </div>
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1">
-              {[0, 1, 2].map((i) => (
-                <span key={i} className={`w-3.5 h-3.5 rounded-full ${i < hud.hp ? 'bg-rose-400 shadow-[0_0_8px_#fb7185]' : 'bg-white/20'}`} />
-              ))}
-            </div>
+            {!isOW && (
+              <div className="flex items-center gap-1">
+                {[0, 1, 2].map((i) => (
+                  <span key={i} className={`w-3.5 h-3.5 rounded-full ${i < hud.hp ? 'bg-rose-400 shadow-[0_0_8px_#fb7185]' : 'bg-white/20'}`} />
+                ))}
+              </div>
+            )}
             <span className="flex items-center gap-1 font-bold text-[#fde047]">
               <Icon name="wb_sunny" size={15} />
-              {hud.beacons}/{hud.totalBeacons}
+              {isOW ? `${hud.owBeacons}/6 · ${hud.owGems}/${OW_GEMS.length}` : `${hud.beacons}/${hud.totalBeacons}`}
             </span>
-            <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${hud.crownReady ? 'bg-[#fde047]/25 border-[#fde047] text-[#fde047]' : 'bg-white/10 border-white/20 text-white/60'}`}>
-              {hud.crownReady ? (isAr ? 'التاج جاهز!' : 'Crown Ready!') : isAr ? 'أضئ الفوانيس' : 'Light Beacons'}
-            </span>
-            <span className="font-mono font-extrabold text-white">{hud.score}</span>
+            <span className="font-mono font-extrabold text-white tabular-nums">{hud.score}</span>
           </div>
         </div>
 
         <div className="w-full rounded-3xl overflow-hidden border-2 border-[#5eead4]/45 shadow-2xl bg-black relative">
           <canvas ref={canvasRef} width={CW} height={CH} className="w-full h-auto block select-none" />
+          {worldBanner && (
+            <div className="absolute top-5 inset-x-0 flex justify-center pointer-events-none px-4">
+              <div className="px-5 py-2 rounded-2xl bg-[#052420]/90 border border-[#5eead4]/70 text-[#fde047] font-extrabold text-sm shadow-xl animate-modal-pop">
+                {worldBanner}
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Touch & Keyboard Controls */}
         <div className="w-full flex flex-wrap items-center justify-between gap-3 pt-1">
           <div className="flex items-center gap-2" dir="ltr">
-            <button
-              onPointerDown={() => { inputRef.current.left = true; }}
-              onPointerUp={() => { inputRef.current.left = false; }}
-              onPointerLeave={() => { inputRef.current.left = false; }}
-              className="w-13 h-12 rounded-2xl bg-white/15 active:bg-[#5eead4] active:text-[#042f2e] border border-white/20 flex items-center justify-center cursor-pointer touch-none"
-            ><Icon name="arrow_back" size={22} /></button>
-            <button
-              onPointerDown={() => { inputRef.current.right = true; }}
-              onPointerUp={() => { inputRef.current.right = false; }}
-              onPointerLeave={() => { inputRef.current.right = false; }}
-              className="w-13 h-12 rounded-2xl bg-white/15 active:bg-[#5eead4] active:text-[#042f2e] border border-white/20 flex items-center justify-center cursor-pointer touch-none"
-            ><Icon name="arrow_forward" size={22} /></button>
+            <button onPointerDown={() => { inputRef.current.left = true; }} onPointerUp={() => { inputRef.current.left = false; }} onPointerLeave={() => { inputRef.current.left = false; }} className="w-13 h-12 rounded-2xl bg-white/15 active:bg-[#5eead4] active:text-[#042f2e] border border-white/20 flex items-center justify-center cursor-pointer touch-none"><Icon name="arrow_back" size={22} /></button>
+            <button onPointerDown={() => { inputRef.current.right = true; }} onPointerUp={() => { inputRef.current.right = false; }} onPointerLeave={() => { inputRef.current.right = false; }} className="w-13 h-12 rounded-2xl bg-white/15 active:bg-[#5eead4] active:text-[#042f2e] border border-white/20 flex items-center justify-center cursor-pointer touch-none"><Icon name="arrow_forward" size={22} /></button>
           </div>
-
           <p className="hidden md:block text-xs text-white/65">
-            {isAr ? 'A/D للحركة · Space قفز مزدوج · S/أسفل بالهواء للضربة الأرضية الصادمة · Shift اندفاع!' : 'A/D move · Space double-jump · S/Down midair to Ground-Slam · Shift dash!'}
+            {isAr ? 'A/D حركة · Space قفز مزدوج · S/أسفل بالهواء للضربة الصادمة · Shift اندفاع!' : 'A/D move · Space double-jump · S/Down midair Ground-Slam · Shift dash!'}
           </p>
-
           <div className="flex items-center gap-2">
             <button onPointerDown={() => { inputRef.current.jumpQueued = true; }} className="px-4 h-12 rounded-2xl bg-[#5eead4]/25 border border-[#5eead4]/60 text-[#99f6e4] font-extrabold text-xs sm:text-sm flex items-center gap-1 cursor-pointer touch-none">
-              <Icon name="arrow_upward" size={17} />
-              <span>{isAr ? 'قفز' : 'Jump'}</span>
+              <Icon name="arrow_upward" size={17} /><span>{isAr ? 'قفز' : 'Jump'}</span>
             </button>
             <button onPointerDown={() => { inputRef.current.slamQueued = true; }} className="px-4 h-12 rounded-2xl bg-[#fde047]/25 border border-[#fde047]/60 text-[#fef08a] font-extrabold text-xs sm:text-sm flex items-center gap-1 cursor-pointer touch-none">
-              <Icon name="arrow_downward" size={17} />
-              <span>{isAr ? 'ضربة' : 'Slam'}</span>
+              <Icon name="arrow_downward" size={17} /><span>{isAr ? 'ضربة' : 'Slam'}</span>
             </button>
-            <button
-              onPointerDown={() => { inputRef.current.dashQueued = true; }}
-              className={`px-4 h-12 rounded-2xl font-extrabold text-xs sm:text-sm flex items-center gap-1 border cursor-pointer touch-none ${
-                hud.dashReady >= 1 ? 'bg-[#5eead4] text-[#042f2e] border-white shadow-lg' : 'bg-white/10 text-white/40 border-white/15'
-              }`}
-            >
-              <Icon name="bolt" size={17} />
-              <span>{isAr ? 'اندفاع' : 'Dash'}</span>
+            <button onPointerDown={() => { inputRef.current.dashQueued = true; }} className={`px-4 h-12 rounded-2xl font-extrabold text-xs sm:text-sm flex items-center gap-1 border cursor-pointer touch-none ${hud.dashReady >= 1 ? 'bg-[#5eead4] text-[#042f2e] border-white shadow-lg' : 'bg-white/10 text-white/40 border-white/15'}`}>
+              <Icon name="bolt" size={17} /><span>{isAr ? 'اندفاع' : 'Dash'}</span>
             </button>
-            <button onClick={() => resetLevel(levelIdx)} className="w-11 h-12 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer">
+            <button onClick={() => (isOW ? startOpenWorld(false) : resetLevel(levelIdx))} className="w-11 h-12 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer">
               <Icon name="restart_alt" size={19} />
             </button>
           </div>
@@ -1128,9 +1350,7 @@ export const OasisBouncer: React.FC = () => {
       {(mode === 'won' || mode === 'lost') && (
         <div className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="w-full max-w-md rounded-3xl bg-gradient-to-br from-[#0e3f38] to-[#061e1c] border-2 border-[#5eead4]/60 p-6 text-center shadow-2xl">
-            <div className={`w-16 h-16 mx-auto rounded-2xl flex items-center justify-center shadow-xl mb-3 ${
-              mode === 'won' ? 'bg-[#fde047] text-[#1c1404] animate-bounce' : 'bg-rose-500/25 text-rose-300 border border-rose-400/50'
-            }`}>
+            <div className={`w-16 h-16 mx-auto rounded-2xl flex items-center justify-center shadow-xl mb-3 ${mode === 'won' ? 'bg-[#fde047] text-[#1c1404] animate-bounce' : 'bg-rose-500/25 text-rose-300 border border-rose-400/50'}`}>
               <Icon name={mode === 'won' ? 'emoji_events' : 'refresh'} size={34} />
             </div>
             <h2 className="text-2xl font-extrabold text-[#5eead4]">
@@ -1145,19 +1365,14 @@ export const OasisBouncer: React.FC = () => {
                   ))}
                 </div>
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#fde047]/20 text-[#fde047] text-sm font-bold mb-5">
-                  <Icon name="auto_awesome" size={16} />
-                  <span>+{lvl.xp} XP</span>
+                  <Icon name="auto_awesome" size={16} /><span>+{lvl.xp} XP</span>
                 </div>
               </>
             )}
             <div className="flex items-center justify-center gap-3 mt-4">
-              <button onClick={() => resetLevel(levelIdx)} className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 font-bold text-sm cursor-pointer">
-                {isAr ? 'إعادة' : 'Replay'}
-              </button>
+              <button onClick={() => resetLevel(levelIdx)} className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 font-bold text-sm cursor-pointer">{isAr ? 'إعادة' : 'Replay'}</button>
               {mode === 'won' && levelIdx < BOUNCER_LEVELS.length - 1 && (
-                <button onClick={() => resetLevel(levelIdx + 1)} className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#5eead4] to-[#fde047] text-[#042f2e] font-extrabold text-sm shadow-lg cursor-pointer">
-                  {isAr ? 'المرحلة التالية' : 'Next Stage'}
-                </button>
+                <button onClick={() => resetLevel(levelIdx + 1)} className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#5eead4] to-[#fde047] text-[#042f2e] font-extrabold text-sm shadow-lg cursor-pointer">{isAr ? 'المرحلة التالية' : 'Next Stage'}</button>
               )}
             </div>
           </div>
@@ -1171,10 +1386,14 @@ export const OasisBouncer: React.FC = () => {
               <h2 className="text-xl font-extrabold text-[#5eead4]">
                 {isAr ? `مراحل وثبة الجوهرة (${BOUNCER_LEVELS.length})` : `Oasis Bouncer Stages (${BOUNCER_LEVELS.length})`}
               </h2>
-              <button onClick={() => setMode('playing')} className="p-2 rounded-xl bg-white/10 hover:bg-white/20 cursor-pointer">
-                <Icon name="close" size={18} />
-              </button>
+              <button onClick={() => setMode(isOW ? 'openworld' : 'playing')} className="p-2 rounded-xl bg-white/10 hover:bg-white/20 cursor-pointer"><Icon name="close" size={18} /></button>
             </div>
+            {progress.openWorldUnlocked && (
+              <button onClick={() => { playSound('click'); startOpenWorld(false); }} className="w-full mb-4 p-3.5 rounded-2xl bg-gradient-to-r from-[#0f766e] to-[#b45309] border border-[#fde047]/60 text-white font-extrabold flex items-center justify-center gap-2 cursor-pointer">
+                <Icon name="explore" size={20} />
+                <span>{isAr ? 'دخول وضع العالم المفتوح (3 واحات متصلة)' : 'Enter Open World Mode (3 Connected Oases)'}</span>
+              </button>
+            )}
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
               {BOUNCER_LEVELS.map((l, idx) => {
                 const st = progress.stars[l.id] || 0;
@@ -1183,7 +1402,7 @@ export const OasisBouncer: React.FC = () => {
                     key={l.id}
                     onClick={() => { playSound('click'); resetLevel(idx); }}
                     className={`p-3 rounded-2xl border text-center cursor-pointer transition-all hover:scale-105 ${
-                      idx === levelIdx ? 'bg-[#5eead4]/25 border-[#5eead4] text-[#5eead4]' : st > 0 ? 'bg-[#fde047]/15 border-[#fde047]/40' : 'bg-white/5 border-white/15'
+                      !isOW && idx === levelIdx ? 'bg-[#5eead4]/25 border-[#5eead4] text-[#5eead4]' : st > 0 ? 'bg-[#fde047]/15 border-[#fde047]/40' : 'bg-white/5 border-white/15'
                     }`}
                   >
                     <div className="text-lg font-extrabold">{l.id}</div>
@@ -1200,6 +1419,8 @@ export const OasisBouncer: React.FC = () => {
           </div>
         </div>
       )}
+
+      {factModal}
     </div>
   );
 };

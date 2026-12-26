@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useApp } from '../context/AppContext';
 import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
+import { useIslamicFactPopup } from '../components/IslamicFactPopup';
 import {
   NOOR_LIGHT_LEVELS,
   NOOR_THEMES,
@@ -205,6 +206,7 @@ function traceBeam(
 
 export const NoorLight: React.FC = () => {
   const { lang, toggleLang, soundEnabled, toggleSound, navigate, addXp } = useApp();
+  const { triggerFact, factModal } = useIslamicFactPopup(lang);
   const isAr = lang === 'ar';
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -339,6 +341,7 @@ export const NoorLight: React.FC = () => {
           return next;
         });
         addXp(activeLevel.xpReward);
+        triggerFact();
       } else if (mode === 'daily' && progress.dailyDoneDate !== dailyData.dateKey) {
         setProgress((prev) => {
           const next: LightProgress = {
@@ -350,10 +353,11 @@ export const NoorLight: React.FC = () => {
           return next;
         });
         addXp(activeLevel.xpReward);
+        triggerFact();
       }
     }
     prevAlignedRef.current = res.hitTarget;
-  }, [mirrors, activeLevel, mode, moves, addXp, spawnBurst, dailyData.dateKey, progress.dailyDoneDate]);
+  }, [mirrors, activeLevel, mode, moves, addXp, spawnBurst, dailyData.dateKey, progress.dailyDoneDate, triggerFact]);
 
   const loadLevel = useCallback(
     (idx: number) => {
@@ -1322,6 +1326,7 @@ export const NoorLight: React.FC = () => {
           {isAr ? 'التالي' : 'Next'}
         </button>
       </footer>
+      {factModal}
     </div>
   );
 };

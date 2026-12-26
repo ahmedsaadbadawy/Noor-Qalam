@@ -4,12 +4,13 @@ import { Icon } from '../components/Icon';
 import { ProgressModal } from '../components/ProgressModal';
 import { playSound } from '../utils/sound';
 
-type CategoryFilter = 'all' | 'games' | 'studio';
+type CategoryFilter = 'all' | 'games' | 'action' | 'studio';
 
 interface HubCard {
   id: string;
   route: RoutePath;
   category: 'games' | 'studio';
+  isAction?: boolean;
   img: string;
   icon: string;
   fallbackBg: string;
@@ -33,6 +34,7 @@ const HUB_CARDS: HubCard[] = [
     id: 'desert-run',
     route: '/desert-run',
     category: 'games',
+    isAction: true,
     img: 'https://lh3.googleusercontent.com/aida/ALJJyrDzoAoXV-5b2OiP24qnmid63OJAoh5BKzSDGF-FJXB6Cp2aUIXZFsm8CjhmY13TZZUudP4f9tvNZqbAMNGozTcbSn6Zf0k-KaBRe9ZpQ2IMibxSd1XvG_3TxddpQC4CmKn06Set-f-qLGjZxd-HUVWxtvu6DrXEEXMR_6mq78v5-SGpoX-bBAxmfhGqvmF6dwKpjjE2jC1H78S2GvQZECZxtsnlUbkc1AtBvQoHLZzzFKvwqqVamONdwmE',
     icon: 'landscape',
     fallbackBg: 'from-[#1a3347] via-[#7c4d2f] to-[#d2a444]',
@@ -138,6 +140,7 @@ const HUB_CARDS: HubCard[] = [
     id: 'rahmani',
     route: '/rahmani',
     category: 'games',
+    isAction: true,
     img: '/src/assets/images/rahmani_card_1798217579636.jpg',
     icon: 'sailing',
     fallbackBg: 'from-[#0d3345] via-[#004043] to-[#b5872f]',
@@ -145,12 +148,12 @@ const HUB_CARDS: HubCard[] = [
     titleEn: 'Rahmani',
     subtitleAr: 'ملاحة البحر الأحمر والمحيط',
     subtitleEn: 'Red Sea & Monsoon Voyages',
-    descAr: 'قد مركبك الشراعي عبر 16 رحلة بحرية و32 ميناءً ساحلياً مع أثر أمواج متحرك و6 ترقيات.',
-    descEn: 'Captain your dhow across 16 voyages, 32 coastal ports, animated wake trails, and 6 ship upgrades.',
-    tagAr: 'استراتيجية بحرية',
-    tagEn: 'Strategy',
-    metaAr: '16 رحلة · 32 ميناءً · 6 ترقيات',
-    metaEn: '16 Voyages · 32 Ports · 6 Upgrades',
+    descAr: 'قد مركبك الشراعي عبر 16 رحلة بحرية مطوّرة و32 ميناءً، وبعد المرحلة الأخيرة يتحوّل المحيط إلى عالم مفتوح متصل!',
+    descEn: 'Captain your illustrated dhow across 16 voyages and 32 ports—beating Voyage 16 unlocks the seamless Open World Ocean!',
+    tagAr: '16 رحلة + عالم مفتوح',
+    tagEn: 'Strategy + Open World',
+    metaAr: '16 رحلة · عالم مفتوح · 6 ترقيات',
+    metaEn: '16 Voyages · Open World · 6 Upgrades',
     ctaAr: 'أبحر الآن',
     ctaEn: 'Set Sail',
     accentColor: '#004043',
@@ -264,6 +267,7 @@ const HUB_CARDS: HubCard[] = [
     id: 'lantern-quest',
     route: '/lantern-quest',
     category: 'games',
+    isAction: true,
     img: '/src/assets/images/lantern_quest_card_1798217477137.jpg',
     icon: 'wb_sunny',
     fallbackBg: 'from-[#081d22] via-[#0f595c] to-[#f59e0b]',
@@ -285,6 +289,7 @@ const HUB_CARDS: HubCard[] = [
     id: 'sky-glider',
     route: '/sky-glider',
     category: 'games',
+    isAction: true,
     img: '/src/assets/images/sky_glider_card_1798217476662.jpg',
     icon: 'cyclone',
     fallbackBg: 'from-[#082f49] via-[#0e7490] to-[#fbbf24]',
@@ -292,12 +297,12 @@ const HUB_CARDS: HubCard[] = [
     titleEn: 'Sky Glider',
     subtitleAr: 'مغامرة تحليق وإطلاق ضوئي',
     subtitleEn: 'Animated Sky-Soaring Action',
-    descAr: 'حلّق بشخصية الشراع الهلالي عبر 15 مرحلة بـ 3 عوالم، اعبر حلقات الرياح وأطلق نبضات النور على كرات الظلام!',
-    descEn: 'Glide an expressive Crescent-Sail hero through 15 stages and 3 biomes with wind boost rings and Light Pulse shots!',
-    tagAr: 'لعبة جديدة',
-    tagEn: 'New Game',
-    metaAr: '15 مرحلة · 3 عوالم · تحليق حر',
-    metaEn: '15 Stages · 3 Biomes · Flight',
+    descAr: 'حلّق بسفينة الهلال الذهبية المطوّرة عبر 15 مرحلة، وبعد المرحلة الأخيرة تتحوّل السماء إلى عالم مفتوح متصل!',
+    descEn: 'Pilot the upgraded Golden Crescent Sky-Skiff across 15 stages—beating Stage 15 unlocks the seamless Open World Sky Sea!',
+    tagAr: '15 مرحلة + عالم مفتوح',
+    tagEn: 'Flight + Open World',
+    metaAr: '15 مرحلة · عالم مفتوح · 6 منارات',
+    metaEn: '15 Stages · Open World · 6 Beacons',
     ctaAr: 'حلّق الآن',
     ctaEn: 'Take Flight',
     accentColor: '#0E7490',
@@ -306,6 +311,7 @@ const HUB_CARDS: HubCard[] = [
     id: 'oasis-bouncer',
     route: '/oasis-bouncer',
     category: 'games',
+    isAction: true,
     img: '/src/assets/images/oasis_bouncer_card_1798217476461.jpg',
     icon: 'stars',
     fallbackBg: 'from-[#064e3b] via-[#0f766e] to-[#fde047]',
@@ -313,15 +319,59 @@ const HUB_CARDS: HubCard[] = [
     titleEn: 'Oasis Bouncer',
     subtitleAr: 'مغامرة قفز وضربة صادمة',
     subtitleEn: 'Animated Orb Slam Action',
-    descAr: 'تحكم بجوهرة الإسطرلاب المتفاعلة عبر 15 مرحلة لإضاءة الفوانيس بالضربة الأرضية الصادمة والاندفاع السريع!',
-    descEn: 'Guide an animated Astrolabe Orb across 15 stages using double-jump, dash, and shockwave Ground-Slam to light beacons!',
-    tagAr: 'لعبة جديدة',
-    tagEn: 'New Game',
-    metaAr: '15 مرحلة · 3 عوالم · ضربة صادمة',
-    metaEn: '15 Stages · 3 Biomes · Slam',
+    descAr: 'تحكم بجوهرة الإسطرلاب المتفاعلة عبر 15 مرحلة، وبعد المرحلة الأخيرة تتحوّل الواحة إلى عالم مفتوح متصل!',
+    descEn: 'Guide the faceted Astrolabe Orb across 15 stages—beating Stage 15 opens the seamless Open World Oasis Realm!',
+    tagAr: '15 مرحلة + عالم مفتوح',
+    tagEn: 'Action + Open World',
+    metaAr: '15 مرحلة · عالم مفتوح · 6 منارات',
+    metaEn: '15 Stages · Open World · 6 Beacons',
     ctaAr: 'ابدأ الوثب',
     ctaEn: 'Play Bouncer',
     accentColor: '#0F766E',
+  },
+  {
+    id: 'sand-skimmer',
+    route: '/sand-skimmer',
+    category: 'games',
+    isAction: true,
+    img: '/src/assets/images/sand_skimmer_card_1798218255938.jpg',
+    icon: 'sailing',
+    fallbackBg: 'from-[#1c3b64] via-[#b45309] to-[#2dd4bf]',
+    titleAr: 'متزلّج الكثبان',
+    titleEn: 'Sand Skimmer',
+    subtitleAr: 'تزلّج سريع بشخصية هلالية',
+    subtitleEn: 'Hover-Sled Dune Action',
+    descAr: 'تزلّج بزلاجة الهلال النحاسية فوق الكثبان عبر 12 مرحلة وحطّم الصناديق بالاندفاع، ثم افتح بحر الكثبان المفتوح!',
+    descEn: 'Skim golden dunes on a brass crescent hover-sled across 12 stages, smash crates, and unlock the Open World Dune Sea!',
+    tagAr: 'لعبة جديدة + عالم مفتوح',
+    tagEn: 'New + Open World',
+    metaAr: '12 مرحلة · عالم مفتوح · 6 أبراج',
+    metaEn: '12 Stages · Open World · 6 Towers',
+    ctaAr: 'تزلّج الآن',
+    ctaEn: 'Skim Dunes',
+    accentColor: '#D97706',
+  },
+  {
+    id: 'pearl-diver',
+    route: '/pearl-diver',
+    category: 'games',
+    isAction: true,
+    img: '/src/assets/images/pearl_diver_card_1798218255782.jpg',
+    icon: 'water_drop',
+    fallbackBg: 'from-[#062a36] via-[#0d9488] to-[#fcca66]',
+    titleAr: 'غوّاص اللؤلؤ',
+    titleEn: 'Pearl Diver',
+    subtitleAr: 'غوص حر ونبضة سونار',
+    subtitleEn: 'Underwater Bathysphere Quest',
+    descAr: 'اغص بالغوّاصة النحاسية عبر 12 مرحلة مرجانية، وأبعد الألغام بنبضة السونار، ثم افتح محمية الشعاب المفتوحة!',
+    descEn: 'Pilot a brass diving lantern across 12 coral reef stages with Sonar Pulse repulsion and an Open World Reef Sanctuary!',
+    tagAr: 'لعبة جديدة + عالم مفتوح',
+    tagEn: 'New + Open World',
+    metaAr: '12 مرحلة · عالم مفتوح · 6 محاريب',
+    metaEn: '12 Stages · Open World · 6 Shrines',
+    ctaAr: 'اغص الآن',
+    ctaEn: 'Dive Now',
+    accentColor: '#0D9488',
   },
 ];
 
@@ -542,8 +592,16 @@ export const PortalHub: React.FC = () => {
   }, [mobileMenuOpen]);
 
   const isAr = lang === 'ar';
+  const totalCount = HUB_CARDS.length;
+  const gamesCount = HUB_CARDS.filter((c) => c.category === 'games').length;
+  const actionCount = HUB_CARDS.filter((c) => c.isAction).length;
+  const studioCount = HUB_CARDS.filter((c) => c.category === 'studio').length;
   const filteredCards =
-    filter === 'all' ? HUB_CARDS : HUB_CARDS.filter((c) => c.category === filter);
+    filter === 'all'
+      ? HUB_CARDS
+      : filter === 'action'
+        ? HUB_CARDS.filter((c) => c.isAction)
+        : HUB_CARDS.filter((c) => c.category === filter);
 
   const heroCard = HUB_CARDS[0];
 
@@ -803,8 +861,8 @@ export const PortalHub: React.FC = () => {
 
                 <p className="text-light-on-primary-container text-sm sm:text-base leading-relaxed max-w-xl">
                   {isAr
-                    ? 'أربع عشرة تجربة عربية تفاعلية تضم 3 ألعاب منصات ومغامرات بشخصيات متحركة (50 مرحلة!)، ودروب القافلة المطوّرة بالانفجارات، و30 قاعة ضوئية، و40 مرحلة كلمات.'
-                    : 'Fourteen interactive experiences including 3 animated-character action games (50 stages!), upgraded Caravan Match explosions, 30 light chambers, and 40 word stages.'}
+                    ? 'ست عشرة تجربة عربية تفاعلية تضم 6 ألعاب بعوالم مفتوحة وشخصيات متحركة مختلفة، ومعلومات إسلامية قيّمة عن أركان الإسلام والخلفاء الراشدين بعد كل مرحلة!'
+                    : 'Sixteen interactive experiences featuring 6 Open World animated-character adventures and concise Islamic knowledge popups after every stage!'}
                 </p>
               </div>
 
@@ -845,7 +903,7 @@ export const PortalHub: React.FC = () => {
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
               <div className="absolute bottom-4 start-4 end-4 flex items-center justify-between gap-2 text-white text-xs font-semibold">
                 <span>{isAr ? 'عدّاء الصحراء · سرعة قابلة للتخصيص' : 'Desert Run · Custom Speed Control'}</span>
-                <span className="font-mono text-accent tabular-nums">14 / 14</span>
+                <span className="font-mono text-accent tabular-nums">16 / 16</span>
               </div>
             </div>
           </div>
@@ -869,9 +927,10 @@ export const PortalHub: React.FC = () => {
             <div className="flex flex-wrap items-center gap-1.5 bg-light-surface-container p-1 rounded-xl">
               {(
                 [
-                  { id: 'all', ar: 'الكل (14)', en: 'All (14)' },
-                  { id: 'games', ar: 'الألعاب (12)', en: 'Games (12)' },
-                  { id: 'studio', ar: 'التعلّم والاستوديو (2)', en: 'Learning & Studio (2)' },
+                  { id: 'all', ar: `الكل (${totalCount})`, en: `All (${totalCount})` },
+                  { id: 'games', ar: `الألعاب (${gamesCount})`, en: `Games (${gamesCount})` },
+                  { id: 'action', ar: `ألعاب حركية (${actionCount})`, en: `Action Games (${actionCount})` },
+                  { id: 'studio', ar: `التعلّم والاستوديو (${studioCount})`, en: `Learning & Studio (${studioCount})` },
                 ] as const
               ).map((tab) => {
                 const active = filter === tab.id;

@@ -4,6 +4,7 @@ import { NoorWordsHeader } from '../components/NoorWordsHeader';
 import { Icon } from '../components/Icon';
 import { NOOR_WORDS_LEVELS } from '../data/noorWordsData';
 import { playSound } from '../utils/sound';
+import { useIslamicFactPopup } from '../components/IslamicFactPopup';
 
 const ARABIC_FILL = ['أ', 'ب', 'ت', 'ح', 'د', 'ر', 'س', 'ش', 'ع', 'ق', 'ك', 'ل', 'م', 'ن', 'و', 'ي'];
 
@@ -32,6 +33,7 @@ interface BurstDot {
 
 export const NoorWords: React.FC = () => {
   const { lang, routeParams, navigate, noorWordsProgress, updateNoorWordsProgress, addXp } = useApp();
+  const { triggerFact, factModal } = useIslamicFactPopup(lang);
   const isAr = lang === 'ar';
 
   const reqLevel = Number(routeParams.get('level'));
@@ -156,6 +158,7 @@ export const NoorWords: React.FC = () => {
         setCompletedSaved(true);
         setConfetti(true);
         window.setTimeout(() => setConfetti(false), 3000);
+        triggerFact();
       }
       updateNoorWordsProgress({
         score: noorWordsProgress.score + bonus,
@@ -606,6 +609,7 @@ export const NoorWords: React.FC = () => {
           </div>
         </aside>
       </main>
+      {factModal}
     </div>
   );
 };

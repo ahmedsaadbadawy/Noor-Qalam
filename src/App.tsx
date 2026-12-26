@@ -28,6 +28,8 @@ import { CaravanMatch } from './pages/CaravanMatch';
 import { LanternQuest } from './pages/LanternQuest';
 import { SkyGlider } from './pages/SkyGlider';
 import { OasisBouncer } from './pages/OasisBouncer';
+import { SandSkimmer } from './pages/SandSkimmer';
+import { PearlDiver } from './pages/PearlDiver';
 
 const AppRouter: React.FC = () => {
   const { route } = useApp();
@@ -75,6 +77,10 @@ const AppRouter: React.FC = () => {
       return <SkyGlider />;
     case '/oasis-bouncer':
       return <OasisBouncer />;
+    case '/sand-skimmer':
+      return <SandSkimmer />;
+    case '/pearl-diver':
+      return <PearlDiver />;
     case '/':
     default:
       return <PortalHub />;

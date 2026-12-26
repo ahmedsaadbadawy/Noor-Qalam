@@ -2,6 +2,15 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useApp } from '../context/AppContext';
 import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
+import { useIslamicFactPopup } from '../components/IslamicFactPopup';
+import {
+  isObstacleActive,
+  isSupplyAvailable,
+  RAHMANI_BALANCE,
+  computePatrolSpeedMultiplier,
+  checkVoyageDepletion,
+  LoseReason,
+} from '../utils/rahmaniRules';
 import {
   RAHMANI_CHAPTERS,
   RAHMANI_UPGRADES,
@@ -14,18 +23,337 @@ type Tab = 'voyage' | 'charts' | 'almanac' | 'achievements';
 const W = 1280;
 const H = 760;
 
+// Open World Indian Ocean dimensions
+const OW_W = 2400;
+const OW_H = 1400;
+
+const OW_PORTS = [
+  { id: 'jeddah', x: 340, y: 310, ar: 'ميناء جدة', en: 'Jeddah Port' },
+  { id: 'aden', x: 640, y: 1090, ar: 'ثغر عدن', en: 'Aden Haven' },
+  { id: 'muscat', x: 1180, y: 310, ar: 'مرسى مسقط', en: 'Muscat Bay' },
+  { id: 'zanzibar', x: 1480, y: 1120, ar: 'ساحل زنجبار', en: 'Zanzibar Coast' },
+  { id: 'calicut', x: 1960, y: 420, ar: 'ميناء كاليكوت', en: 'Calicut Harbor' },
+  { id: 'malacca', x: 2140, y: 1040, ar: 'مضيق ملقا', en: 'Malacca Strait' },
+];
+
+const OW_CHESTS: Point[] = [
+  { x: 520, y: 580 }, { x: 840, y: 740 }, { x: 1020, y: 480 }, { x: 1260, y: 880 },
+  { x: 1620, y: 640 }, { x: 1780, y: 920 }, { x: 1920, y: 700 }, { x: 860, y: 280 },
+];
+
+const OW_STORMS = [
+  { x: 760, y: 600, r: 58, vx: 1.0, vy: 0.5 },
+  { x: 1420, y: 520, r: 64, vx: -0.9, vy: 0.7 },
+  { x: 1750, y: 840, r: 56, vx: 1.1, vy: -0.6 },
+];
+
+const OW_KEY = 'noor_rahmani_openworld_v1';
+
+interface RahmaniOWState {
+  unlocked: boolean;
+  visited: string[];
+}
+
+function loadOW(): RahmaniOWState {
+  try {
+    const raw = localStorage.getItem(OW_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as RahmaniOWState;
+      if (parsed && typeof parsed.unlocked === 'boolean') return parsed;
+    }
+  } catch { /* ignore */ }
+  return { unlocked: false, visited: [] };
+}
+
+// High-craft animated Arabian Dhow ship (unmanned vessel, rotates with heading!)
+function drawDhow(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  angle: number,
+  frame: number,
+  hasGoldSails: boolean,
+  isPirate = false
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  const bob = Math.sin(frame * 0.08 + x * 0.02) * 2.2;
+  ctx.translate(0, bob);
+  // Subtle tilt according to movement direction
+  const facing = Math.cos(angle) >= 0 ? 1 : -1;
+  ctx.scale(facing, 1);
+
+  // Soft water drop shadow
+  ctx.fillStyle = 'rgba(2, 18, 28, 0.36)';
+  ctx.beginPath();
+  ctx.ellipse(0, 14, 30, 9, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Ornate carved wooden hull
+  const hullGrad = ctx.createLinearGradient(0, -4, 0, 16);
+  if (isPirate) {
+    hullGrad.addColorStop(0, '#4a1d1f');
+    hullGrad.addColorStop(1, '#240b0d');
+  } else {
+    hullGrad.addColorStop(0, '#9c5c2e');
+    hullGrad.addColorStop(0.55, '#6b3a19');
+    hullGrad.addColorStop(1, '#3d1f0b');
+  }
+  ctx.fillStyle = hullGrad;
+  ctx.strokeStyle = isPirate ? '#f87171' : '#fcca66';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-29, -1);
+  ctx.quadraticCurveTo(-22, 17, 10, 15);
+  ctx.quadraticCurveTo(28, 12, 34, -5); // tall curved prow
+  ctx.quadraticCurveTo(20, 2, 10, 0);
+  ctx.lineTo(-22, -1);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Hull gold stripe
+  ctx.strokeStyle = isPirate ? 'rgba(248,113,113,0.55)' : 'rgba(252,202,102,0.75)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(-24, 5);
+  ctx.quadraticCurveTo(0, 10, 24, 4);
+  ctx.stroke();
+
+  // Mast & angled lateen yard spar
+  ctx.strokeStyle = isPirate ? '#5c2b2e' : '#4a2511';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(-2, 0);
+  ctx.lineTo(-2, -44);
+  ctx.moveTo(-22, -24);
+  ctx.lineTo(22, -48);
+  ctx.stroke();
+
+  // Main billowing lateen sail
+  const billow = Math.sin(frame * 0.1 + y * 0.03) * 3.5;
+  const sailGrad = ctx.createLinearGradient(-16, -42, 22, -2);
+  if (isPirate) {
+    sailGrad.addColorStop(0, '#991b1b');
+    sailGrad.addColorStop(0.5, '#7f1d1d');
+    sailGrad.addColorStop(1, '#450a0a');
+  } else if (hasGoldSails) {
+    sailGrad.addColorStop(0, '#fef9c3');
+    sailGrad.addColorStop(0.55, '#fcca66');
+    sailGrad.addColorStop(1, '#d97706');
+  } else {
+    sailGrad.addColorStop(0, '#fffdf7');
+    sailGrad.addColorStop(0.6, '#f3e7ce');
+    sailGrad.addColorStop(1, '#d7c29c');
+  }
+  ctx.fillStyle = sailGrad;
+  ctx.strokeStyle = isPirate ? '#fecaca' : '#92400e';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(20, -46);
+  ctx.quadraticCurveTo(18 + billow, -20, 16, -3);
+  ctx.quadraticCurveTo(-4 + billow * 0.5, -5, -18, -22);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Stripes on pirate sail for instant readability
+  if (isPirate) {
+    ctx.strokeStyle = 'rgba(254, 202, 202, 0.45)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-6, -18); ctx.lineTo(14, -22);
+    ctx.moveTo(4, -32); ctx.lineTo(16, -34);
+    ctx.stroke();
+  }
+
+  // Secondary jib sail (player dhow)
+  if (!isPirate) {
+    ctx.fillStyle = hasGoldSails ? '#fef08a' : '#fffbeb';
+    ctx.beginPath();
+    ctx.moveTo(-12, -32);
+    ctx.quadraticCurveTo(-24 - billow * 0.4, -14, -22, -3);
+    ctx.lineTo(-8, -3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // Pennant flag fluttering on masthead
+  ctx.fillStyle = isPirate ? '#ef4444' : '#0f766e';
+  ctx.beginPath();
+  ctx.moveTo(-2, -44);
+  ctx.lineTo(-14, -40 + Math.sin(frame * 0.25) * 2.5);
+  ctx.lineTo(-2, -36);
+  ctx.closePath();
+  ctx.fill();
+
+  // Glowing stern & bow brass lanterns
+  ctx.fillStyle = isPirate ? '#fb7185' : '#fef08a';
+  ctx.beginPath();
+  ctx.arc(27, -2, 3.2, 0, Math.PI * 2);
+  ctx.arc(-25, -2, 2.8, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function drawLighthousePort(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  label: string,
+  frame: number,
+  isGoal: boolean,
+  visited = false
+) {
+  ctx.save();
+  ctx.translate(x, y);
+
+  // Sweeping light halo
+  const pulse = 1 + Math.sin(frame * 0.08) * 0.14;
+  const g = ctx.createRadialGradient(0, 0, 10, 0, 0, (isGoal ? 58 : 42) * pulse);
+  g.addColorStop(0, visited || isGoal ? 'rgba(253,224,71,0.55)' : 'rgba(52,211,153,0.42)');
+  g.addColorStop(1, 'rgba(253,224,71,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, 0, (isGoal ? 58 : 42) * pulse, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Stone harbor quay ring
+  ctx.fillStyle = '#d6c39c';
+  ctx.strokeStyle = '#785a2c';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(0, 6, isGoal ? 22 : 17, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Miniature sandstone lighthouse tower
+  ctx.fillStyle = isGoal || visited ? '#f59e0b' : '#0f766e';
+  ctx.strokeStyle = '#fffbeb';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(-8, 10);
+  ctx.lineTo(-5, -18);
+  ctx.lineTo(5, -18);
+  ctx.lineTo(8, 10);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Dome cap
+  ctx.fillStyle = '#fef08a';
+  ctx.beginPath();
+  ctx.arc(0, -18, 6, Math.PI, 0);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(0, -21, 3, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Readable label plate
+  ctx.font = 'bold 13px Cairo, sans-serif';
+  const tw = ctx.measureText(label).width;
+  ctx.fillStyle = 'rgba(7, 25, 36, 0.85)';
+  ctx.strokeStyle = isGoal || visited ? '#fcca66' : '#5eead4';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.roundRect(-tw / 2 - 8, -48, tw + 16, 20, 6);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = isGoal || visited ? '#fef08a' : '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.fillText(label, 0, -34);
+
+  ctx.restore();
+}
+
+function drawTreasureChest(ctx: CanvasRenderingContext2D, x: number, y: number, frame: number) {
+  ctx.save();
+  ctx.translate(x, y + Math.sin(frame * 0.08 + x) * 2.5);
+  const halo = ctx.createRadialGradient(0, 0, 2, 0, 0, 24);
+  halo.addColorStop(0, 'rgba(253,224,71,0.55)');
+  halo.addColorStop(1, 'rgba(253,224,71,0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = '#78350f';
+  ctx.strokeStyle = '#fcca66';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(-12, -9, 24, 18, 4); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fcca66';
+  ctx.fillRect(-12, -2, 24, 4);
+  ctx.fillStyle = '#fef08a';
+  ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function drawCoralReef(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, frame: number) {
+  ctx.save();
+  ctx.translate(x, y);
+  // Outer surf foam ring
+  ctx.strokeStyle = `rgba(224, 247, 250, ${0.32 + 0.16 * Math.sin(frame * 0.07 + x)})`;
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(0, 0, r + 5, 0, Math.PI * 2); ctx.stroke();
+
+  // Submerged turquoise reef shelf
+  ctx.fillStyle = 'rgba(20, 184, 166, 0.25)';
+  ctx.beginPath(); ctx.arc(0, 0, r + 2, 0, Math.PI * 2); ctx.fill();
+
+  // Layered branching coral lobes
+  ctx.fillStyle = '#b44c47';
+  ctx.strokeStyle = '#fca5a5';
+  ctx.lineWidth = 1.6;
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3 + 0.3;
+    const cx = Math.cos(a) * r * 0.42;
+    const cy = Math.sin(a) * r * 0.42;
+    ctx.beginPath(); ctx.arc(cx, cy, r * 0.36, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+  ctx.fillStyle = '#f43f5e';
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.32, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function drawStorm(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, frame: number) {
+  ctx.save();
+  ctx.translate(x, y);
+  const sg = ctx.createRadialGradient(0, 0, 6, 0, 0, r * 1.15);
+  sg.addColorStop(0, 'rgba(15, 23, 42, 0.85)');
+  sg.addColorStop(0.65, 'rgba(30, 58, 95, 0.55)');
+  sg.addColorStop(1, 'rgba(30, 58, 95, 0)');
+  ctx.fillStyle = sg;
+  ctx.beginPath(); ctx.arc(0, 0, r * 1.15, 0, Math.PI * 2); ctx.fill();
+
+  ctx.rotate(frame * 0.05);
+  for (let arm = 0; arm < 3; arm++) {
+    ctx.save();
+    ctx.rotate((arm * Math.PI * 2) / 3);
+    ctx.strokeStyle = arm === 0 ? 'rgba(224,242,254,0.72)' : 'rgba(125,211,252,0.48)';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(r * 0.14, 0, r * 0.55, 0, Math.PI * 0.9);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Occasional subtle lightning flash in core
+  if (Math.sin(frame * 0.23 + x) > 0.88) {
+    ctx.fillStyle = 'rgba(224,242,254,0.85)';
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
 export const Rahmani: React.FC = () => {
   const {
-    lang,
-    toggleLang,
-    soundEnabled,
-    toggleSound,
-    navigate,
-    addXp,
-    rahmaniProgress,
-    updateRahmaniProgress,
+    lang, toggleLang, soundEnabled, toggleSound, navigate, addXp,
+    rahmaniProgress, updateRahmaniProgress,
   } = useApp();
   const isAr = lang === 'ar';
+  const { triggerFact, factModal } = useIslamicFactPopup(lang);
 
   const ownedUpgrades = rahmaniProgress.upgrades;
   const hasHullUpgrade = ownedUpgrades.includes('hull');
@@ -36,6 +364,9 @@ export const Rahmani: React.FC = () => {
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [tab, setTab] = useState<Tab>('voyage');
+  const [openWorld, setOpenWorld] = useState(false);
+  const [owState, setOwState] = useState<RahmaniOWState>(loadOW);
+  const [worldBanner, setWorldBanner] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [chapterIdx, setChapterIdx] = useState(0);
   const [hull, setHull] = useState(computedMaxHull);
@@ -49,32 +380,45 @@ export const Rahmani: React.FC = () => {
   const [showHint, setShowHint] = useState(hasAstrolabeUpgrade);
   const [activeSupply, setActiveSupply] = useState<{ nameAr: string; nameEn: string } | null>(null);
   const [modal, setModal] = useState<'story' | 'supply' | 'storm' | 'pirate' | 'win' | 'lose' | null>('story');
+  const [loseReason, setLoseReason] = useState<LoseReason>('hull');
   const [logMsg, setLogMsg] = useState(
-    isAr
-      ? 'اختر الاتجاه أو ارسم المسار ثم أبحر.'
-      : 'Steer the helm or plot waypoints, then set sail.'
+    isAr ? 'اختر الاتجاه أو ارسم المسار ثم أبحر.' : 'Steer the helm or plot waypoints, then set sail.'
   );
 
   const chapter = RAHMANI_CHAPTERS[chapterIdx];
-
   const progressRef = useRef(rahmaniProgress);
   progressRef.current = rahmaniProgress;
+  const triggerFactRef = useRef(triggerFact);
+  triggerFactRef.current = triggerFact;
+  const owStateRef = useRef(owState);
+  owStateRef.current = owState;
 
   const simRef = useRef({
     ship: { ...RAHMANI_CHAPTERS[0].start },
+    heading: 0,
+    camX: 0,
+    camY: 0,
     undoPos: [] as Point[],
-    storms: RAHMANI_CHAPTERS[0].storms.map((s) => ({ ...s })),
-    pirates: RAHMANI_CHAPTERS[0].pirates.map((p) => ({ ...p })),
+    storms: RAHMANI_CHAPTERS[0].storms.map((s) => ({ ...s, cleared: false })),
+    owStorms: OW_STORMS.map((s) => ({ ...s, cleared: false })),
+    pirates: RAHMANI_CHAPTERS[0].pirates.map((p) => ({ ...p, cleared: false })),
+    reefs: RAHMANI_CHAPTERS[0].reefs.map((rf) => ({ ...rf, cleared: false })),
+    supplies: RAHMANI_CHAPTERS[0].supplies.map((sp) => ({ ...sp, used: false })),
     treasures: RAHMANI_CHAPTERS[0].treasures.map((t) => ({ ...t, taken: false })),
+    owChests: OW_CHESTS.map((t) => ({ ...t, taken: false })),
     wake: [] as { x: number; y: number; r: number; life: number }[],
     popups: [] as { x: number; y: number; text: string; life: number }[],
     frame: 0,
     sailing: false,
+    openWorld: false,
     modalOpen: true,
     finished: false,
     waypoints: [] as Point[],
     cooldown: 0,
     gold: rahmaniProgress.gold,
+    hull: computedMaxHull,
+    water: 100,
+    stamina: 100,
     score: 0,
     showHint: hasAstrolabeUpgrade,
     hasSails: hasSailsUpgrade,
@@ -83,45 +427,127 @@ export const Rahmani: React.FC = () => {
 
   useEffect(() => {
     simRef.current.sailing = sailing;
+    simRef.current.openWorld = openWorld;
     simRef.current.modalOpen = modal !== null;
     simRef.current.waypoints = waypoints;
     simRef.current.gold = gold;
+    simRef.current.hull = hull;
+    simRef.current.water = water;
+    simRef.current.stamina = stamina;
     simRef.current.score = score;
     simRef.current.showHint = showHint;
     simRef.current.hasSails = hasSailsUpgrade;
     simRef.current.chapterIdx = chapterIdx;
-  }, [sailing, modal, waypoints, gold, score, showHint, hasSailsUpgrade, chapterIdx]);
+  }, [sailing, openWorld, modal, waypoints, gold, hull, water, stamina, score, showHint, hasSailsUpgrade, chapterIdx]);
+
+  const applyVitals = useCallback(
+    (next: { hull?: number; water?: number; stamina?: number }) => {
+      const s = simRef.current;
+      const maxH = progressRef.current.upgrades.includes('hull') ? 140 : 100;
+      if (typeof next.hull === 'number') {
+        const clamped = Math.max(0, Math.min(maxH, next.hull));
+        s.hull = clamped;
+        setHull(clamped);
+      }
+      if (typeof next.water === 'number') {
+        const clamped = Math.max(0, Math.min(100, next.water));
+        s.water = clamped;
+        setWater(clamped);
+      }
+      if (typeof next.stamina === 'number') {
+        const clamped = Math.max(0, Math.min(100, next.stamina));
+        s.stamina = clamped;
+        setStamina(clamped);
+      }
+      const failed = checkVoyageDepletion({ hull: s.hull, water: s.water, stamina: s.stamina });
+      if (failed && !s.finished) {
+        s.finished = true;
+        s.sailing = false;
+        setSailing(false);
+        setLoseReason(failed);
+        setModal('lose');
+      }
+      return failed;
+    },
+    []
+  );
 
   const syncGold = useCallback(
     (deltaOrFn: number | ((g: number) => number)) => {
-      setGold((prev) => {
-        const next = Math.max(0, typeof deltaOrFn === 'function' ? deltaOrFn(prev) : deltaOrFn);
-        const cur = progressRef.current;
-        if (cur.gold !== next) {
-          updateRahmaniProgress({ ...cur, gold: next });
-        }
-        return next;
-      });
+      const prev = simRef.current.gold;
+      const next = Math.max(0, typeof deltaOrFn === 'function' ? deltaOrFn(prev) : deltaOrFn);
+      simRef.current.gold = next;
+      setGold(next);
+      const cur = progressRef.current;
+      if (cur.gold !== next) {
+        const updated = { ...cur, gold: next };
+        progressRef.current = updated;
+        updateRahmaniProgress(updated);
+      }
     },
     [updateRahmaniProgress]
   );
 
+  const startOpenWorld = useCallback((justUnlocked = false) => {
+    setOpenWorld(true);
+    setTab('voyage');
+    setModal(null);
+    setWaypoints([]);
+    setSailing(false);
+    setPlotting(false);
+    simRef.current.ship = { x: 420, y: 380 };
+    simRef.current.heading = 0;
+    simRef.current.camX = 0;
+    simRef.current.camY = 0;
+    const startHull = progressRef.current.upgrades.includes('hull') ? 140 : 100;
+    simRef.current.hull = startHull;
+    simRef.current.water = 100;
+    simRef.current.stamina = 100;
+    setHull(startHull);
+    setWater(100);
+    setStamina(100);
+    setLoseReason('hull');
+    simRef.current.finished = false;
+    simRef.current.cooldown = 0;
+    simRef.current.owStorms = OW_STORMS.map((s) => ({ ...s, cleared: false }));
+    simRef.current.owChests = OW_CHESTS.map((t) => ({ ...t, taken: false }));
+    simRef.current.wake = [];
+    setLogMsg(isAr ? 'أبحر بحرية في المحيط المفتوح وزر الموانئ الستة!' : 'Sail freely across the open ocean and visit all 6 historic ports!');
+    setWorldBanner(
+      justUnlocked
+        ? (isAr ? 'مبروك! انفتح بحر الهند المفتوح للاستكشاف الحر!' : 'Unlocked! Open Indian Ocean Sea!')
+        : (isAr ? 'وضع الإبحار المفتوح · 6 موانئ تاريخية' : 'Open World Sailing · 6 Historic Ports')
+    );
+    window.setTimeout(() => setWorldBanner(null), 3400);
+  }, [isAr]);
+
   const loadChapter = useCallback(
     (idx: number, openStory = true) => {
       const ch = RAHMANI_CHAPTERS[idx];
+      setOpenWorld(false);
       setChapterIdx(idx);
       setWaypoints([]);
       setSailing(false);
       setPlotting(false);
       setShowHint(progressRef.current.upgrades.includes('astrolabe'));
-      setHull(progressRef.current.upgrades.includes('hull') ? 140 : 100);
+      const startHull = progressRef.current.upgrades.includes('hull') ? 140 : 100;
+      simRef.current.hull = startHull;
+      simRef.current.water = 100;
+      simRef.current.stamina = 100;
+      setHull(startHull);
       setWater(100);
       setStamina(100);
+      setLoseReason('hull');
       setActiveSupply(null);
       simRef.current.ship = { ...ch.start };
+      simRef.current.heading = 0;
+      simRef.current.camX = 0;
+      simRef.current.camY = 0;
       simRef.current.undoPos = [];
-      simRef.current.storms = ch.storms.map((s) => ({ ...s }));
-      simRef.current.pirates = ch.pirates.map((p) => ({ ...p }));
+      simRef.current.storms = ch.storms.map((s) => ({ ...s, cleared: false }));
+      simRef.current.pirates = ch.pirates.map((p) => ({ ...p, cleared: false }));
+      simRef.current.reefs = ch.reefs.map((rf) => ({ ...rf, cleared: false }));
+      simRef.current.supplies = ch.supplies.map((sp) => ({ ...sp, used: false }));
       simRef.current.treasures = ch.treasures.map((t) => ({ ...t, taken: false }));
       simRef.current.cooldown = 0;
       simRef.current.finished = false;
@@ -136,34 +562,34 @@ export const Rahmani: React.FC = () => {
     if (s.modalOpen || s.finished) return;
     s.undoPos.push({ ...s.ship });
     if (s.undoPos.length > 20) s.undoPos.shift();
-    s.ship.x = Math.max(365, Math.min(840, s.ship.x + dx));
-    s.ship.y = Math.max(60, Math.min(H - 60, s.ship.y + dy));
-    setWater((w) => Math.max(0, w - 1));
-    setStamina((st) => Math.max(0, st - 1));
+    if (s.openWorld) {
+      s.ship.x = Math.max(60, Math.min(OW_W - 60, s.ship.x + dx * 1.4));
+      s.ship.y = Math.max(60, Math.min(OW_H - 60, s.ship.y + dy * 1.4));
+      applyVitals({
+        water: s.water - RAHMANI_BALANCE.owMoveWaterCost,
+        stamina: s.stamina - RAHMANI_BALANCE.owMoveStaminaCost,
+      });
+    } else {
+      s.ship.x = Math.max(365, Math.min(840, s.ship.x + dx));
+      s.ship.y = Math.max(60, Math.min(H - 60, s.ship.y + dy));
+      applyVitals({
+        water: s.water - RAHMANI_BALANCE.moveWaterCost,
+        stamina: s.stamina - RAHMANI_BALANCE.moveStaminaCost,
+      });
+    }
+    s.heading = Math.atan2(dy, dx);
     playSound('click');
-  }, []);
+  }, [applyVitals]);
 
   useEffect(() => {
     if (tab !== 'voyage') return;
     const onKey = (e: KeyboardEvent) => {
       if (modal !== null) return;
-      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
-        e.preventDefault();
-        steer(0, -28);
-      } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
-        e.preventDefault();
-        steer(0, 28);
-      } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-        e.preventDefault();
-        steer(-28, 0);
-      } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-        e.preventDefault();
-        steer(28, 0);
-      } else if (e.key === ' ') {
-        e.preventDefault();
-        setSailing((v) => !v);
-        playSound('click');
-      }
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); steer(0, -28); }
+      else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); steer(0, 28); }
+      else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); steer(-28, 0); }
+      else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); steer(28, 0); }
+      else if (e.key === ' ') { e.preventDefault(); setSailing((v) => !v); playSound('click'); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -171,20 +597,26 @@ export const Rahmani: React.FC = () => {
 
   const handleUndo = () => {
     const prev = simRef.current.undoPos.pop();
-    if (prev) {
-      simRef.current.ship = prev;
-      playSound('click');
-    }
+    if (prev) { simRef.current.ship = prev; playSound('click'); }
   };
 
   const handleAnchorRest = () => {
     setSailing(false);
-    setStamina((st) => Math.min(100, st + 20));
+    const s = simRef.current;
+    if (s.water <= RAHMANI_BALANCE.anchorWaterCost) {
+      playSound('hit');
+      setLogMsg(isAr ? 'الماء قليل جداً للاستراحة! ابحث عن ميناء تموين.' : 'Too little water to rest! Reach a supply port.');
+      return;
+    }
+    applyVitals({
+      stamina: s.stamina + RAHMANI_BALANCE.anchorStaminaGain,
+      water: s.water - RAHMANI_BALANCE.anchorWaterCost,
+    });
     playSound('chime');
     setLogMsg(
       isAr
-        ? 'تم إلقاء المرساة واستراحة البحّارة (+20 طاقة).'
-        : 'Anchored and rested crew (+20 Stamina).'
+        ? `تم إلقاء المرساة واستراحة البحّارة (+${RAHMANI_BALANCE.anchorStaminaGain} طاقة، -${RAHMANI_BALANCE.anchorWaterCost} ماء).`
+        : `Anchored to rest crew (+${RAHMANI_BALANCE.anchorStaminaGain} Stamina, -${RAHMANI_BALANCE.anchorWaterCost} Water).`
     );
   };
 
@@ -193,12 +625,13 @@ export const Rahmani: React.FC = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * W;
-    const y = ((e.clientY - rect.top) / rect.height) * H;
-    setWaypoints((prev) => [
-      ...prev,
-      { x: Math.max(370, Math.min(820, x)), y: Math.max(70, Math.min(H - 70, y)) },
-    ]);
+    const x = ((e.clientX - rect.left) / rect.width) * W + (simRef.current.openWorld ? simRef.current.camX : 0);
+    const y = ((e.clientY - rect.top) / rect.height) * H + (simRef.current.openWorld ? simRef.current.camY : 0);
+    if (simRef.current.openWorld) {
+      setWaypoints((prev) => [...prev, { x: Math.max(80, Math.min(OW_W - 80, x)), y: Math.max(80, Math.min(OW_H - 80, y)) }]);
+    } else {
+      setWaypoints((prev) => [...prev, { x: Math.max(370, Math.min(820, x)), y: Math.max(70, Math.min(H - 70, y)) }]);
+    }
     playSound('click');
   };
 
@@ -207,10 +640,12 @@ export const Rahmani: React.FC = () => {
     const nextGold = gold - cost;
     const nextUpgrades = [...ownedUpgrades, upgradeId];
     let nextScore = score;
-
     if (upgradeId === 'hull') {
+      simRef.current.hull = 140;
       setHull(140);
     } else if (upgradeId === 'crew') {
+      simRef.current.stamina = 100;
+      simRef.current.water = 100;
       setStamina(100);
       setWater(100);
       nextScore += 250;
@@ -220,23 +655,22 @@ export const Rahmani: React.FC = () => {
       nextScore += 300;
       setScore(nextScore);
     } else if (upgradeId === 'compass') {
-      setHull((h) => Math.min(140, h + 20));
+      const nextH = Math.min(140, simRef.current.hull + 20);
+      simRef.current.hull = nextH;
+      setHull(nextH);
       nextScore += 350;
       setScore(nextScore);
     } else if (upgradeId === 'lanterns') {
+      simRef.current.stamina = 100;
+      simRef.current.water = 100;
       setStamina(100);
       setWater(100);
       nextScore += 450;
       setScore(nextScore);
     }
-
+    simRef.current.gold = nextGold;
     setGold(nextGold);
-    updateRahmaniProgress({
-      ...progressRef.current,
-      gold: nextGold,
-      bestScore: Math.max(progressRef.current.bestScore, nextScore),
-      upgrades: nextUpgrades,
-    });
+    updateRahmaniProgress({ ...progressRef.current, gold: nextGold, bestScore: Math.max(progressRef.current.bestScore, nextScore), upgrades: nextUpgrades });
     playSound('success');
   };
 
@@ -255,504 +689,434 @@ export const Rahmani: React.FC = () => {
       s.frame++;
 
       if (!s.modalOpen && !s.finished) {
-        s.storms.forEach((st) => {
-          st.x += st.vx;
-          if (st.x < 395 || st.x > 790) st.vx *= -1;
-        });
-        s.pirates.forEach((p) => {
-          p.y += p.vy;
-          if (p.y < 140 || p.y > H - 140) p.vy *= -1;
-        });
-
-        if (s.sailing) {
-          const target = s.waypoints.length > 0 ? s.waypoints[0] : ch.goal;
-          const dx = target.x - s.ship.x;
-          const dy = target.y - s.ship.y;
-          const dist = Math.hypot(dx, dy);
-          const sailSpeed = s.hasSails ? 3.24 : 2.4;
-          if (dist < 18) {
-            if (s.waypoints.length > 0) {
-              setWaypoints((wp) => wp.slice(1));
+        if (s.openWorld) {
+          s.owStorms.forEach((st) => {
+            if (!isObstacleActive(st)) return;
+            st.x += st.vx; st.y += st.vy;
+            if (st.x < 240 || st.x > OW_W - 240) st.vx *= -1;
+            if (st.y < 200 || st.y > OW_H - 200) st.vy *= -1;
+          });
+          if (s.sailing && s.waypoints.length > 0) {
+            const target = s.waypoints[0];
+            const dx = target.x - s.ship.x;
+            const dy = target.y - s.ship.y;
+            const dist = Math.hypot(dx, dy);
+            const sailSpeed = s.hasSails ? 4.4 : 3.2;
+            if (dist < 18) setWaypoints((wp) => wp.slice(1));
+            else {
+              s.ship.x += (dx / dist) * sailSpeed;
+              s.ship.y += (dy / dist) * sailSpeed;
+              s.heading = Math.atan2(dy, dx);
+              if (s.frame % RAHMANI_BALANCE.owSailDrainIntervalFrames === 0) {
+                applyVitals({
+                  water: s.water - RAHMANI_BALANCE.owSailWaterDrain,
+                  stamina: s.stamina - RAHMANI_BALANCE.owSailStaminaDrain,
+                });
+              }
             }
-          } else {
-            s.ship.x += (dx / dist) * sailSpeed;
-            s.ship.y += (dy / dist) * sailSpeed;
+          }
+          // Smooth camera
+          const tx = Math.max(0, Math.min(OW_W - W, s.ship.x - W / 2));
+          const ty = Math.max(0, Math.min(OW_H - H, s.ship.y - H / 2));
+          s.camX += (tx - s.camX) * 0.1;
+          s.camY += (ty - s.camY) * 0.1;
+
+          // Collect open-world chests
+          s.owChests.forEach((t) => {
+            if (!t.taken && Math.hypot(s.ship.x - t.x, s.ship.y - t.y) < 42) {
+              t.taken = true;
+              syncGold((g) => g + 75);
+              setScore((sc) => sc + 200);
+              s.popups.push({ x: t.x, y: t.y - 18, text: '+75g', life: 54 });
+              playSound('coin');
+            }
+          });
+
+          // Open-world storms clear once encountered & resolved
+          if (s.cooldown === 0) {
+            const hitOWStorm = s.owStorms.find(
+              (st) => isObstacleActive(st) && Math.hypot(s.ship.x - st.x, s.ship.y - st.y) < st.r + 12
+            );
+            if (hitOWStorm) {
+              hitOWStorm.cleared = true;
+              s.cooldown = 35;
+              setSailing(false);
+              playSound('hit');
+              setModal('storm');
+            }
+          }
+
+          // Visit historic ports (refills water & stamina in Open World)
+          OW_PORTS.forEach((pt) => {
+            if (Math.hypot(s.ship.x - pt.x, s.ship.y - pt.y) < 56) {
+              if (s.water < 100 || s.stamina < 100) {
+                applyVitals({ water: 100, stamina: 100 });
+              }
+            }
+            if (!owStateRef.current.visited.includes(pt.id) && Math.hypot(s.ship.x - pt.x, s.ship.y - pt.y) < 56) {
+              const nextVisited = [...owStateRef.current.visited, pt.id];
+              const nextOW: RahmaniOWState = { unlocked: true, visited: nextVisited };
+              setOwState(nextOW);
+              try { localStorage.setItem(OW_KEY, JSON.stringify(nextOW)); } catch { /* ignore */ }
+              syncGold((g) => g + 120);
+              setScore((sc) => sc + 350);
+              addXp(180);
+              playSound('success');
+              triggerFactRef.current();
+              s.popups.push({ x: pt.x, y: pt.y - 42, text: isAr ? `وصلت ${pt.ar}!` : `Reached ${pt.en}!`, life: 85 });
+              if (nextVisited.length === OW_PORTS.length) {
+                addXp(1000);
+                setWorldBanner(isAr ? 'زرت جميع موانئ المحيط الستة! +1000 XP' : 'Visited All 6 Ocean Ports! +1000 XP');
+                window.setTimeout(() => setWorldBanner(null), 4000);
+              }
+            }
+          });
+        } else {
+          const patrolSpeed = computePatrolSpeedMultiplier(s.chapterIdx);
+          s.storms.forEach((st) => {
+            if (!isObstacleActive(st)) return;
+            st.x += st.vx * patrolSpeed;
+            if (st.x < 395 || st.x > 790) st.vx *= -1;
+          });
+          s.pirates.forEach((p) => {
+            if (!isObstacleActive(p)) return;
+            p.y += p.vy * patrolSpeed;
+            if (p.y < 140 || p.y > H - 140) p.vy *= -1;
+          });
+          if (s.sailing) {
+            const target = s.waypoints.length > 0 ? s.waypoints[0] : ch.goal;
+            const dx = target.x - s.ship.x;
+            const dy = target.y - s.ship.y;
+            const dist = Math.hypot(dx, dy);
+            const sailSpeed = s.hasSails ? 3.3 : 2.5;
+            if (dist < 18) {
+              if (s.waypoints.length > 0) setWaypoints((wp) => wp.slice(1));
+            } else {
+              s.ship.x += (dx / dist) * sailSpeed;
+              s.ship.y += (dy / dist) * sailSpeed;
+              s.heading = Math.atan2(dy, dx);
+              if (s.frame % RAHMANI_BALANCE.sailDrainIntervalFrames === 0) {
+                applyVitals({
+                  water: s.water - RAHMANI_BALANCE.sailWaterDrain,
+                  stamina: s.stamina - RAHMANI_BALANCE.sailStaminaDrain,
+                });
+              }
+            }
+          }
+          s.treasures.forEach((t) => {
+            if (!t.taken && Math.hypot(s.ship.x - t.x, s.ship.y - t.y) < 36) {
+              t.taken = true; syncGold((g) => g + 60); setScore((sc) => sc + 180);
+              s.popups.push({ x: t.x, y: t.y - 16, text: '+60g', life: 48 }); playSound('coin');
+              setLogMsg(isAr ? 'عثرت على صندوق كنز! (+60 ذهب)' : 'Treasure chest salvaged! (+60 Gold)');
+            }
+          });
+          if (s.cooldown === 0) {
+            const sup = s.supplies.find((sp) => isSupplyAvailable(sp) && Math.hypot(s.ship.x - sp.x, s.ship.y - sp.y) < 36);
+            if (sup) {
+              sup.used = true;
+              s.cooldown = 35; setSailing(false);
+              setActiveSupply({ nameAr: sup.nameAr, nameEn: sup.nameEn });
+              s.popups.push({ x: sup.x, y: sup.y - 18, text: isAr ? 'تمت الزيارة' : 'Visited', life: 52 });
+              playSound('chime'); setModal('supply');
+            }
+          }
+          if (s.cooldown === 0) {
+            const hitStorm = s.storms.find((st) => isObstacleActive(st) && Math.hypot(s.ship.x - st.x, s.ship.y - st.y) < st.r + 12);
+            const hitPirate = s.pirates.find((p) => isObstacleActive(p) && Math.hypot(s.ship.x - p.x, s.ship.y - p.y) < p.r + 14);
+            const hitReef = s.reefs.find((rf) => isObstacleActive(rf) && Math.hypot(s.ship.x - rf.x, s.ship.y - rf.y) < rf.r + 10);
+            if (hitStorm) {
+              hitStorm.cleared = true;
+              s.cooldown = 35; setSailing(false); playSound('hit'); setModal('storm');
+            } else if (hitPirate) {
+              hitPirate.cleared = true;
+              s.cooldown = 35; setSailing(false); playSound('hit'); setModal('pirate');
+            } else if (hitReef) {
+              hitReef.cleared = true;
+              s.cooldown = 35; setSailing(false); playSound('hit');
+              s.popups.push({ x: hitReef.x, y: hitReef.y - 18, text: `-${RAHMANI_BALANCE.reefHullDamage}`, life: 52 });
+              applyVitals({ hull: s.hull - RAHMANI_BALANCE.reefHullDamage });
+              setLogMsg(
+                isAr
+                  ? `تجاوزت الشعاب المرجانية (-${RAHMANI_BALANCE.reefHullDamage} هيكل).`
+                  : `Passed coral reef (-${RAHMANI_BALANCE.reefHullDamage} Hull).`
+              );
+            }
+          }
+          if (Math.hypot(s.ship.x - ch.goal.x, s.ship.y - ch.goal.y) < 46) {
+            s.finished = true; setSailing(false);
+            const nextScore = s.score + 400; const nextGold = s.gold + 100;
+            setScore(nextScore); setGold(nextGold);
+            const cur = progressRef.current;
+            const completed = cur.completed.includes(ch.id) ? cur.completed : [...cur.completed, ch.id];
+            updateRahmaniProgress({ ...cur, completed, gold: nextGold, bestScore: Math.max(cur.bestScore, nextScore) });
+            addXp(150);
+            playSound('success');
+            triggerFactRef.current();
+            if (s.chapterIdx === RAHMANI_CHAPTERS.length - 1) {
+              const nextOW: RahmaniOWState = { unlocked: true, visited: owStateRef.current.visited };
+              setOwState(nextOW);
+              try { localStorage.setItem(OW_KEY, JSON.stringify(nextOW)); } catch { /* ignore */ }
+              startOpenWorld(true);
+            } else {
+              setModal('win');
+            }
           }
         }
 
         if (s.cooldown > 0) s.cooldown--;
-
-        if (s.sailing && s.frame % 4 === 0) {
-          s.wake.push({ x: s.ship.x, y: s.ship.y + 8, r: 5, life: 36 });
-        }
-        s.wake.forEach((wk) => {
-          wk.r += 0.5;
-          wk.life--;
-        });
+        if (s.sailing && s.frame % 4 === 0) s.wake.push({ x: s.ship.x, y: s.ship.y + 10, r: 6, life: 42 });
+        s.wake.forEach((wk) => { wk.r += 0.55; wk.life--; });
         s.wake = s.wake.filter((wk) => wk.life > 0);
-        s.popups.forEach((pp) => {
-          pp.y -= 1.0;
-          pp.life--;
-        });
+        s.popups.forEach((pp) => { pp.y -= 1.0; pp.life--; });
         s.popups = s.popups.filter((pp) => pp.life > 0);
-
-        s.treasures.forEach((t) => {
-          if (!t.taken && Math.hypot(s.ship.x - t.x, s.ship.y - t.y) < 34) {
-            t.taken = true;
-            syncGold((g) => g + 60);
-            setScore((sc) => sc + 180);
-            s.popups.push({ x: t.x, y: t.y - 16, text: '+60g', life: 48 });
-            playSound('coin');
-            setLogMsg(isAr ? 'عثرت على صندوق كنز! (+60 ذهب)' : 'Treasure chest salvaged! (+60 Gold)');
-          }
-        });
-
-        if (s.cooldown === 0) {
-          const sup = ch.supplies.find((sp) => Math.hypot(s.ship.x - sp.x, s.ship.y - sp.y) < 36);
-          if (sup) {
-            s.cooldown = 160;
-            setSailing(false);
-            setActiveSupply({ nameAr: sup.nameAr, nameEn: sup.nameEn });
-            playSound('chime');
-            setModal('supply');
-          }
-        }
-
-        if (s.cooldown === 0) {
-          const hitStorm = s.storms.some((st) => Math.hypot(s.ship.x - st.x, s.ship.y - st.y) < st.r + 12);
-          const hitPirate = s.pirates.some((p) => Math.hypot(s.ship.x - p.x, s.ship.y - p.y) < p.r + 14);
-          const hitReef = ch.reefs.some((rf) => Math.hypot(s.ship.x - rf.x, s.ship.y - rf.y) < rf.r + 10);
-
-          if (hitStorm) {
-            s.cooldown = 120;
-            setSailing(false);
-            playSound('hit');
-            setModal('storm');
-          } else if (hitPirate) {
-            s.cooldown = 120;
-            setSailing(false);
-            playSound('hit');
-            setModal('pirate');
-          } else if (hitReef) {
-            s.cooldown = 80;
-            setSailing(false);
-            playSound('hit');
-            setHull((h) => {
-              const next = Math.max(0, h - 18);
-              if (next <= 0) {
-                s.finished = true;
-                setModal('lose');
-              }
-              return next;
-            });
-            setLogMsg(isAr ? 'احتك الهيكل بالشعاب المرجانية (-18 هيكل).' : 'Scraped coral reef (-18 Hull).');
-          }
-        }
-
-        if (Math.hypot(s.ship.x - ch.goal.x, s.ship.y - ch.goal.y) < 42) {
-          s.finished = true;
-          setSailing(false);
-          const nextScore = s.score + 400;
-          const nextGold = s.gold + 100;
-          setScore(nextScore);
-          setGold(nextGold);
-          const cur = progressRef.current;
-          const completed = cur.completed.includes(ch.id) ? cur.completed : [...cur.completed, ch.id];
-          updateRahmaniProgress({
-            ...cur,
-            completed,
-            gold: nextGold,
-            bestScore: Math.max(cur.bestScore, nextScore),
-          });
-          addXp(150);
-          playSound('success');
-          setModal('win');
-        }
       }
 
-      // ---- Render Sea Chart Canvas ----
+      // ==== RENDER RICH MARITIME CANVAS ====
       const seaGrad = ctx.createLinearGradient(0, 0, W, H);
-      seaGrad.addColorStop(0, '#0f3f52');
-      seaGrad.addColorStop(0.5, '#155469');
-      seaGrad.addColorStop(1, '#0b2d3c');
+      seaGrad.addColorStop(0, '#072a3b');
+      seaGrad.addColorStop(0.5, '#0f4c63');
+      seaGrad.addColorStop(1, '#083042');
       ctx.fillStyle = seaGrad;
       ctx.fillRect(0, 0, W, H);
 
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      // Subtle antique latitude/longitude rhumb lines
+      ctx.strokeStyle = 'rgba(252, 202, 102, 0.08)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < W; gx += 128) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+      for (let gy = 0; gy < H; gy += 128) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+
+      // Shimmering animated wave crests
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.14)';
       ctx.lineWidth = 2;
-      for (let y = 40; y < H; y += 54) {
+      for (let y = 38; y < H; y += 52) {
         ctx.beginPath();
-        for (let x = 280; x < 920; x += 28) {
-          const wy = y + Math.sin(x * 0.02 + s.frame * 0.03 + y) * 5;
-          if (x === 280) ctx.moveTo(x, wy);
+        for (let x = 0; x <= W; x += 32) {
+          const wy = y + Math.sin((x + s.camX) * 0.018 + s.frame * 0.035 + y) * 5;
+          if (x === 0) ctx.moveTo(x, wy);
           else ctx.lineTo(x, wy);
         }
         ctx.stroke();
       }
 
-      // Left Coastline
-      ctx.fillStyle = '#e5d5b3';
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(310, 0);
-      ctx.bezierCurveTo(360, 180, 290, 320, 350, 480);
-      ctx.bezierCurveTo(380, 600, 330, 690, 360, H);
-      ctx.lineTo(0, H);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = '#9e7d45';
-      ctx.lineWidth = 4;
-      ctx.stroke();
-
-      // Right Coastline
-      ctx.fillStyle = '#e5d5b3';
-      ctx.beginPath();
-      ctx.moveTo(W, 0);
-      ctx.lineTo(830, 0);
-      ctx.bezierCurveTo(790, 170, 860, 340, 810, 500);
-      ctx.bezierCurveTo(780, 620, 870, 690, 820, H);
-      ctx.lineTo(W, H);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Ornate Compass Rose
       ctx.save();
-      ctx.translate(765, 165);
-      ctx.strokeStyle = 'rgba(210, 164, 68, 0.72)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(0, 0, 58, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(0, 0, 46, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.translate(-s.camX, -s.camY);
+
+      if (!s.openWorld) {
+        // Layered turquoise shoal glow around coastlines
+        ctx.fillStyle = 'rgba(45, 212, 191, 0.2)';
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(340, 0);
+        ctx.bezierCurveTo(395, 180, 320, 320, 380, 480); ctx.bezierCurveTo(410, 600, 360, 690, 390, H);
+        ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(W, 0); ctx.lineTo(800, 0);
+        ctx.bezierCurveTo(760, 170, 830, 340, 780, 500); ctx.bezierCurveTo(750, 620, 840, 690, 790, H);
+        ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+
+        // Warm sculpted sandstone coastlines
+        const sandL = ctx.createLinearGradient(0, 0, 360, 0);
+        sandL.addColorStop(0, '#c8a368'); sandL.addColorStop(0.75, '#e8d09e'); sandL.addColorStop(1, '#f5e6c5');
+        ctx.fillStyle = sandL;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(310, 0);
+        ctx.bezierCurveTo(360, 180, 290, 320, 350, 480); ctx.bezierCurveTo(380, 600, 330, 690, 360, H);
+        ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#9e7d45'; ctx.lineWidth = 4; ctx.stroke();
+
+        const sandR = ctx.createLinearGradient(W, 0, 810, 0);
+        sandR.addColorStop(0, '#c8a368'); sandR.addColorStop(0.75, '#e8d09e'); sandR.addColorStop(1, '#f5e6c5');
+        ctx.fillStyle = sandR;
+        ctx.beginPath(); ctx.moveTo(W, 0); ctx.lineTo(830, 0);
+        ctx.bezierCurveTo(790, 170, 860, 340, 810, 500); ctx.bezierCurveTo(780, 620, 870, 690, 820, H);
+        ctx.lineTo(W, H); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // Ornamental coastal palms & fort turrets (architecture/flora only)
+        [[250, 190], [215, 420], [920, 260], [980, 540]].forEach(([px, py]) => {
+          ctx.fillStyle = '#14532d';
+          ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#166534';
+          ctx.beginPath(); ctx.arc(px + 9, py - 5, 7, 0, Math.PI * 2); ctx.fill();
+        });
+      } else {
+        // Soft sandy island halos under each historic Open World port
+        OW_PORTS.forEach((pt) => {
+          ctx.fillStyle = 'rgba(45,212,191,0.2)';
+          ctx.beginPath(); ctx.arc(pt.x, pt.y + 10, 66, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#d9bc86';
+          ctx.beginPath(); ctx.arc(pt.x, pt.y + 10, 38, 0, Math.PI * 2); ctx.fill();
+        });
+      }
+
+      // Ornate Golden Compass Rose
+      ctx.save();
+      ctx.translate(s.openWorld ? 1180 : 1070, s.openWorld ? 700 : 155);
+      ctx.rotate(Math.sin(s.frame * 0.008) * 0.03);
+      ctx.strokeStyle = 'rgba(252, 202, 102, 0.72)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, 56, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI * 2); ctx.stroke();
       for (let i = 0; i < 8; i++) {
-        ctx.save();
-        ctx.rotate((i * Math.PI) / 4);
-        ctx.fillStyle = i % 2 === 0 ? '#d2a444' : 'rgba(210,164,68,0.45)';
-        ctx.beginPath();
-        ctx.moveTo(0, -52);
-        ctx.lineTo(7, 0);
-        ctx.lineTo(0, -10);
-        ctx.lineTo(-7, 0);
-        ctx.closePath();
-        ctx.fill();
+        ctx.save(); ctx.rotate((i * Math.PI) / 4);
+        ctx.fillStyle = i % 2 === 0 ? '#fcca66' : 'rgba(252,202,102,0.45)';
+        ctx.beginPath(); ctx.moveTo(0, -50); ctx.lineTo(7, 0); ctx.lineTo(0, -9); ctx.lineTo(-7, 0); ctx.closePath(); ctx.fill();
         ctx.restore();
       }
-      ctx.fillStyle = '#fcca66';
-      ctx.font = 'bold 14px "Red Hat Mono", monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText('N', 0, -64);
+      ctx.fillStyle = '#fef08a'; ctx.font = 'bold 14px monospace'; ctx.textAlign = 'center'; ctx.fillText('N', 0, -64);
       ctx.restore();
 
-      // Hint dashed arc
-      if (s.showHint) {
-        ctx.strokeStyle = 'rgba(134, 239, 172, 0.78)';
-        ctx.lineWidth = 3;
-        ctx.setLineDash([10, 8]);
-        ctx.beginPath();
-        ctx.moveTo(s.ship.x, s.ship.y);
-        ctx.quadraticCurveTo(540, 360, ch.goal.x, ch.goal.y);
-        ctx.stroke();
+      // Hint arc
+      if (!s.openWorld && s.showHint) {
+        ctx.strokeStyle = 'rgba(134, 239, 172, 0.78)'; ctx.lineWidth = 3; ctx.setLineDash([10, 8]);
+        ctx.beginPath(); ctx.moveTo(s.ship.x, s.ship.y); ctx.quadraticCurveTo(560, 360, ch.goal.x, ch.goal.y); ctx.stroke();
         ctx.setLineDash([]);
       }
 
       // User plotted waypoints
       if (s.waypoints.length > 0) {
-        ctx.strokeStyle = '#fcca66';
-        ctx.lineWidth = 3;
-        ctx.setLineDash([8, 6]);
-        ctx.beginPath();
-        ctx.moveTo(s.ship.x, s.ship.y);
-        s.waypoints.forEach((wp) => ctx.lineTo(wp.x, wp.y));
-        ctx.stroke();
+        ctx.strokeStyle = '#fcca66'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
+        ctx.beginPath(); ctx.moveTo(s.ship.x, s.ship.y); s.waypoints.forEach((wp) => ctx.lineTo(wp.x, wp.y)); ctx.stroke();
         ctx.setLineDash([]);
         s.waypoints.forEach((wp) => {
-          ctx.fillStyle = '#fcca66';
-          ctx.beginPath();
-          ctx.arc(wp.x, wp.y, 6, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.fillStyle = '#fcca66'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(wp.x, wp.y, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         });
       }
 
-      // Coral reefs
-      ch.reefs.forEach((rf) => {
-        ctx.fillStyle = 'rgba(196, 108, 92, 0.55)';
-        ctx.beginPath();
-        ctx.arc(rf.x, rf.y, rf.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#f3a48b';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      });
-
-      // Supply ports
-      ch.supplies.forEach((sp) => {
-        ctx.fillStyle = '#1b6b46';
-        ctx.beginPath();
-        ctx.arc(sp.x, sp.y, 20, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#fcca66';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 12px Cairo, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(isAr ? sp.nameAr : sp.nameEn, sp.x, sp.y - 28);
-      });
-
-      // Goal Port
-      const pulse = 1 + Math.sin(s.frame * 0.08) * 0.12;
-      ctx.save();
-      ctx.translate(ch.goal.x, ch.goal.y);
-      ctx.fillStyle = 'rgba(252, 202, 102, 0.25)';
-      ctx.beginPath();
-      ctx.arc(0, 0, 38 * pulse, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#d2a444';
-      ctx.beginPath();
-      ctx.arc(0, 0, 22, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#241a00';
-      ctx.font = 'bold 12px Cairo, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(isAr ? 'الوجهة' : 'GOAL', 0, 4);
-      ctx.restore();
-
-      // Treasures
-      s.treasures.forEach((t) => {
-        if (t.taken) return;
-        ctx.fillStyle = '#fcca66';
-        ctx.fillRect(t.x - 10, t.y - 8, 20, 16);
-        ctx.strokeStyle = '#5c3f00';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(t.x - 10, t.y - 8, 20, 16);
-      });
-
-      // Storms
-      s.storms.forEach((st) => {
-        ctx.save();
-        ctx.translate(st.x, st.y);
-        ctx.rotate(s.frame * 0.04);
-        ctx.fillStyle = 'rgba(28, 44, 62, 0.62)';
-        ctx.beginPath();
-        ctx.arc(0, 0, st.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(180, 220, 240, 0.65)';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(0, 0, st.r * 0.65, 0, Math.PI * 1.4);
-        ctx.stroke();
-        ctx.restore();
-      });
-
-      // Pirates
-      s.pirates.forEach((p) => {
-        ctx.fillStyle = '#7c1f25';
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y - 16);
-        ctx.lineTo(p.x + 14, p.y + 12);
-        ctx.lineTo(p.x - 14, p.y + 12);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = '#fff';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      });
-
-      // Animated sea glint sparkles
-      for (let i = 0; i < 14; i++) {
-        const sx = 390 + ((i * 97) % 410);
-        const sy = 80 + ((i * 131) % 600);
-        const a = 0.15 + Math.max(0, Math.sin(s.frame * 0.06 + i * 1.4)) * 0.45;
-        ctx.fillStyle = `rgba(255, 248, 220, ${a})`;
-        ctx.beginPath();
-        ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
-        ctx.fill();
+      if (s.openWorld) {
+        OW_PORTS.forEach((pt) => drawLighthousePort(ctx, pt.x, pt.y, isAr ? pt.ar : pt.en, s.frame, false, owStateRef.current.visited.includes(pt.id)));
+        s.owChests.forEach((t) => { if (!t.taken) drawTreasureChest(ctx, t.x, t.y, s.frame); });
+        s.owStorms.forEach((st) => { if (isObstacleActive(st)) drawStorm(ctx, st.x, st.y, st.r, s.frame); });
+      } else {
+        s.reefs.forEach((rf) => { if (isObstacleActive(rf)) drawCoralReef(ctx, rf.x, rf.y, rf.r, s.frame); });
+        s.supplies.forEach((sp) => { if (isSupplyAvailable(sp)) drawLighthousePort(ctx, sp.x, sp.y, isAr ? sp.nameAr : sp.nameEn, s.frame, false); });
+        drawLighthousePort(ctx, ch.goal.x, ch.goal.y, isAr ? 'الوجهة' : 'GOAL', s.frame, true);
+        s.treasures.forEach((t) => { if (!t.taken) drawTreasureChest(ctx, t.x, t.y, s.frame); });
+        s.storms.forEach((st) => { if (isObstacleActive(st)) drawStorm(ctx, st.x, st.y, st.r, s.frame); });
+        s.pirates.forEach((p) => { if (isObstacleActive(p)) drawDhow(ctx, p.x, p.y, Math.PI, s.frame, false, true); });
       }
 
-      // Foam wake trail behind the dhow
+      // Shimmering wake trail behind player dhow
       s.wake.forEach((wk) => {
         ctx.save();
-        ctx.globalAlpha = Math.max(0, (wk.life / 36) * 0.55);
+        ctx.globalAlpha = Math.max(0, (wk.life / 42) * 0.65);
         ctx.strokeStyle = '#e0f7fa';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(wk.x, wk.y, wk.r, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(wk.x, wk.y, wk.r, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
       });
 
-      // Player Wooden Dhow
-      ctx.save();
-      ctx.translate(s.ship.x, s.ship.y);
-      ctx.fillStyle = '#6b4226';
-      ctx.beginPath();
-      ctx.moveTo(-22, 4);
-      ctx.quadraticCurveTo(0, 22, 24, 4);
-      ctx.lineTo(18, -2);
-      ctx.lineTo(-18, -2);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = '#d2a444';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      ctx.fillStyle = s.hasSails ? '#fcca66' : '#fdf9f1';
-      ctx.beginPath();
-      ctx.moveTo(-2, -30);
-      ctx.lineTo(20, -2);
-      ctx.lineTo(-8, -2);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
+      // Player Wooden Arabian Dhow
+      drawDhow(ctx, s.ship.x, s.ship.y, s.heading, s.frame, s.hasSails, false);
 
-      // Floating gold popups
       s.popups.forEach((pp) => {
-        ctx.save();
-        ctx.globalAlpha = Math.min(1, pp.life / 20);
-        ctx.font = 'bold 20px monospace';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#0a222e';
-        ctx.fillText(pp.text, pp.x + 1, pp.y + 1);
-        ctx.fillStyle = '#fcca66';
-        ctx.fillText(pp.text, pp.x, pp.y);
+        ctx.save(); ctx.globalAlpha = Math.min(1, pp.life / 20);
+        ctx.font = 'bold 20px Cairo, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#071a24'; ctx.fillText(pp.text, pp.x + 1, pp.y + 1);
+        ctx.fillStyle = '#fde047'; ctx.fillText(pp.text, pp.x, pp.y);
         ctx.restore();
       });
+
+      ctx.restore(); // camera
+
+      // Open World live minimap
+      if (s.openWorld) {
+        const mw = 176, mh = 104, mx = W - mw - 16, my = 16;
+        ctx.save();
+        ctx.fillStyle = 'rgba(7, 25, 36, 0.84)';
+        ctx.strokeStyle = 'rgba(252, 202, 102, 0.72)'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 10); ctx.fill(); ctx.stroke();
+        OW_PORTS.forEach((pt) => {
+          ctx.fillStyle = owStateRef.current.visited.includes(pt.id) ? '#fde047' : '#5eead4';
+          ctx.beginPath(); ctx.arc(mx + (pt.x / OW_W) * mw, my + (pt.y / OW_H) * mh, 4, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(mx + (s.ship.x / OW_W) * mw, my + (s.ship.y / OW_H) * mh, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
 
       rafId = requestAnimationFrame(loop);
     };
 
     rafId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(rafId);
-  }, [tab, isAr, addXp, syncGold, updateRahmaniProgress]);
+  }, [tab, isAr, addXp, syncGold, applyVitals, updateRahmaniProgress, startOpenWorld]);
 
   return (
     <div className="min-h-screen bg-[#0c2430] text-white flex flex-col">
-      {/* Header */}
       <header className="bg-[#0e2e3d] border-b border-accent/40 px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <button
-            onClick={() => navigate('/')}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold cursor-pointer"
-          >
+          <button onClick={() => navigate('/')} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold cursor-pointer">
             <Icon name={isAr ? 'arrow_forward' : 'arrow_back'} size={15} />
             {isAr ? 'البوابة' : 'Portal'}
           </button>
           <div>
-            <div className="font-display font-bold text-xl text-accent leading-none">
-              {isAr ? 'رحّماني' : 'Rahmani'}
-            </div>
+            <div className="font-display font-bold text-xl text-accent leading-none">{isAr ? 'رحّماني' : 'Rahmani'}</div>
             <div className="text-[11px] text-white/65">
-              {isAr
-                ? `${RAHMANI_CHAPTERS.length} رحلات بحرية و${RAHMANI_CHAPTERS.length * 2} ميناءً ساحلياً`
-                : `${RAHMANI_CHAPTERS.length} Voyages & ${RAHMANI_CHAPTERS.length * 2} Coastal Ports`}
+              {openWorld
+                ? (isAr ? `البحر المفتوح · ${owState.visited.length}/${OW_PORTS.length} موانئ` : `Open Ocean · ${owState.visited.length}/${OW_PORTS.length} Ports`)
+                : (isAr ? `${RAHMANI_CHAPTERS.length} رحلات بحرية و${RAHMANI_CHAPTERS.length * 2} ميناءً ساحلياً` : `${RAHMANI_CHAPTERS.length} Voyages & ${RAHMANI_CHAPTERS.length * 2} Coastal Ports`)}
             </div>
           </div>
         </div>
 
         <nav className="hidden md:flex items-center gap-1.5">
-          {(
-            [
-              { id: 'voyage', icon: 'sailing', ar: 'الرحلة', en: 'Voyage' },
-              { id: 'charts', icon: 'explore', ar: 'الخرائط', en: 'Charts' },
-              { id: 'almanac', icon: 'menu_book', ar: 'المرشد', en: 'Almanac' },
-              { id: 'achievements', icon: 'shield', ar: 'الترقيات', en: 'Upgrades' },
-            ] as const
-          ).map((t) => (
+          {owState.unlocked && (
             <button
-              key={t.id}
-              onClick={() => {
-                playSound('click');
-                setTab(t.id);
-              }}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
-                tab === t.id ? 'bg-accent text-[#241a00]' : 'text-white/80 hover:bg-white/10'
+              onClick={() => { playSound('click'); if (openWorld) loadChapter(chapterIdx, false); else startOpenWorld(false); }}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer border ${
+                openWorld ? 'bg-[#5eead4] text-[#042f2e] border-[#99f6e4]' : 'bg-[#5eead4]/20 text-[#5eead4] border-[#5eead4]/50'
               }`}
             >
-              <Icon name={t.icon} size={14} />
-              {isAr ? t.ar : t.en}
+              <Icon name="explore" size={14} />
+              {isAr ? 'البحر المفتوح' : 'Open Sea'}
+            </button>
+          )}
+          {([
+            { id: 'voyage', icon: 'sailing', ar: 'الرحلة', en: 'Voyage' },
+            { id: 'charts', icon: 'explore', ar: 'الخرائط', en: 'Charts' },
+            { id: 'almanac', icon: 'menu_book', ar: 'المرشد', en: 'Almanac' },
+            { id: 'achievements', icon: 'shield', ar: 'الترقيات', en: 'Upgrades' },
+          ] as const).map((t) => (
+            <button
+              key={t.id}
+              onClick={() => { playSound('click'); setTab(t.id); }}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${tab === t.id && !openWorld ? 'bg-accent text-[#241a00]' : 'text-white/80 hover:bg-white/10'}`}
+            >
+              <Icon name={t.icon} size={14} />{isAr ? t.ar : t.en}
             </button>
           ))}
         </nav>
 
         <div className="flex items-center gap-2">
-          <button
-            onClick={() => {
-              toggleSound();
-              playSound('click');
-            }}
-            aria-label={soundEnabled ? (isAr ? 'كتم الصوت' : 'Mute audio') : (isAr ? 'تشغيل الصوت' : 'Enable audio')}
-            className="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
-          >
+          <button onClick={() => { toggleSound(); playSound('click'); }} className="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">
             <Icon name={soundEnabled ? 'volume_up' : 'volume_off'} size={16} />
           </button>
-          <button
-            onClick={toggleLang}
-            className="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer"
-          >
+          <button onClick={toggleLang} className="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer">
             {isAr ? 'EN' : 'عربي'}
           </button>
-          <button
-            onClick={() => {
-              playSound('click');
-              setMobileMenuOpen(true);
-            }}
-            aria-label={isAr ? 'فتح القائمة' : 'Open menu'}
-            className="md:hidden w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
-          >
+          <button onClick={() => { playSound('click'); setMobileMenuOpen(true); }} className="md:hidden w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">
             <Icon name="menu" size={20} />
           </button>
         </div>
       </header>
 
-      {/* Mobile Slide-Over Sidebar Drawer */}
       {mobileMenuOpen && (
-        <div
-          className="md:hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex"
-          onClick={() => setMobileMenuOpen(false)}
-        >
-          <aside
-            className={`w-72 max-w-[82vw] h-full bg-[#0e2e3d] border-accent/40 shadow-2xl p-5 flex flex-col gap-4 ${
-              isAr ? 'ms-auto border-s animate-fade-up' : 'me-auto border-e animate-fade-up'
-            }`}
-            onClick={(e) => e.stopPropagation()}
-          >
+        <div className="md:hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex" onClick={() => setMobileMenuOpen(false)}>
+          <aside className={`w-72 max-w-[82vw] h-full bg-[#0e2e3d] border-accent/40 shadow-2xl p-5 flex flex-col gap-4 ${isAr ? 'ms-auto border-s' : 'me-auto border-e'}`} onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <div className="font-display font-bold text-xl text-accent">
-                {isAr ? 'رحّماني' : 'Rahmani'}
-              </div>
-              <button
-                onClick={() => setMobileMenuOpen(false)}
-                aria-label={isAr ? 'إغلاق القائمة' : 'Close menu'}
-                className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center cursor-pointer"
-              >
-                <Icon name="close" size={18} />
-              </button>
+              <div className="font-display font-bold text-xl text-accent">{isAr ? 'رحّماني' : 'Rahmani'}</div>
+              <button onClick={() => setMobileMenuOpen(false)} className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center cursor-pointer"><Icon name="close" size={18} /></button>
             </div>
-
             <nav className="flex flex-col gap-2">
-              {(
-                [
-                  { id: 'voyage', icon: 'sailing', ar: 'الرحلة', en: 'Voyage' },
-                  { id: 'charts', icon: 'explore', ar: 'الخرائط', en: 'Charts' },
-                  { id: 'almanac', icon: 'menu_book', ar: 'المرشد', en: 'Almanac' },
-                  { id: 'achievements', icon: 'shield', ar: 'الترقيات', en: 'Upgrades' },
-                ] as const
-              ).map((t) => (
-                <button
-                  key={t.id}
-                  onClick={() => {
-                    playSound('click');
-                    setTab(t.id);
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold cursor-pointer transition-colors ${
-                    tab === t.id ? 'bg-accent text-[#241a00]' : 'text-white/85 bg-white/5 hover:bg-white/10'
-                  }`}
-                >
-                  <Icon name={t.icon} size={18} />
-                  <span>{isAr ? t.ar : t.en}</span>
+              {owState.unlocked && (
+                <button onClick={() => { playSound('click'); startOpenWorld(false); setMobileMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold bg-[#5eead4] text-[#042f2e] cursor-pointer">
+                  <Icon name="explore" size={18} /><span>{isAr ? 'البحر المفتوح' : 'Open Sea'}</span>
+                </button>
+              )}
+              {([
+                { id: 'voyage', icon: 'sailing', ar: 'الرحلة', en: 'Voyage' },
+                { id: 'charts', icon: 'explore', ar: 'الخرائط', en: 'Charts' },
+                { id: 'almanac', icon: 'menu_book', ar: 'المرشد', en: 'Almanac' },
+                { id: 'achievements', icon: 'shield', ar: 'الترقيات', en: 'Upgrades' },
+              ] as const).map((t) => (
+                <button key={t.id} onClick={() => { playSound('click'); setTab(t.id); setMobileMenuOpen(false); }} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold cursor-pointer ${tab === t.id ? 'bg-accent text-[#241a00]' : 'text-white/85 bg-white/5 hover:bg-white/10'}`}>
+                  <Icon name={t.icon} size={18} /><span>{isAr ? t.ar : t.en}</span>
                 </button>
               ))}
             </nav>
@@ -760,109 +1124,46 @@ export const Rahmani: React.FC = () => {
         </div>
       )}
 
-      {/* Telemetry Strip */}
       <div className="bg-[#091c26] border-b border-white/10 px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs font-mono tabular-nums">
         <div className="flex flex-wrap items-center gap-3.5">
           <span className="text-accent font-bold">
-            {isAr ? `رحلة ${chapter.id}/${RAHMANI_CHAPTERS.length}` : `CH ${chapter.id}/${RAHMANI_CHAPTERS.length}`} •{' '}
-            {isAr ? chapter.routeAr : chapter.routeEn}
+            {openWorld
+              ? (isAr ? `المحيط المفتوح · ${owState.visited.length}/${OW_PORTS.length} موانئ` : `OPEN SEA · ${owState.visited.length}/${OW_PORTS.length} PORTS`)
+              : (isAr ? `رحلة ${chapter.id}/${RAHMANI_CHAPTERS.length} • ${chapter.routeAr}` : `CH ${chapter.id}/${RAHMANI_CHAPTERS.length} • ${chapter.routeEn}`)}
           </span>
-          <span className="flex items-center gap-1 text-emerald-200">
-            <Icon name="shield" size={14} className="text-emerald-300" />
-            {hull}/{computedMaxHull}
-          </span>
-          <span className="flex items-center gap-1 text-amber-200">
-            <Icon name="bolt" size={14} className="text-amber-300" />
-            {stamina}
-          </span>
-          <span className="flex items-center gap-1 text-sky-200">
-            <Icon name="water_drop" size={14} className="text-sky-300" />
-            {water}
-          </span>
-          <span className="flex items-center gap-1 text-accent font-bold">
-            <Icon name="coins" size={14} />
-            {gold}
-          </span>
+          <span className="flex items-center gap-1 text-emerald-200"><Icon name="shield" size={14} className="text-emerald-300" />{hull}/{computedMaxHull}</span>
+          <span className="flex items-center gap-1 text-amber-200"><Icon name="bolt" size={14} className="text-amber-300" />{stamina}</span>
+          <span className="flex items-center gap-1 text-sky-200"><Icon name="water_drop" size={14} className="text-sky-300" />{water}</span>
+          <span className="flex items-center gap-1 text-accent font-bold"><Icon name="coins" size={14} />{gold}</span>
         </div>
         <div className="flex items-center gap-3 font-bold text-emerald-300">
-          <span className="text-white/65 hidden sm:inline">
-            {isAr ? `المكتملة: ${rahmaniProgress.completed.length}/${RAHMANI_CHAPTERS.length}` : `CHARTS ${rahmaniProgress.completed.length}/${RAHMANI_CHAPTERS.length}`}
-          </span>
+          <span className="text-white/65 hidden sm:inline">{rahmaniProgress.completed.length}/{RAHMANI_CHAPTERS.length}</span>
           <span>SCORE {score.toLocaleString()}</span>
         </div>
       </div>
 
-      {/* Main Content */}
       {tab === 'charts' ? (
         <main className="flex-1 max-w-6xl w-full mx-auto px-5 py-8 space-y-5">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h1 className="font-display text-3xl font-bold text-accent">
-                {isAr ? 'خرائط الإبحار التاريخية' : 'Historical Sea Charts'}
-              </h1>
-              <p className="text-sm text-white/75 mt-1">
-                {isAr
-                  ? `${RAHMANI_CHAPTERS.length} رحلات بحرية موثقة عبر البحر الأحمر وبحر العرب وهرمز وزنجبار ومليبار وملقا.`
-                  : `${RAHMANI_CHAPTERS.length} authentic crossings spanning the Red Sea, Arabian Sea, Hormuz, Zanzibar, Ceylon, and Malacca.`}
-              </p>
-            </div>
-            <div className="font-mono text-xs text-emerald-300 tabular-nums">
-              {rahmaniProgress.completed.length} / {RAHMANI_CHAPTERS.length} {isAr ? 'مكتملة' : 'COMPLETED'}
-            </div>
-          </div>
-
+          {owState.unlocked && (
+            <button onClick={() => startOpenWorld(false)} className="w-full p-4 rounded-2xl bg-gradient-to-r from-[#0e7490] to-[#0f766e] border border-accent/60 font-extrabold text-white flex items-center justify-center gap-2 cursor-pointer">
+              <Icon name="explore" size={20} />
+              <span>{isAr ? 'دخول وضع البحر المفتوح (استكشاف حر عبر 6 موانئ)' : 'Enter Open Sea Mode (6 Historic Ports)'}</span>
+            </button>
+          )}
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {RAHMANI_CHAPTERS.map((ch, idx) => {
               const done = rahmaniProgress.completed.includes(ch.id);
               return (
-                <div
-                  key={ch.id}
-                  className={`animate-fade-up rounded-2xl bg-[#123140] border p-5 space-y-3 flex flex-col justify-between transition-all hover:border-accent ${
-                    done ? 'border-emerald-400/70' : 'border-accent/40'
-                  }`}
-                >
+                <div key={ch.id} className={`rounded-2xl bg-[#123140] border p-5 space-y-3 flex flex-col justify-between ${done ? 'border-emerald-400/70' : 'border-accent/40'}`}>
                   <div className="space-y-2">
                     <div className="flex items-center justify-between text-xs font-mono">
-                      <span className="text-accent font-bold">
-                        {isAr ? ch.routeAr : ch.routeEn}
-                      </span>
-                      {done && (
-                        <span className="flex items-center gap-1 text-emerald-300 font-bold">
-                          <Icon name="check_circle" size={14} />
-                          {isAr ? 'مكتملة' : 'Done'}
-                        </span>
-                      )}
+                      <span className="text-accent font-bold">{isAr ? ch.routeAr : ch.routeEn}</span>
+                      {done && <span className="flex items-center gap-1 text-emerald-300 font-bold"><Icon name="check_circle" size={14} />{isAr ? 'مكتملة' : 'Done'}</span>}
                     </div>
-                    <h2 className="font-display text-2xl font-bold">
-                      {isAr ? ch.nameAr : ch.nameEn}
-                    </h2>
-                    <div className="flex flex-wrap gap-2 text-[11px] text-white/75">
-                      <span className="inline-flex items-center gap-1">
-                        <Icon name="cyclone" size={13} className="text-sky-300" />
-                        {isAr ? ch.windAr : ch.windEn}
-                      </span>
-                      <span>•</span>
-                      <span>{isAr ? ch.difficultyAr : ch.difficultyEn}</span>
-                    </div>
-                    <p className="text-xs text-white/80 leading-relaxed">
-                      {isAr ? ch.storyAr : ch.storyEn}
-                    </p>
-                    <div className="text-[11px] text-emerald-200/90 flex flex-wrap gap-1.5 pt-1">
-                      <Icon name="anchor" size={13} className="text-accent mt-0.5" />
-                      <span>
-                        {ch.supplies.map((sp) => (isAr ? sp.nameAr : sp.nameEn)).join(' • ')}
-                      </span>
-                    </div>
+                    <h2 className="font-display text-2xl font-bold">{isAr ? ch.nameAr : ch.nameEn}</h2>
+                    <p className="text-xs text-white/80 leading-relaxed">{isAr ? ch.storyAr : ch.storyEn}</p>
                   </div>
-
-                  <button
-                    onClick={() => {
-                      playSound('click');
-                      loadChapter(idx, true);
-                      setTab('voyage');
-                    }}
-                    className="self-start px-5 py-2 rounded-xl bg-accent hover:bg-[#c39535] text-[#241a00] font-bold text-xs cursor-pointer"
-                  >
+                  <button onClick={() => { playSound('click'); loadChapter(idx, true); setTab('voyage'); }} className="self-start px-5 py-2 rounded-xl bg-accent text-[#241a00] font-bold text-xs cursor-pointer">
                     {isAr ? 'اختر هذه الرحلة' : 'Select Chart'}
                   </button>
                 </div>
@@ -872,33 +1173,15 @@ export const Rahmani: React.FC = () => {
         </main>
       ) : tab === 'almanac' ? (
         <main className="flex-1 max-w-5xl w-full mx-auto px-5 py-8 space-y-5">
-          <div>
-            <h1 className="font-display text-3xl font-bold text-accent">
-              {isAr ? 'مرشد الملاحة الفلكية' : 'Navigator’s Almanac'}
-            </h1>
-            <p className="text-sm text-white/75 mt-1">
-              {isAr
-                ? 'أدوات النجوم والرياح الموسمية والموانئ التي اعتمد عليها رواد المحيط الهندي.'
-                : 'Instruments, star lore, winds, and ports mastered by Indian Ocean navigators.'}
-            </p>
-          </div>
+          <h1 className="font-display text-3xl font-bold text-accent">{isAr ? 'مرشد الملاحة الفلكية' : 'Navigator’s Almanac'}</h1>
           <div className="grid sm:grid-cols-2 gap-5">
             {RAHMANI_ALMANAC.map((item) => (
-              <div
-                key={item.titleEn}
-                className="animate-fade-up rounded-2xl bg-[#123140] border border-accent/40 p-6 space-y-2.5"
-              >
+              <div key={item.titleEn} className="rounded-2xl bg-[#123140] border border-accent/40 p-6 space-y-2.5">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-accent/20 border border-accent/50 flex items-center justify-center text-accent">
-                    <Icon name={item.icon} size={20} />
-                  </div>
-                  <h3 className="font-display text-2xl font-bold text-accent">
-                    {isAr ? item.titleAr : item.titleEn}
-                  </h3>
+                  <div className="w-10 h-10 rounded-xl bg-accent/20 border border-accent/50 flex items-center justify-center text-accent"><Icon name={item.icon} size={20} /></div>
+                  <h3 className="font-display text-2xl font-bold text-accent">{isAr ? item.titleAr : item.titleEn}</h3>
                 </div>
-                <p className="text-sm text-white/85 leading-relaxed">
-                  {isAr ? item.descAr : item.descEn}
-                </p>
+                <p className="text-sm text-white/85 leading-relaxed">{isAr ? item.descAr : item.descEn}</p>
               </div>
             ))}
           </div>
@@ -906,420 +1189,224 @@ export const Rahmani: React.FC = () => {
       ) : tab === 'achievements' ? (
         <main className="flex-1 max-w-5xl w-full mx-auto px-5 py-8 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 className="font-display text-3xl font-bold text-accent">
-                {isAr ? 'ترسانة وتجهيزات السفينة' : 'Shipyard Upgrades'}
-              </h1>
-              <p className="text-sm text-white/75 mt-1">
-                {isAr
-                  ? 'استثمر ذهب التجارة لتطوير الهيكل والشراع والإسطرلاب.'
-                  : 'Invest salvaged trade gold in permanent hull, sail, crew, and astrolabe upgrades.'}
-              </p>
-            </div>
-            <div className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-black/30 border border-accent/50 font-mono text-sm font-bold text-accent tabular-nums">
-              <Icon name="coins" size={16} />
-              {gold}
-            </div>
+            <h1 className="font-display text-3xl font-bold text-accent">{isAr ? 'ترسانة وتجهيزات السفينة' : 'Shipyard Upgrades'}</h1>
+            <div className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-black/30 border border-accent/50 font-mono text-sm font-bold text-accent tabular-nums"><Icon name="coins" size={16} />{gold}</div>
           </div>
-
           <div className="grid sm:grid-cols-2 gap-5">
             {RAHMANI_UPGRADES.map((up) => {
               const owned = ownedUpgrades.includes(up.id);
-              const canAfford = gold >= up.cost;
               return (
-                <div
-                  key={up.id}
-                  className={`animate-fade-up rounded-2xl bg-[#123140] border p-6 space-y-3 flex flex-col justify-between ${
-                    owned ? 'border-emerald-400/70' : 'border-accent/50'
-                  }`}
-                >
+                <div key={up.id} className={`rounded-2xl bg-[#123140] border p-6 space-y-3 flex flex-col justify-between ${owned ? 'border-emerald-400/70' : 'border-accent/50'}`}>
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <div className="w-11 h-11 rounded-xl bg-accent/20 border border-accent/50 flex items-center justify-center text-accent">
-                        <Icon name={up.icon} size={22} />
-                      </div>
-                      {owned && (
-                        <span className="flex items-center gap-1 text-xs font-bold text-emerald-300">
-                          <Icon name="check_circle" size={15} />
-                          {isAr ? 'مُثبّت' : 'Installed'}
-                        </span>
-                      )}
+                      <div className="w-11 h-11 rounded-xl bg-accent/20 border border-accent/50 flex items-center justify-center text-accent"><Icon name={up.icon} size={22} /></div>
+                      {owned && <span className="flex items-center gap-1 text-xs font-bold text-emerald-300"><Icon name="check_circle" size={15} />{isAr ? 'مُثبّت' : 'Installed'}</span>}
                     </div>
-                    <h3 className="font-display text-2xl font-bold">
-                      {isAr ? up.titleAr : up.titleEn}
-                    </h3>
-                    <p className="text-sm text-white/80 leading-relaxed">
-                      {isAr ? up.descAr : up.descEn}
-                    </p>
+                    <h3 className="font-display text-2xl font-bold">{isAr ? up.titleAr : up.titleEn}</h3>
+                    <p className="text-sm text-white/80 leading-relaxed">{isAr ? up.descAr : up.descEn}</p>
                   </div>
-                  <button
-                    disabled={owned || !canAfford}
-                    onClick={() => purchaseUpgrade(up.id, up.cost)}
-                    className="self-start px-5 py-2.5 rounded-xl bg-accent disabled:opacity-45 text-[#241a00] font-bold text-xs cursor-pointer tabular-nums"
-                  >
-                    {owned
-                      ? isAr
-                        ? 'تم التطوير'
-                        : 'Upgraded'
-                      : isAr
-                      ? `ترقية (${up.cost} ذهب)`
-                      : `Upgrade (${up.cost}g)`}
+                  <button disabled={owned || gold < up.cost} onClick={() => purchaseUpgrade(up.id, up.cost)} className="self-start px-5 py-2.5 rounded-xl bg-accent disabled:opacity-45 text-[#241a00] font-bold text-xs cursor-pointer tabular-nums">
+                    {owned ? (isAr ? 'تم التطوير' : 'Upgraded') : (isAr ? `ترقية (${up.cost} ذهب)` : `Upgrade (${up.cost}g)`)}
                   </button>
                 </div>
               );
             })}
           </div>
-          {hasCrewUpgrade && (
-            <div className="rounded-xl bg-emerald-900/30 border border-emerald-500/40 px-4 py-2.5 text-xs text-emerald-200 flex items-center gap-2">
-              <Icon name="check_circle" size={16} />
-              <span>
-                {isAr
-                  ? 'طاقمك المجهز يمنحك انطلاقة كاملة في كل رحلة!'
-                  : 'Your outfitted crew begins every crossing well-supplied.'}
-              </span>
-            </div>
-          )}
+          {hasCrewUpgrade && <div className="text-xs text-emerald-300">{isAr ? 'طاقمك المجهز يمنحك انطلاقة كاملة!' : 'Outfitted crew active.'}</div>}
         </main>
       ) : (
         <main className="flex-1 flex flex-col items-center justify-center p-3 sm:p-5 gap-3 relative">
           <div className="relative w-full max-w-[1280px] flex flex-col lg:block gap-3">
             <div className="relative w-full aspect-[1280/760] rounded-2xl overflow-hidden border border-accent/40 shadow-2xl bg-[#0c2330]">
-              <canvas
-                ref={canvasRef}
-                width={W}
-                height={H}
-                onClick={handleCanvasClick}
-                className={`w-full h-full block ${plotting ? 'cursor-crosshair' : 'cursor-default'}`}
-              />
+              <canvas ref={canvasRef} width={W} height={H} onClick={handleCanvasClick} className={`w-full h-full block ${plotting ? 'cursor-crosshair' : 'cursor-default'}`} />
+              {worldBanner && (
+                <div className="absolute top-5 inset-x-0 flex justify-center pointer-events-none px-4">
+                  <div className="px-5 py-2 rounded-2xl bg-[#07202e]/90 border border-accent text-accent font-extrabold text-sm shadow-xl animate-modal-pop">
+                    {worldBanner}
+                  </div>
+                </div>
+              )}
             </div>
 
-            {/* Voyage Log: stacked below chart on mobile, floating overlay on desktop */}
-            <aside className="w-full lg:w-60 lg:absolute lg:top-3 lg:start-3 bg-[#0c2330]/95 backdrop-blur-md border border-accent/50 rounded-xl p-3.5 space-y-3 shadow-xl animate-fade-up">
+            <aside className="w-full lg:w-60 lg:absolute lg:top-3 lg:start-3 bg-[#0c2330]/95 backdrop-blur-md border border-accent/50 rounded-xl p-3.5 space-y-3 shadow-xl">
               <div className="flex items-center justify-between text-xs font-bold text-accent">
-                <span className="flex items-center gap-1.5">
-                  <Icon name="explore" size={14} />
-                  {isAr ? 'سجل الرحّماني' : 'Voyage Log'}
-                </span>
-                <button
-                  onClick={() => {
-                    playSound('click');
-                    setPlotting((p) => !p);
-                  }}
-                  className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${
-                    plotting ? 'bg-accent text-[#241a00]' : 'bg-white/10 text-white'
-                  }`}
-                >
+                <span className="flex items-center gap-1.5"><Icon name="explore" size={14} />{isAr ? 'سجل الرحّماني' : 'Voyage Log'}</span>
+                <button onClick={() => { playSound('click'); setPlotting((p) => !p); }} className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${plotting ? 'bg-accent text-[#241a00]' : 'bg-white/10 text-white'}`}>
                   {plotting ? (isAr ? 'إنهاء الرسم' : 'Done') : isAr ? 'رسم المسار' : 'Plot Route'}
                 </button>
               </div>
               <p className="text-xs lg:text-[11px] text-white/85 leading-relaxed">{logMsg}</p>
 
-              <button
-                onClick={() => {
-                  playSound('click');
-                  setSailing((s) => !s);
-                }}
-                className="w-full min-h-[44px] lg:min-h-[36px] py-2 rounded-lg bg-accent hover:bg-[#c39535] text-[#241a00] font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-transform"
-              >
+              <button onClick={() => { playSound('click'); setSailing((s) => !s); }} className="w-full min-h-[42px] py-2 rounded-lg bg-accent hover:bg-[#c39535] text-[#241a00] font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
                 <Icon name={sailing ? 'pause' : 'play_arrow'} size={15} />
-                {sailing
-                  ? isAr
-                    ? 'إيقاف الشراع'
-                    : 'Furl Sails'
-                  : isAr
-                  ? 'ارفع الشراع وأبحر'
-                  : 'Set Sail'}
+                {sailing ? (isAr ? 'إيقاف الشراع' : 'Furl Sails') : (isAr ? 'ارفع الشراع وأبحر' : 'Set Sail')}
               </button>
 
-              {/* 4-Way Vector Helm */}
-              <div className="grid grid-cols-3 gap-2 lg:gap-1.5 max-w-[240px] mx-auto lg:max-w-none">
+              <div className="grid grid-cols-3 gap-1.5 max-w-[220px] mx-auto lg:max-w-none" dir="ltr">
                 <div />
-                <button
-                  onClick={() => steer(0, -28)}
-                  aria-label={isAr ? 'شمال' : 'North'}
-                  className="min-h-[44px] lg:min-h-[32px] py-1.5 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer active:scale-95"
-                >
-                  <Icon name="arrow_upward" size={16} />
-                </button>
+                <button onClick={() => steer(0, -28)} className="min-h-[38px] rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"><Icon name="arrow_upward" size={16} /></button>
                 <div />
-                <button
-                  onClick={() => steer(-28, 0)}
-                  aria-label={isAr ? 'غرب' : 'West'}
-                  className="min-h-[44px] lg:min-h-[32px] py-1.5 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer active:scale-95"
-                >
-                  <Icon name="arrow_back" size={16} />
-                </button>
-                <button
-                  onClick={handleAnchorRest}
-                  title={isAr ? 'مرساة واستراحة' : 'Anchor & Rest'}
-                  aria-label={isAr ? 'مرساة' : 'Anchor'}
-                  className="min-h-[44px] lg:min-h-[32px] py-1.5 rounded-lg bg-emerald-700/80 hover:bg-emerald-600 flex items-center justify-center cursor-pointer active:scale-95"
-                >
-                  <Icon name="anchor" size={16} />
-                </button>
-                <button
-                  onClick={() => steer(28, 0)}
-                  aria-label={isAr ? 'شرق' : 'East'}
-                  className="min-h-[44px] lg:min-h-[32px] py-1.5 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer active:scale-95"
-                >
-                  <Icon name="arrow_forward" size={16} />
-                </button>
+                <button onClick={() => steer(-28, 0)} className="min-h-[38px] rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"><Icon name="arrow_back" size={16} /></button>
+                <button onClick={handleAnchorRest} className="min-h-[38px] rounded-lg bg-emerald-700/80 hover:bg-emerald-600 flex items-center justify-center cursor-pointer"><Icon name="anchor" size={16} /></button>
+                <button onClick={() => steer(28, 0)} className="min-h-[38px] rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"><Icon name="arrow_forward" size={16} /></button>
                 <div />
-                <button
-                  onClick={() => steer(0, 28)}
-                  aria-label={isAr ? 'جنوب' : 'South'}
-                  className="min-h-[44px] lg:min-h-[32px] py-1.5 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer active:scale-95"
-                >
-                  <Icon name="arrow_downward" size={16} />
-                </button>
+                <button onClick={() => steer(0, 28)} className="min-h-[38px] rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"><Icon name="arrow_downward" size={16} /></button>
                 <div />
               </div>
 
               <div className="grid grid-cols-3 gap-1.5">
-                <button
-                  onClick={handleUndo}
-                  className="min-h-[40px] lg:min-h-[30px] py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] lg:text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer"
-                >
-                  <Icon name="undo" size={13} />
-                  {isAr ? 'تراجع' : 'Undo'}
-                </button>
-                <button
-                  onClick={() => {
-                    playSound('click');
-                    setShowHint((h) => !h);
-                  }}
-                  className="min-h-[40px] lg:min-h-[30px] py-1.5 rounded-lg bg-accent/25 hover:bg-accent/40 text-accent text-[11px] lg:text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer"
-                >
-                  <Icon name="lightbulb" size={13} />
-                  {isAr ? 'تلميح' : 'Hint'}
-                </button>
-                <button
-                  onClick={() => {
-                    playSound('click');
-                    loadChapter(chapterIdx, false);
-                  }}
-                  className="min-h-[40px] lg:min-h-[30px] py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] lg:text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer"
-                >
-                  <Icon name="restart_alt" size={13} />
-                  {isAr ? 'إعادة' : 'Reset'}
-                </button>
+                <button onClick={handleUndo} className="py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer"><Icon name="undo" size={13} />{isAr ? 'تراجع' : 'Undo'}</button>
+                <button onClick={() => { playSound('click'); setShowHint((h) => !h); }} className="py-1.5 rounded-lg bg-accent/25 hover:bg-accent/40 text-accent text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer"><Icon name="lightbulb" size={13} />{isAr ? 'تلميح' : 'Hint'}</button>
+                <button onClick={() => { playSound('click'); if (openWorld) startOpenWorld(false); else loadChapter(chapterIdx, false); }} className="py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer"><Icon name="restart_alt" size={13} />{isAr ? 'إعادة' : 'Reset'}</button>
               </div>
             </aside>
 
-            {/* Modals */}
             {modal && (
               <div className="fixed lg:absolute inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-                <div className="bg-[#123140] border-2 border-accent rounded-2xl max-w-md w-full p-6 space-y-4 text-center shadow-2xl animate-modal-pop max-h-[90vh] overflow-y-auto">
+                <div className="bg-[#123140] border-2 border-accent rounded-2xl max-w-md w-full p-6 space-y-4 text-center shadow-2xl animate-modal-pop">
                   {modal === 'story' && (
                     <>
-                      <div className="w-14 h-14 mx-auto rounded-2xl bg-accent/20 border border-accent/50 flex items-center justify-center text-accent">
-                        <Icon name="sailing" size={30} />
-                      </div>
-                      <h2 className="font-display text-2xl font-bold">
-                        {isAr ? chapter.nameAr : chapter.nameEn}
-                      </h2>
-                      <div className="text-xs font-mono text-accent">
-                        {isAr ? chapter.routeAr : chapter.routeEn} • {isAr ? chapter.windAr : chapter.windEn}
-                      </div>
-                      <p className="text-sm text-white/85 leading-relaxed">
-                        {isAr ? chapter.storyAr : chapter.storyEn}
-                      </p>
-                      <button
-                        onClick={() => {
-                          playSound('click');
-                          setModal(null);
-                        }}
-                        className="px-6 py-2.5 rounded-xl bg-accent text-[#241a00] font-bold text-sm cursor-pointer"
-                      >
-                        {isAr ? 'ابدأ الرحلة' : 'Begin Voyage'}
-                      </button>
+                      <div className="w-14 h-14 mx-auto rounded-2xl bg-accent/20 border border-accent/50 flex items-center justify-center text-accent"><Icon name="sailing" size={30} /></div>
+                      <h2 className="font-display text-2xl font-bold">{isAr ? chapter.nameAr : chapter.nameEn}</h2>
+                      <p className="text-sm text-white/85 leading-relaxed">{isAr ? chapter.storyAr : chapter.storyEn}</p>
+                      <button onClick={() => { playSound('click'); setModal(null); }} className="px-6 py-2.5 rounded-xl bg-accent text-[#241a00] font-bold text-sm cursor-pointer">{isAr ? 'ابدأ الرحلة' : 'Begin Voyage'}</button>
                     </>
                   )}
-
                   {modal === 'supply' && (
                     <>
-                      <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-emerald-300">
-                        <Icon name="anchor" size={30} />
-                      </div>
-                      <h2 className="font-display text-2xl font-bold">
-                        {activeSupply
-                          ? isAr
-                            ? activeSupply.nameAr
-                            : activeSupply.nameEn
-                          : isAr
-                          ? 'ميناء التموين'
-                          : 'Supply Station'}
-                      </h2>
+                      <h2 className="font-display text-2xl font-bold">{activeSupply ? (isAr ? activeSupply.nameAr : activeSupply.nameEn) : (isAr ? 'ميناء التموين' : 'Supply Station')}</h2>
                       <div className="grid grid-cols-2 gap-2.5 text-xs font-bold">
-                        <button
-                          onClick={() => {
-                            setStamina(100);
-                            playSound('chime');
-                            setModal(null);
-                          }}
-                          className="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 cursor-pointer"
-                        >
-                          {isAr ? 'استراحة مجانية' : 'Rest Crew'}
+                        <button onClick={() => { applyVitals({ stamina: simRef.current.stamina + RAHMANI_BALANCE.supplyRestGain }); playSound('chime'); setModal(null); }} className="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 cursor-pointer">
+                          {isAr ? `استراحة (+${RAHMANI_BALANCE.supplyRestGain} طاقة)` : `Rest Crew (+${RAHMANI_BALANCE.supplyRestGain})`}
                         </button>
                         <button
+                          disabled={gold < RAHMANI_BALANCE.supplyRepairCost}
                           onClick={() => {
-                            if (gold >= 30) {
-                              syncGold((g) => g - 30);
-                              setHull(computedMaxHull);
+                            if (simRef.current.gold >= RAHMANI_BALANCE.supplyRepairCost) {
+                              syncGold((g) => g - RAHMANI_BALANCE.supplyRepairCost);
+                              applyVitals({ hull: computedMaxHull });
                               playSound('success');
                             }
                             setModal(null);
                           }}
-                          className="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 cursor-pointer"
+                          className="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-40 cursor-pointer"
                         >
-                          {isAr ? 'إصلاح الهيكل (30ذ)' : 'Repair Hull (30g)'}
+                          {isAr ? `إصلاح الهيكل (${RAHMANI_BALANCE.supplyRepairCost}ذ)` : `Repair Hull (${RAHMANI_BALANCE.supplyRepairCost}g)`}
                         </button>
                         <button
+                          disabled={gold < RAHMANI_BALANCE.supplyWaterCost}
                           onClick={() => {
-                            if (gold >= 20) {
-                              syncGold((g) => g - 20);
-                              setWater(100);
+                            if (simRef.current.gold >= RAHMANI_BALANCE.supplyWaterCost) {
+                              syncGold((g) => g - RAHMANI_BALANCE.supplyWaterCost);
+                              applyVitals({ water: 100 });
                               playSound('chime');
                             }
                             setModal(null);
                           }}
-                          className="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 cursor-pointer"
+                          className="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-40 cursor-pointer"
                         >
-                          {isAr ? 'ماء عذب (20ذ)' : 'Refill Water (20g)'}
+                          {isAr ? `ماء عذب (${RAHMANI_BALANCE.supplyWaterCost}ذ)` : `Refill Water (${RAHMANI_BALANCE.supplyWaterCost}g)`}
                         </button>
-                        <button
-                          onClick={() => {
-                            syncGold((g) => g + 45);
-                            playSound('coin');
-                            setModal(null);
-                          }}
-                          className="py-2.5 rounded-xl bg-accent text-[#241a00] cursor-pointer"
-                        >
-                          {isAr ? 'تجارة سريعة (+45ذ)' : 'Trade Goods (+45g)'}
+                        <button onClick={() => { syncGold((g) => g + RAHMANI_BALANCE.supplyTradeGold); playSound('coin'); setModal(null); }} className="py-2.5 rounded-xl bg-accent text-[#241a00] cursor-pointer">
+                          {isAr ? `تجارة سريعة (+${RAHMANI_BALANCE.supplyTradeGold}ذ)` : `Trade Goods (+${RAHMANI_BALANCE.supplyTradeGold}g)`}
                         </button>
                       </div>
                     </>
                   )}
-
                   {modal === 'storm' && (
                     <>
-                      <div className="w-14 h-14 mx-auto rounded-2xl bg-sky-500/20 border border-sky-400/50 flex items-center justify-center text-sky-300">
-                        <Icon name="cyclone" size={30} />
-                      </div>
-                      <h2 className="font-display text-2xl font-bold">
-                        {isAr ? 'عاصفة موسمية!' : 'Monsoon Storm!'}
-                      </h2>
-                      <p className="text-sm text-white/80">
-                        {isAr
-                          ? 'اختر قرار الملاح لمواجهة الرياح العاتية.'
-                          : 'Choose how your crew weathers the gale.'}
-                      </p>
-                      <div className="flex gap-2 justify-center">
+                      <h2 className="font-display text-2xl font-bold">{isAr ? 'عاصفة موسمية!' : 'Monsoon Storm!'}</h2>
+                      <div className="flex flex-wrap gap-2 justify-center">
                         <button
                           onClick={() => {
-                            setHull((h) => Math.max(10, h - 15));
                             setScore((sc) => sc + 120);
                             playSound('hit');
-                            setModal(null);
+                            const failed = applyVitals({ hull: simRef.current.hull - RAHMANI_BALANCE.stormHullDamage });
+                            if (!failed) setModal(null);
                           }}
                           className="px-4 py-2 rounded-xl bg-accent text-[#241a00] font-bold text-xs cursor-pointer"
                         >
-                          {isAr ? 'شق العاصفة (-15 هيكل)' : 'Brave It (-15 Hull)'}
+                          {isAr ? `شق العاصفة (-${RAHMANI_BALANCE.stormHullDamage} هيكل)` : `Brave It (-${RAHMANI_BALANCE.stormHullDamage} Hull)`}
                         </button>
                         <button
                           onClick={() => {
-                            setWater((w) => Math.max(10, w - 15));
                             playSound('click');
-                            setModal(null);
+                            const failed = applyVitals({
+                              water: simRef.current.water - RAHMANI_BALANCE.stormDetourWater,
+                              stamina: simRef.current.stamina - RAHMANI_BALANCE.stormDetourStamina,
+                            });
+                            if (!failed) setModal(null);
                           }}
                           className="px-4 py-2 rounded-xl bg-white/10 text-white font-bold text-xs cursor-pointer"
                         >
-                          {isAr ? 'التفاف (-15 ماء)' : 'Detour (-15 Water)'}
+                          {isAr
+                            ? `التفاف (-${RAHMANI_BALANCE.stormDetourWater} ماء، -${RAHMANI_BALANCE.stormDetourStamina} طاقة)`
+                            : `Detour (-${RAHMANI_BALANCE.stormDetourWater}W, -${RAHMANI_BALANCE.stormDetourStamina}E)`}
                         </button>
                       </div>
                     </>
                   )}
-
                   {modal === 'pirate' && (
                     <>
-                      <div className="w-14 h-14 mx-auto rounded-2xl bg-red-500/20 border border-red-400/50 flex items-center justify-center text-red-300">
-                        <Icon name="warning" size={30} />
-                      </div>
-                      <h2 className="font-display text-2xl font-bold">
-                        {isAr ? 'دورية قراصنة!' : 'Pirate Patrol!'}
-                      </h2>
-                      <div className="flex gap-2 justify-center">
+                      <h2 className="font-display text-2xl font-bold">{isAr ? 'دورية قراصنة!' : 'Pirate Patrol!'}</h2>
+                      <div className="flex flex-wrap gap-2 justify-center">
                         <button
+                          disabled={gold < RAHMANI_BALANCE.pirateTollGold}
                           onClick={() => {
-                            syncGold((g) => g - 35);
+                            syncGold((g) => g - RAHMANI_BALANCE.pirateTollGold);
                             playSound('click');
                             setModal(null);
                           }}
-                          className="px-4 py-2 rounded-xl bg-accent text-[#241a00] font-bold text-xs cursor-pointer"
+                          className="px-4 py-2 rounded-xl bg-accent disabled:opacity-40 text-[#241a00] font-bold text-xs cursor-pointer"
                         >
-                          {isAr ? 'دفع جزية (-35 ذهب)' : 'Pay Toll (-35g)'}
+                          {isAr ? `دفع جزية (-${RAHMANI_BALANCE.pirateTollGold} ذهب)` : `Pay Toll (-${RAHMANI_BALANCE.pirateTollGold}g)`}
                         </button>
                         <button
                           onClick={() => {
-                            setHull((h) => Math.max(10, h - 22));
                             setScore((sc) => sc + 150);
                             playSound('hit');
-                            setModal(null);
+                            const failed = applyVitals({
+                              hull: simRef.current.hull - RAHMANI_BALANCE.pirateHullDamage,
+                              stamina: simRef.current.stamina - RAHMANI_BALANCE.pirateStaminaCost,
+                            });
+                            if (!failed) setModal(null);
                           }}
                           className="px-4 py-2 rounded-xl bg-red-600 text-white font-bold text-xs cursor-pointer"
                         >
-                          {isAr ? 'مناورة سريعة (-22 هيكل)' : 'Outrun (-22 Hull)'}
+                          {isAr
+                            ? `مناورة (-${RAHMANI_BALANCE.pirateHullDamage} هيكل، -${RAHMANI_BALANCE.pirateStaminaCost} طاقة)`
+                            : `Outrun (-${RAHMANI_BALANCE.pirateHullDamage} Hull, -${RAHMANI_BALANCE.pirateStaminaCost}E)`}
                         </button>
                       </div>
                     </>
                   )}
-
                   {modal === 'win' && (
                     <>
-                      <div className="w-16 h-16 mx-auto rounded-2xl bg-accent/20 border border-accent flex items-center justify-center text-accent">
-                        <Icon name="emoji_events" size={34} />
-                      </div>
-                      <h2 className="font-display text-2xl font-bold">
-                        {isAr ? 'وصلت إلى الميناء بسلام!' : 'Safe Arrival in Port!'}
-                      </h2>
-                      <div className="font-mono text-sm text-emerald-300 tabular-nums">
-                        +400 SCORE • +100 GOLD • +150 XP
-                      </div>
-                      <button
-                        onClick={() => {
-                          playSound('click');
-                          loadChapter((chapterIdx + 1) % RAHMANI_CHAPTERS.length, true);
-                        }}
-                        className="px-6 py-2.5 rounded-xl bg-accent text-[#241a00] font-bold text-sm cursor-pointer"
-                      >
-                        {chapterIdx + 1 < RAHMANI_CHAPTERS.length
-                          ? isAr
-                            ? 'الرحلة التالية'
-                            : 'Next Voyage'
-                          : isAr
-                          ? 'إعادة من البداية'
-                          : 'Sail Again'}
+                      <div className="w-16 h-16 mx-auto rounded-2xl bg-accent/20 border border-accent flex items-center justify-center text-accent"><Icon name="emoji_events" size={34} /></div>
+                      <h2 className="font-display text-2xl font-bold">{isAr ? 'وصلت إلى الميناء بسلام!' : 'Safe Arrival in Port!'}</h2>
+                      <div className="font-mono text-sm text-emerald-300">+400 SCORE • +100 GOLD • +150 XP</div>
+                      <button onClick={() => { playSound('click'); loadChapter((chapterIdx + 1) % RAHMANI_CHAPTERS.length, true); }} className="px-6 py-2.5 rounded-xl bg-accent text-[#241a00] font-bold text-sm cursor-pointer">
+                        {isAr ? 'الرحلة التالية' : 'Next Voyage'}
                       </button>
                     </>
                   )}
-
                   {modal === 'lose' && (
                     <>
-                      <div className="w-16 h-16 mx-auto rounded-2xl bg-red-500/20 border border-red-400 flex items-center justify-center text-red-300">
-                        <Icon name="sailing" size={32} />
-                      </div>
                       <h2 className="font-display text-2xl font-bold">
-                        {isAr ? 'تحطم هيكل المركب' : 'Shipwrecked'}
+                        {loseReason === 'water'
+                          ? (isAr ? 'نفد الماء العذب!' : 'Out of Fresh Water!')
+                          : loseReason === 'stamina'
+                            ? (isAr ? 'أُنهك البحّارة بالكامل!' : 'Crew Exhausted!')
+                            : (isAr ? 'تحطم هيكل المركب' : 'Shipwrecked')}
                       </h2>
-                      <button
-                        onClick={() => {
-                          playSound('click');
-                          loadChapter(chapterIdx, false);
-                        }}
-                        className="px-6 py-2.5 rounded-xl bg-accent text-[#241a00] font-bold text-sm cursor-pointer"
-                      >
-                        {isAr ? 'إعادة المحاولة' : 'Retry Voyage'}
-                      </button>
+                      <p className="text-xs text-white/80">
+                        {loseReason === 'water'
+                          ? (isAr ? 'حافظ على الماء العذب بالمرور على موانئ التموين وتقليل الالتفاف.' : 'Conserve water by plotting direct routes and visiting supply ports.')
+                          : loseReason === 'stamina'
+                            ? (isAr ? 'استرح عند المرساة أو الموانئ قبل نفاد طاقة الطاقم.' : 'Anchor or rest at ports before crew stamina runs out.')
+                            : (isAr ? 'تجنب الشعاب والعواصف أو أصلح الهيكل في الموانئ.' : 'Avoid reefs and storms or repair your hull at ports.')}
+                      </p>
+                      <button onClick={() => { playSound('click'); if (openWorld) startOpenWorld(false); else loadChapter(chapterIdx, false); }} className="px-6 py-2.5 rounded-xl bg-accent text-[#241a00] font-bold text-sm cursor-pointer">{isAr ? 'إعادة المحاولة' : 'Retry Voyage'}</button>
                     </>
                   )}
                 </div>
@@ -1328,6 +1415,8 @@ export const Rahmani: React.FC = () => {
           </div>
         </main>
       )}
+
+      {factModal}
     </div>
   );
 };

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
+import { useIslamicFactPopup } from '../components/IslamicFactPopup';
 
 const CW = 960;
 const CH = 540;
@@ -721,6 +722,9 @@ function loadProgress(): QuestProgress {
 
 export const LanternQuest: React.FC = () => {
   const { lang, toggleLang, soundEnabled, toggleSound, navigate, addXp } = useApp();
+  const { triggerFact, factModal } = useIslamicFactPopup(lang);
+  const triggerFactRef = useRef(triggerFact);
+  triggerFactRef.current = triggerFact;
   const isAr = lang === 'ar';
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -1162,6 +1166,7 @@ export const LanternQuest: React.FC = () => {
                   3400
                 );
               }
+              triggerFactRef.current();
             }
           });
 
@@ -1255,6 +1260,7 @@ export const LanternQuest: React.FC = () => {
             return next;
           });
           addXp(lvl.xp);
+          triggerFactRef.current();
 
           if (isFinalLevel) {
             // Convert directly into seamless Open World Mode!
@@ -2032,6 +2038,7 @@ export const LanternQuest: React.FC = () => {
           </div>
         </div>
       )}
+      {factModal}
     </div>
   );
 };

@@ -2,6 +2,13 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '../context/AppContext';
 import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
+import { useIslamicFactPopup } from '../components/IslamicFactPopup';
+import {
+  OPEN_PLAY_MILESTONE_XP,
+  isCaravanOpenPlayUnlocked,
+  computeOpenPlayMilestone,
+  countCrossedMilestones,
+} from '../utils/caravanRules';
 
 const SIZE = 8;
 
@@ -568,6 +575,9 @@ const STORAGE_KEY = 'noor_caravan_progress_v1';
 interface CaravanProgress {
   stars: Record<number, number>;
   bestScore: Record<number, number>;
+  openPlayUnlocked?: boolean;
+  openPlayBest?: number;
+  openPlayGems?: number;
 }
 
 function loadProgress(): CaravanProgress {
@@ -585,8 +595,19 @@ function loadProgress(): CaravanProgress {
 
 export const CaravanMatch: React.FC = () => {
   const { lang, toggleLang, soundEnabled, toggleSound, navigate, addXp } = useApp();
+  const { triggerFact, factModal } = useIslamicFactPopup(lang);
   const isAr = lang === 'ar';
   const [progress, setProgress] = useState<CaravanProgress>(loadProgress);
+  const progressRef = useRef<CaravanProgress>(progress);
+  progressRef.current = progress;
+  const finalLevelId = CARAVAN_LEVELS[CARAVAN_LEVELS.length - 1].id;
+  const isOpenUnlocked = isCaravanOpenPlayUnlocked(progress, finalLevelId);
+
+  const [openPlay, setOpenPlay] = useState<boolean>(false);
+  const openPlayRef = useRef<boolean>(false);
+  openPlayRef.current = openPlay;
+  const [openGemsSession, setOpenGemsSession] = useState<number>(0);
+
   const [levelIdx, setLevelIdx] = useState<number>(0);
   const level = CARAVAN_LEVELS[levelIdx];
 
@@ -605,6 +626,16 @@ export const CaravanMatch: React.FC = () => {
   const [showLevels, setShowLevels] = useState<boolean>(false);
   const dragStartRef = useRef<[number, number] | null>(null);
   const bannerTimerRef = useRef<number>(0);
+
+  const saveProgress = useCallback((next: CaravanProgress) => {
+    progressRef.current = next;
+    setProgress(next);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const pushBanner = useCallback(
     (text: string, tone: 'combo' | 'line' | 'bomb' | 'star' | 'info', ms = 850) => {
@@ -632,8 +663,38 @@ export const CaravanMatch: React.FC = () => {
     }, ttl);
   }, []);
 
+  const startOpenPlay = useCallback(
+    (justUnlocked = false) => {
+      openPlayRef.current = true;
+      setOpenPlay(true);
+      setOpenGemsSession(0);
+      setBoard(createInitialBoard());
+      setSelected(null);
+      setInvalidPair([]);
+      setMovesLeft(999);
+      setScore(0);
+      setCollected({});
+      setBusy(false);
+      setEffects([]);
+      setShakeMode('none');
+      setStatus('playing');
+      setEarnedStars(0);
+      setShowLevels(false);
+      pushBanner(
+        justUnlocked
+          ? (isAr ? 'مبروك! انفتح وضع اللعب المفتوح — حركات لا نهائية!' : 'Unlocked! Open Play Mode — Unlimited Moves!')
+          : (isAr ? 'وضع اللعب المفتوح نشط!' : 'Open Play Mode Active!'),
+        'star',
+        justUnlocked ? 2800 : 1200
+      );
+    },
+    [isAr, pushBanner]
+  );
+
   const startLevel = useCallback((idx: number) => {
     const lvl = CARAVAN_LEVELS[idx];
+    openPlayRef.current = false;
+    setOpenPlay(false);
     setLevelIdx(idx);
     setBoard(createInitialBoard());
     setSelected(null);
@@ -651,7 +712,35 @@ export const CaravanMatch: React.FC = () => {
   }, []);
 
   const checkOutcome = useCallback(
-    (nextScore: number, nextCollected: Record<number, number>, nextMoves: number) => {
+    (prevScore: number, nextScore: number, nextCollected: Record<number, number>, nextMoves: number, gemsDelta = 0) => {
+      if (openPlayRef.current) {
+        const cur = progressRef.current;
+        const nextBest = Math.max(cur.openPlayBest || 0, nextScore);
+        const nextGems = (cur.openPlayGems || 0) + gemsDelta;
+        if (nextBest !== (cur.openPlayBest || 0) || gemsDelta > 0) {
+          saveProgress({
+            ...cur,
+            openPlayUnlocked: true,
+            openPlayBest: nextBest,
+            openPlayGems: nextGems,
+          });
+        }
+        if (gemsDelta > 0) setOpenGemsSession((g) => g + gemsDelta);
+        const crossed = countCrossedMilestones(prevScore, nextScore);
+        if (crossed > 0) {
+          const rewardXp = crossed * OPEN_PLAY_MILESTONE_XP;
+          addXp(rewardXp);
+          playSound('success');
+          pushBanner(
+            isAr ? `إنجاز جديد في اللعب المفتوح! +${rewardXp} XP` : `Open Play Milestone! +${rewardXp} XP`,
+            'star',
+            1800
+          );
+          triggerFact();
+        }
+        return;
+      }
+
       const g1Done = (nextCollected[level.targetGem] || 0) >= level.targetCount;
       const g2Done =
         level.secondGem === undefined ||
@@ -663,27 +752,28 @@ export const CaravanMatch: React.FC = () => {
         const stars =
           total >= level.targetScore * 1.4 ? 3 : total >= level.targetScore ? 2 : 1;
         setEarnedStars(stars);
-        setStatus('won');
         playSound('success');
-        setProgress((prev) => {
-          const next: CaravanProgress = {
-            stars: { ...prev.stars, [level.id]: Math.max(prev.stars[level.id] || 0, stars) },
-            bestScore: { ...prev.bestScore, [level.id]: Math.max(prev.bestScore[level.id] || 0, total) },
-          };
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-          } catch {
-            // ignore
-          }
-          return next;
+        const isFinal = levelIdx === CARAVAN_LEVELS.length - 1;
+        const cur = progressRef.current;
+        saveProgress({
+          ...cur,
+          stars: { ...cur.stars, [level.id]: Math.max(cur.stars[level.id] || 0, stars) },
+          bestScore: { ...cur.bestScore, [level.id]: Math.max(cur.bestScore[level.id] || 0, total) },
+          openPlayUnlocked: cur.openPlayUnlocked || isFinal,
         });
         addXp(level.xp);
+        triggerFact();
+        if (isFinal) {
+          startOpenPlay(true);
+        } else {
+          setStatus('won');
+        }
       } else if (nextMoves <= 0) {
         setStatus('lost');
         playSound('error');
       }
     },
-    [level, addXp]
+    [level, levelIdx, isAr, addXp, triggerFact, saveProgress, startOpenPlay, pushBanner]
   );
 
   const ensurePlayableBoard = useCallback(
@@ -706,10 +796,13 @@ export const CaravanMatch: React.FC = () => {
       initialScore: number,
       initialCollected: Record<number, number>,
       nextMoves: number,
-      preferredSwap?: [number, number]
+      preferredSwap?: [number, number],
+      preSwapScore = initialScore,
+      preGemsCleared = 0
     ) => {
       let current: Cell[][] = initialBoard.map((row) => row.map((c) => ({ ...c, isNew: false })));
       let totalScore = initialScore;
+      let totalGemsCleared = preGemsCleared;
       const nextColl = { ...initialCollected };
       let chain = 0;
 
@@ -871,6 +964,7 @@ export const CaravanMatch: React.FC = () => {
         });
 
         pushEffects(waveEffects, 540);
+        totalGemsCleared += toClear.size;
         totalScore += toClear.size * (35 + (forgedStar ? 20 : forgedLine ? 12 : 0)) * chain;
         setScore(totalScore);
         setCollected({ ...nextColl });
@@ -903,7 +997,7 @@ export const CaravanMatch: React.FC = () => {
 
       current = ensurePlayableBoard(current);
       setBusy(false);
-      checkOutcome(totalScore, nextColl, nextMoves);
+      checkOutcome(preSwapScore, totalScore, nextColl, nextMoves, totalGemsCleared);
     },
     [isAr, checkOutcome, ensurePlayableBoard, pushBanner, pushEffects, triggerShake]
   );
@@ -923,8 +1017,8 @@ export const CaravanMatch: React.FC = () => {
 
       // Case 1: Dual Starburst = Grand Supernova (clears entire 8x8 board!)
       if (a.special === 'star' && b.special === 'star') {
-        const nextMoves = movesLeft - 1;
-        setMovesLeft(nextMoves);
+        const nextMoves = openPlayRef.current ? movesLeft : movesLeft - 1;
+        if (!openPlayRef.current) setMovesLeft(nextMoves);
         playSound('success');
         triggerShake('hard');
         pushBanner(isAr ? 'سوبر نوفا شاملة!' : 'GRAND SUPERNOVA!', 'star', 1200);
@@ -948,7 +1042,7 @@ export const CaravanMatch: React.FC = () => {
         setScore(nextScore);
         setCollected(nextColl);
         await new Promise((res) => window.setTimeout(res, 320));
-        await resolveBoard(copy, nextScore, nextColl, nextMoves);
+        await resolveBoard(copy, nextScore, nextColl, nextMoves, undefined, score, 64);
         return;
       }
 
@@ -958,8 +1052,8 @@ export const CaravanMatch: React.FC = () => {
         const starC = a.special === 'star' ? c1 : c2;
         const other = a.special === 'star' ? b : a;
         const targetType = other.type;
-        const nextMoves = movesLeft - 1;
-        setMovesLeft(nextMoves);
+        const nextMoves = openPlayRef.current ? movesLeft : movesLeft - 1;
+        if (!openPlayRef.current) setMovesLeft(nextMoves);
         playSound('success');
         triggerShake('hard');
         pushBanner(isAr ? 'عاصفة النجوم!' : 'STARBURST STORM!', 'star', 1050);
@@ -1016,14 +1110,14 @@ export const CaravanMatch: React.FC = () => {
         setScore(nextScore);
         setCollected(nextColl);
         await new Promise((res) => window.setTimeout(res, 300));
-        await resolveBoard(copy, nextScore, nextColl, nextMoves);
+        await resolveBoard(copy, nextScore, nextColl, nextMoves, undefined, score, toWipe.size);
         return;
       }
 
       // Case 3: Bomb + Bomb (5×5 Mega Nova) or Bomb + Row/Col (Triple Cross!) or Row/Col + Row/Col (Cross!)
       if (isSpecialCombo) {
-        const nextMoves = movesLeft - 1;
-        setMovesLeft(nextMoves);
+        const nextMoves = openPlayRef.current ? movesLeft : movesLeft - 1;
+        if (!openPlayRef.current) setMovesLeft(nextMoves);
         const toWipe = new Set<string>([`${r1},${c1}`, `${r2},${c2}`]);
         const fx: VfxEffect[] = [];
 
@@ -1088,7 +1182,7 @@ export const CaravanMatch: React.FC = () => {
         setScore(nextScore);
         setCollected(nextColl);
         await new Promise((res) => window.setTimeout(res, 260));
-        await resolveBoard(copy, nextScore, nextColl, nextMoves);
+        await resolveBoard(copy, nextScore, nextColl, nextMoves, undefined, score, toWipe.size);
         return;
       }
 
@@ -1103,11 +1197,11 @@ export const CaravanMatch: React.FC = () => {
         setBusy(false);
         return;
       }
-      const nextMoves = movesLeft - 1;
-      setMovesLeft(nextMoves);
+      const nextMoves = openPlayRef.current ? movesLeft : movesLeft - 1;
+      if (!openPlayRef.current) setMovesLeft(nextMoves);
       setBoard(copy);
       await new Promise((res) => window.setTimeout(res, 110));
-      await resolveBoard(copy, score, collected, nextMoves, [r2, c2]);
+      await resolveBoard(copy, score, collected, nextMoves, [r2, c2], score, 0);
     },
     [busy, status, board, movesLeft, collected, score, isAr, resolveBoard, pushBanner, pushEffects, triggerShake]
   );
@@ -1166,6 +1260,7 @@ export const CaravanMatch: React.FC = () => {
     [progress.stars]
   );
 
+  const milestone = computeOpenPlayMilestone(score);
   const g1 = collected[level.targetGem] || 0;
   const g2 = level.secondGem !== undefined ? collected[level.secondGem] || 0 : 0;
 
@@ -1199,15 +1294,36 @@ export const CaravanMatch: React.FC = () => {
                   {isAr ? 'دروب القافلة' : 'Caravan Match'}
                 </h1>
                 <p className="text-[11px] text-white/70">
-                  {isAr
-                    ? `${Object.keys(progress.stars).length}/${CARAVAN_LEVELS.length} مرحلة · ${totalStars} نجمة`
-                    : `${Object.keys(progress.stars).length}/${CARAVAN_LEVELS.length} levels · ${totalStars} stars`}
+                  {openPlay
+                    ? isAr
+                      ? `وضع اللعب المفتوح · أعلى نتيجة: ${(progress.openPlayBest || 0).toLocaleString()}`
+                      : `Open Play Mode · Best: ${(progress.openPlayBest || 0).toLocaleString()}`
+                    : isAr
+                      ? `${Object.keys(progress.stars).length}/${CARAVAN_LEVELS.length} مرحلة · ${totalStars} نجمة`
+                      : `${Object.keys(progress.stars).length}/${CARAVAN_LEVELS.length} levels · ${totalStars} stars`}
                 </p>
               </div>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
+            {isOpenUnlocked && (
+              <button
+                onClick={() => {
+                  playSound('click');
+                  if (openPlay) startLevel(levelIdx);
+                  else startOpenPlay(false);
+                }}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer ${
+                  openPlay
+                    ? 'bg-[#5eead4] text-[#042f2e] border-[#99f6e4]'
+                    : 'bg-[#5eead4]/20 hover:bg-[#5eead4]/30 border-[#5eead4]/50 text-[#5eead4]'
+                }`}
+              >
+                <Icon name="explore" size={15} />
+                <span>{openPlay ? (isAr ? 'العودة للمراحل' : 'Levels Mode') : (isAr ? 'اللعب المفتوح' : 'Open Play')}</span>
+              </button>
+            )}
             <button
               onClick={() => {
                 playSound('click');
@@ -1238,62 +1354,109 @@ export const CaravanMatch: React.FC = () => {
       <main className="relative z-10 flex-1 max-w-4xl w-full mx-auto px-3 sm:px-4 py-4 flex flex-col items-center gap-3">
         {/* Goal Header */}
         <div className="w-full rounded-2xl bg-black/40 border border-[#fcca66]/30 backdrop-blur-md p-3.5 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div className="text-xs font-bold text-[#f472b6]">
-              {isAr ? `المرحلة ${level.id}` : `Level ${level.id}`}
-            </div>
-            <h2 className="text-lg font-extrabold text-white">
-              {isAr ? level.titleAr : level.titleEn}
-            </h2>
-          </div>
-
-          <div className="flex items-center gap-2.5 flex-wrap">
-            {/* Goal 1 */}
-            <div
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border transition-colors ${
-                g1 >= level.targetCount
-                  ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
-                  : 'bg-white/10 border-white/15'
-              }`}
-            >
-              <div className="w-8 h-8">
-                <GemSvg type={level.targetGem} special="none" />
-              </div>
-              <span className="text-sm font-extrabold tabular-nums">
-                {Math.min(g1, level.targetCount)}/{level.targetCount}
-              </span>
-            </div>
-
-            {/* Goal 2 */}
-            {level.secondGem !== undefined && (
-              <div
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border transition-colors ${
-                  g2 >= (level.secondCount || 0)
-                    ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
-                    : 'bg-white/10 border-white/15'
-                }`}
-              >
-                <div className="w-8 h-8">
-                  <GemSvg type={level.secondGem} special="none" />
+          {openPlay ? (
+            <>
+              <div className="min-w-[160px] flex-1">
+                <div className="text-xs font-bold text-[#5eead4]">
+                  {isAr ? `وضع اللعب المفتوح · المحطة ${milestone.milestone}` : `Open Play · Stage ${milestone.milestone}`}
                 </div>
-                <span className="text-sm font-extrabold tabular-nums">
-                  {Math.min(g2, level.secondCount || 0)}/{level.secondCount}
-                </span>
+                <h2 className="text-lg font-extrabold text-white">
+                  {isAr ? 'قافلة الكنوز المفتوحة' : 'Endless Caravan'}
+                </h2>
+                <div className="mt-1.5 flex items-center gap-2">
+                  <div className="flex-1 max-w-[200px] h-2 rounded-full bg-white/15 overflow-hidden">
+                    <div
+                      className="h-full bg-gradient-to-r from-[#5eead4] to-[#fcca66] transition-all duration-300"
+                      style={{ width: `${milestone.progressPct}%` }}
+                    />
+                  </div>
+                  <span dir="ltr" className="text-[10px] font-bold text-[#fcca66] tabular-nums">
+                    {score.toLocaleString()}/{milestone.nextTarget.toLocaleString()} (+{OPEN_PLAY_MILESTONE_XP} XP)
+                  </span>
+                </div>
               </div>
-            )}
 
-            <div className="px-3 py-1.5 rounded-xl bg-[#fcca66]/20 border border-[#fcca66]/45 text-center min-w-[60px]">
-              <div className="text-[10px] text-[#fcca66]/85">{isAr ? 'الحركات' : 'Moves'}</div>
-              <div className={`text-base font-extrabold tabular-nums ${movesLeft <= 4 ? 'text-rose-400 animate-pulse' : 'text-[#fcca66]'}`}>
-                {movesLeft}
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <div className="px-3 py-1.5 rounded-xl bg-[#5eead4]/15 border border-[#5eead4]/45 text-center min-w-[66px]">
+                  <div className="text-[10px] text-[#99f6e4]">{isAr ? 'الحركات' : 'Moves'}</div>
+                  <div className="text-base font-extrabold text-[#5eead4]">∞</div>
+                </div>
+                <div className="px-3 py-1.5 rounded-xl bg-white/10 text-center min-w-[70px]">
+                  <div className="text-[10px] text-white/60">{isAr ? 'الجواهر' : 'Gems'}</div>
+                  <div className="text-base font-extrabold text-white tabular-nums">{openGemsSession}</div>
+                </div>
+                <div className="px-3 py-1.5 rounded-xl bg-white/10 text-center min-w-[74px]">
+                  <div className="text-[10px] text-white/60">{isAr ? 'النقاط' : 'Score'}</div>
+                  <div className="text-base font-extrabold text-white tabular-nums">{score.toLocaleString()}</div>
+                </div>
+                <div className="px-3 py-1.5 rounded-xl bg-[#fcca66]/20 border border-[#fcca66]/45 text-center min-w-[74px]">
+                  <div className="text-[10px] text-[#fcca66]/85">{isAr ? 'الأعلى' : 'Best'}</div>
+                  <div className="text-base font-extrabold text-[#fcca66] tabular-nums">
+                    {(progress.openPlayBest || 0).toLocaleString()}
+                  </div>
+                </div>
               </div>
-            </div>
+            </>
+          ) : (
+            <>
+              <div>
+                <div className="text-xs font-bold text-[#f472b6]">
+                  {isAr ? `المرحلة ${level.id}` : `Level ${level.id}`}
+                </div>
+                <h2 className="text-lg font-extrabold text-white">
+                  {isAr ? level.titleAr : level.titleEn}
+                </h2>
+              </div>
 
-            <div className="px-3 py-1.5 rounded-xl bg-white/10 text-center min-w-[70px]">
-              <div className="text-[10px] text-white/60">{isAr ? 'النقاط' : 'Score'}</div>
-              <div className="text-base font-extrabold text-white tabular-nums">{score}</div>
-            </div>
-          </div>
+              <div className="flex items-center gap-2.5 flex-wrap">
+                {/* Goal 1 */}
+                <div
+                  className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border transition-colors ${
+                    g1 >= level.targetCount
+                      ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                      : 'bg-white/10 border-white/15'
+                  }`}
+                >
+                  <div className="w-8 h-8">
+                    <GemSvg type={level.targetGem} special="none" />
+                  </div>
+                  <span className="text-sm font-extrabold tabular-nums">
+                    {Math.min(g1, level.targetCount)}/{level.targetCount}
+                  </span>
+                </div>
+
+                {/* Goal 2 */}
+                {level.secondGem !== undefined && (
+                  <div
+                    className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border transition-colors ${
+                      g2 >= (level.secondCount || 0)
+                        ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                        : 'bg-white/10 border-white/15'
+                    }`}
+                  >
+                    <div className="w-8 h-8">
+                      <GemSvg type={level.secondGem} special="none" />
+                    </div>
+                    <span className="text-sm font-extrabold tabular-nums">
+                      {Math.min(g2, level.secondCount || 0)}/{level.secondCount}
+                    </span>
+                  </div>
+                )}
+
+                <div className="px-3 py-1.5 rounded-xl bg-[#fcca66]/20 border border-[#fcca66]/45 text-center min-w-[60px]">
+                  <div className="text-[10px] text-[#fcca66]/85">{isAr ? 'الحركات' : 'Moves'}</div>
+                  <div className={`text-base font-extrabold tabular-nums ${movesLeft <= 4 ? 'text-rose-400 animate-pulse' : 'text-[#fcca66]'}`}>
+                    {movesLeft}
+                  </div>
+                </div>
+
+                <div className="px-3 py-1.5 rounded-xl bg-white/10 text-center min-w-[70px]">
+                  <div className="text-[10px] text-white/60">{isAr ? 'النقاط' : 'Score'}</div>
+                  <div className="text-base font-extrabold text-white tabular-nums">{score}</div>
+                </div>
+              </div>
+            </>
+          )}
         </div>
 
         {/* Dynamic explosion / combo banner */}
@@ -1533,7 +1696,7 @@ export const CaravanMatch: React.FC = () => {
             <span>{isAr ? 'خلط اللوح' : 'Shuffle'}</span>
           </button>
           <button
-            onClick={() => startLevel(levelIdx)}
+            onClick={() => (openPlay ? startOpenPlay(false) : startLevel(levelIdx))}
             className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-sm font-bold cursor-pointer"
           >
             <Icon name="restart_alt" size={16} />
@@ -1628,6 +1791,46 @@ export const CaravanMatch: React.FC = () => {
                 <Icon name="close" size={18} />
               </button>
             </div>
+
+            <div className={`mb-4 rounded-2xl border p-3.5 flex flex-wrap items-center justify-between gap-3 ${
+              isOpenUnlocked
+                ? 'bg-gradient-to-r from-[#0e7490]/35 to-[#0f766e]/35 border-[#5eead4]/60'
+                : 'bg-white/5 border-white/15'
+            }`}>
+              <div className="flex items-center gap-3">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                  isOpenUnlocked ? 'bg-[#5eead4] text-[#042f2e]' : 'bg-white/10 text-white/50'
+                }`}>
+                  <Icon name={isOpenUnlocked ? 'explore' : 'lock'} size={20} />
+                </div>
+                <div>
+                  <div className="text-sm font-extrabold text-white">
+                    {isAr ? 'وضع اللعب المفتوح (حركات لا نهائية)' : 'Open Play Mode (Unlimited Moves)'}
+                  </div>
+                  <div className="text-xs text-white/70">
+                    {isOpenUnlocked
+                      ? isAr
+                        ? `أعلى نتيجة: ${(progress.openPlayBest || 0).toLocaleString()} · الجواهر: ${(progress.openPlayGems || 0).toLocaleString()}`
+                        : `Best: ${(progress.openPlayBest || 0).toLocaleString()} · Gems: ${(progress.openPlayGems || 0).toLocaleString()}`
+                      : isAr
+                        ? `أنهِ المرحلة ${CARAVAN_LEVELS.length} ليبدأ وضع اللعب المفتوح تلقائياً!`
+                        : `Finish level ${CARAVAN_LEVELS.length} to unlock Open Play automatically!`}
+                  </div>
+                </div>
+              </div>
+              {isOpenUnlocked && (
+                <button
+                  onClick={() => {
+                    playSound('click');
+                    startOpenPlay(false);
+                  }}
+                  className="px-4 py-2 rounded-xl bg-[#5eead4] hover:bg-[#99f6e4] text-[#042f2e] font-extrabold text-xs cursor-pointer"
+                >
+                  {isAr ? 'دخول اللعب المفتوح' : 'Enter Open Play'}
+                </button>
+              )}
+            </div>
+
             <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5">
               {CARAVAN_LEVELS.map((lvl, idx) => {
                 const st = progress.stars[lvl.id] || 0;
@@ -1669,6 +1872,7 @@ export const CaravanMatch: React.FC = () => {
           </div>
         </div>
       )}
+      {factModal}
     </div>
   );
 };

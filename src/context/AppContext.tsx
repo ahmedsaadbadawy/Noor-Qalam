@@ -26,7 +26,9 @@ export type RoutePath =
   | '/caravan-match'
   | '/lantern-quest'
   | '/sky-glider'
-  | '/oasis-bouncer';
+  | '/oasis-bouncer'
+  | '/sand-skimmer'
+  | '/pearl-diver';
 
 export interface AlMizanProgress {
   score: number;
@@ -135,6 +137,8 @@ const VALID_ROUTES = new Set<string>([
   '/lantern-quest',
   '/sky-glider',
   '/oasis-bouncer',
+  '/sand-skimmer',
+  '/pearl-diver',
 ]);
 
 const DEFAULT_NOOR_WORDS_STARS: Record<number, number> = {

@@ -1,0 +1,155 @@
+# Noor & Qalam — Project Guide for AI Agents & Developers
+
+## 1. Project Concept
+
+**Noor & Qalam (`نور وقلم`)** is a bilingual (**Arabic RTL** / **English LTR**) web portal featuring **16 interactive experiences**—14 games (7 of which are also tagged as **Action Games**) and 2 Arabic calligraphy learning & design studios—inspired by Islamic Golden Age science, navigation, architecture, and calligraphy.
+
+- **Audience**: Arabic and English learners, kids, and casual players.
+- **Core Stack**: React 19, TypeScript, Vite 8, Tailwind CSS v4 (`@import "tailwindcss";`).
+- **Persistence**: Client-side **`localStorage` only**. There is no backend, database, auth, or AI API required.
+- **Routing**: Hash-based SPA routing managed in `src/context/AppContext.tsx` and rendered in `src/App.tsx`.
+
+---
+
+## 2. Architecture Overview
+
+```text
+index.html
+  └─ src/main.tsx
+       └─ src/App.tsx (switch router by AppContext route)
+            ├─ src/context/AppContext.tsx  (lang, sound, globalXp, route, shared progress)
+            ├─ src/components/
+            │    ├─ Icon.tsx               (Lucide-backed icon map — verify names before use!)
+            │    ├─ IslamicFactPopup.tsx   (useIslamicFactPopup hook & modal)
+            │    └─ ProgressModal.tsx      (backup/export/reset local data)
+            ├─ src/pages/                  (PortalHub + 16 game/studio pages)
+            ├─ src/data/                   (bundled content datasets — read counts via script!)
+            └─ src/utils/                  (sound.ts + pure, unit-tested game logic helpers)
+```
+
+---
+
+## 3. Complete Catalog & Verified Data Counts
+
+| Experience | Route | Category | Action Tag | Notes & Verified Counts |
+|---|---|---|---|---|
+| **Desert Run** (`عدّاء الصحراء`) | `/desert-run` | Game | Yes | Endless runner, 3 biomes, double jump, custom speed; fair spacing via `src/utils/desertSpacing.ts` |
+| **Rahmani** (`رحّماني`) | `/rahmani` | Game | Yes | **16 voyages**, **6 upgrades**, single-use obstacles/ports, steeper water/stamina drain, **Open World Ocean** (6 ports) after Voyage 16 |
+| **Lantern Quest** (`مغامرة الفانوس`) | `/lantern-quest` | Game | Yes | 20 platformer stages, animated hero, **Open World** (5 shrines) after Stage 20 |
+| **Sky Glider** (`محلّق النجوم`) | `/sky-glider` | Game | Yes | 15 flight stages, Golden Crescent Sky-Skiff, **Open World** (6 beacons) after Stage 15 |
+| **Oasis Bouncer** (`وثبة الجوهرة`) | `/oasis-bouncer` | Game | Yes | 15 action stages, Astrolabe Orb slam, **Open World** (6 beacons) after Stage 15 |
+| **Sand Skimmer** (`متزلّج الكثبان`) | `/sand-skimmer` | Game | Yes | 12 dune-sled stages, dash smash, **Open World** (6 towers) after Stage 12 |
+| **Pearl Diver** (`غوّاص اللؤلؤ`) | `/pearl-diver` | Game | Yes | 12 underwater stages, sonar pulse, **Open World** (6 shrines) after Stage 12 |
+| **Noor Light** (`نور الضياء`) | `/noor-light` | Game | No | **60 optical mirror chambers** (`src/data/noorLightData.ts`) |
+| **Noor Words** (`كلمات النور`) | `/noor-words` | Game | No | **80 word-search levels**, **24 medallions** (`src/data/noorWordsData.ts`) |
+| **Al-Mizan** (`الميزان`) | `/al-mizan` | Game | No | **32 timeline chapters**, **62 scholar entries** (`src/data/alMizanData.ts`) |
+| **Zellige Mosaic** (`فسيفساء الزليج`) | `/mosaic-tiles` | Game | No | 24 ceramic tile-flow levels (4×4 to 6×6) |
+| **Star Quiz** (`تحدي النجوم`) | `/astrolabe-quiz` | Game | No | 12 stages, 60 bilingual trivia questions |
+| **Oasis Memory** (`ذاكرة الواحة`) | `/oasis-memory` | Game | No | 15 levels, 4 themed decks, inline SVG card art |
+| **Caravan Match** (`دروب القافلة`) | `/caravan-match` | Game | No | 20 Match-3 levels + **Open Play mode** (`∞` moves, XP every 2,000 pts) unlocked on completing Level 20 |
+| **Qalam Studio** (`استوديو قلم`) | `/qalam-studio` | Studio | No | Arabic calligraphy poster composer with layers & PNG export |
+| **Qalam Learn & Trace** (`تعلّم وتتبّع قلم`) | `/qalam-learn` | Studio | No | 28 Arabic letter guides + 45° reed-nib tracing lab (`/qalam-trace` supported) |
+
+**Shared Islamic Knowledge Popups (`src/data/islamicFacts.ts`)**
+- **80 total unique facts** (including **22 facts focused on the benefits & importance of Salah**), interleaved between the 5 Pillars of Islam and the 4 Rightly Guided Caliphs.
+- Every popup displays **one concise fact**.
+- Wired into all games **except** `AlMizan` and `AstrolabeQuiz` (which already carry rich educational content).
+
+**Hub Library Filter Tabs (`src/pages/PortalHub.tsx`)**
+- `all` → All (16)
+- `games` → Games (14)
+- `action` → Action Games (7) — overlapping filter using `isAction: true` on `HubCard` (those 7 games appear in **both** Games and Action Games)
+- `studio` → Learning & Studio (2)
+- Counts are computed dynamically from `HUB_CARDS`.
+
+---
+
+## 4. `localStorage` Keys
+
+Keep keys versioned and always wrap reads/writes in `try / catch`:
+
+- `noor_islamic_fact_idx_v1` — rotation cursor for `getNextIslamicFact()`
+- `noor_light_progress_v2` — Noor Light progress
+- `noor_astrolabe_progress_v1` — Star Quiz progress
+- `noor_caravan_progress_v1` — Caravan Match stars, best scores, `openPlayUnlocked`, `openPlayBest`, `openPlayGems`
+- `noor_memory_progress_v1` — Oasis Memory progress
+- `noor_mosaic_progress_v1` — Zellige Mosaic progress
+- `noor_rahmani_openworld_v1` — Rahmani Open World unlock & visited ports
+- `noor_lantern_quest_v1` — Lantern Quest progress & Open World state
+- `noor_sky_glider_v1` — Sky Glider progress & Open World state
+- `noor_oasis_bouncer_v1` — Oasis Bouncer progress & Open World state
+- `noor_sand_skimmer_v1` — Sand Skimmer progress & Open World state
+- `noor_pearl_diver_v1` — Pearl Diver progress & Open World state
+- Additional shared keys (`globalXp`, `desertBest`, `alMizanProgress`, `rahmaniProgress`, `noorWordsProgress`) live in `src/context/AppContext.tsx`.
+
+---
+
+## 5. Conventions & Critical Gotchas
+
+1. **Never call `setState` on another component inside a `setState(prev => ...)` updater.**
+   - Example: Do **not** call `updateRahmaniProgress()`, `addXp()`, or `setModal()` inside `setGold(prev => ...)` or `setHull(prev => ...)`.
+   - Instead, mirror mutable game vitals in a `useRef` (e.g. `simRef.current` or `progressRef.current`), compute the next value outside any updater, update both ref and state, and then fire callbacks (`addXp`, `setModal`, `saveProgress`).
+2. **Use typographic apostrophes (`’`) or escape quotes inside single-quoted strings in `src/data/*.ts`.**
+   - Unescaped `'` inside `factEn: '... dome's ...'` breaks both `tsc --noEmit` and Vite builds.
+3. **Always verify icon names in `src/components/Icon.tsx`.**
+   - `Icon` maps specific string union keys to Lucide icons. Using an unmapped name causes a TypeScript error or blank icon.
+4. **RTL / LTR discipline.**
+   - Wrap directional pads, match-3 grids, and mixed numeric badges like `0/2,000 (+100 XP)` with `dir="ltr"`.
+   - Use logical Tailwind properties (`start-`, `end-`, `ms-`, `me-`, `border-s`, `border-e`) for navigation drawers and headers.
+   - Use `inset-x-0 flex justify-center` for floating banners inside canvases instead of `-translate-x-1/2` centering tricks that can clip in RTL.
+5. **Avoid reading huge `src/data/*.ts` files in full during agent sessions.**
+   - Use `npx --yes tsx -e "..."` scripts to inspect counts, check duplicate IDs, or validate bounds without burning context tokens.
+6. **Decouple pure game rules for unit testing.**
+   - Put reusable math/balance rules in `src/utils/<game>Rules.ts` with matching `src/utils/<game>Rules.test.ts` using `node:test`.
+   - Existing tested helpers: `desertSpacing.ts`, `rahmaniRules.ts`, `caravanRules.ts`.
+7. **Card artwork.**
+   - Local generated images live under `src/assets/images/`. Note that some older cards use external `lh3.googleusercontent.com` URLs that fall back gracefully to gradient + icon placeholders if unavailable; `oasis-memory` uses inline SVG art (`OasisMemoryArt`).
+8. **Avoid `window.alert` / `window.open`.** Always use in-app modals.
+
+---
+
+## 6. How to Add a New Game (Checklist)
+
+1. **Create pure logic + unit tests** (recommended):
+   - Add `src/utils/<game>Rules.ts` and `src/utils/<game>Rules.test.ts`.
+2. **Create the game page**:
+   - Add `src/pages/<GameName>.tsx` (defaulting to bilingual Arabic/English via `const { lang, toggleLang, soundEnabled, toggleSound, navigate, addXp } = useApp()`).
+   - Store progress in `localStorage` under `noor_<game_slug>_v1`.
+   - Wire `const { triggerFact, factModal } = useIslamicFactPopup(lang);` after stage completions and render `{factModal}` at the bottom of the page.
+   - If the game has levels, consider unlocking an **Open World** or **Open Play** mode automatically upon beating the final level (matching Rahmani, Lantern Quest, Sky Glider, Oasis Bouncer, Sand Skimmer, Pearl Diver, and Caravan Match).
+   - Play audio cues via `playSound('click' | 'coin' | 'match' | 'hit' | 'chime' | 'success' | 'error')`.
+3. **Register the route**:
+   - Add `'/<game-slug>'` to `RoutePath` and the valid routes array in `src/context/AppContext.tsx`.
+   - Add `case '/<game-slug>': return <GameName />;` in `src/App.tsx`.
+4. **Add the hub card**:
+   - Add an entry to `HUB_CARDS` in `src/pages/PortalHub.tsx` with `category: 'games'` (or `'studio'`).
+   - Set `isAction: true` if it belongs in **Action Games** (it will automatically stay inside **Games** too).
+   - Update the hero count string (`16 / 16` etc.) if desired; filter tab counts update automatically.
+5. **Verify before finishing**:
+   - Unit tests: `npx --yes tsx --test src/utils/*.test.ts`
+   - Type-check: `npm run lint` (`tsc --noEmit`)
+   - Production build: `npm run build`
+   - Browser smoke test on the new route confirming **0 console errors and 0 warnings**.
+
+---
+
+## 7. How to Add New Stages or Islamic Facts
+
+- **Adding Stages (`src/data/*.ts`)**:
+  - Keep `id` values strictly unique and monotonic.
+  - Game pages read `.length` dynamically, so appending new levels works automatically without editing game logic.
+  - Validate with a quick `tsx -e` script (unique IDs, grid bounds for word search, required fields).
+  - Run `npm run lint` and `npm run build` to catch any unescaped quotes or schema mismatches immediately.
+- **Adding Islamic Facts (`src/data/islamicFacts.ts`)**:
+  - Append or interleave objects matching `IslamicFact` (`id`, `category: 'pillar' | 'caliph'`, `badgeAr`, `badgeEn`, `topicAr`, `topicEn`, `factAr`, `factEn`, `icon`).
+  - Keep **one concise fact per entry** and verify `icon` exists in `src/components/Icon.tsx`.
+
+---
+
+## 8. Useful Commands
+
+```bash
+npm run lint                                 # Run TypeScript check (tsc --noEmit)
+npm run build                                # Build production bundle via Vite
+npx --yes tsx --test src/utils/*.test.ts     # Run pure game logic unit tests
+```

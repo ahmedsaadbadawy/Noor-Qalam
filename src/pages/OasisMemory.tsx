@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
+import { useIslamicFactPopup } from '../components/IslamicFactPopup';
 
 type MemoryThemeId = 'letters' | 'celestial' | 'tools' | 'motifs';
 
@@ -213,6 +214,7 @@ function loadProgress(): MemoryProgress {
 
 export const OasisMemory: React.FC = () => {
   const { lang, toggleLang, soundEnabled, toggleSound, navigate, addXp } = useApp();
+  const { triggerFact, factModal } = useIslamicFactPopup(lang);
   const [progress, setProgress] = useState<MemoryProgress>(loadProgress);
   const [levelIdx, setLevelIdx] = useState<number>(0);
   const level = MEMORY_LEVELS[levelIdx];
@@ -318,6 +320,7 @@ export const OasisMemory: React.FC = () => {
             return next;
           });
           addXp(level.xp);
+          triggerFact();
         }
       } else {
         setStreak(0);
@@ -665,6 +668,7 @@ export const OasisMemory: React.FC = () => {
           </div>
         </div>
       )}
+      {factModal}
     </div>
   );
 };
