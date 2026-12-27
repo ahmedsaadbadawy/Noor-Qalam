@@ -1,3 +1,5 @@
+import { DeckState, popRandomDeckId } from '../utils/factDeck';
+
 export type IslamicFactCategory = 'pillar' | 'caliph' | 'dhikr' | 'name';
 
 export interface IslamicFact {
@@ -1118,19 +1120,12 @@ export const ISLAMIC_FACTS: IslamicFact[] = [
   },
 ];
 
-const FACT_CURSOR_KEY = 'noor_islamic_fact_idx_v1';
+const FACT_SESSION_DECK_KEY = 'noor_islamic_fact_session_deck_v2';
+const factDeckMemory: DeckState = { remaining: [], lastId: null };
+const FACT_BY_ID = new Map<string, IslamicFact>(ISLAMIC_FACTS.map((f) => [f.id, f]));
+const ALL_FACT_IDS = ISLAMIC_FACTS.map((f) => f.id);
 
 export function getNextIslamicFact(): IslamicFact {
-  let idx = 0;
-  try {
-    const raw = localStorage.getItem(FACT_CURSOR_KEY);
-    if (raw) {
-      const parsed = parseInt(raw, 10);
-      if (!Number.isNaN(parsed) && parsed >= 0) idx = parsed;
-    }
-    localStorage.setItem(FACT_CURSOR_KEY, String((idx + 1) % ISLAMIC_FACTS.length));
-  } catch {
-    // ignore
-  }
-  return ISLAMIC_FACTS[idx % ISLAMIC_FACTS.length];
+  const pickedId = popRandomDeckId(ALL_FACT_IDS, FACT_SESSION_DECK_KEY, factDeckMemory);
+  return FACT_BY_ID.get(pickedId) ?? ISLAMIC_FACTS[0];
 }

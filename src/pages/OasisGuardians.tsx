@@ -1,9 +1,10 @@
-import React, { useMemo, useState, useCallback, useEffect } from 'react';
+import React, { useMemo, useState, useCallback, useEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
 import { Icon } from '../components/Icon';
 import { MobileMenuDropdown } from '../components/MobileMenuDropdown';
 import { OasisTileIcon } from '../components/OasisTileIcon';
 import { playSound } from '../utils/sound';
+import { DeckState, popRandomDeckId } from '../utils/factDeck';
 import {
   OG_GRID_SIZE,
   OG_INITIAL_DINARS,
@@ -655,7 +656,7 @@ export const OasisGuardians: React.FC = () => {
   const [morale, setMorale] = useState(OG_INITIAL_MORALE);
   const [bonusPower, setBonusPower] = useState(0);
   const [alliance, setAlliance] = useState<OGAllianceState | null>(null);
-  const [encounterIdx, setEncounterIdx] = useState(0);
+  const encDeckMemRef = useRef<DeckState>({ remaining: [], lastId: null });
   const [wonMaps, setWonMaps] = useState<string[]>(loadWonMaps);
   const [lastXpAward, setLastXpAward] = useState(0);
 
@@ -702,7 +703,6 @@ export const OasisGuardians: React.FC = () => {
       setMorale(OG_INITIAL_MORALE);
       setBonusPower(0);
       setAlliance(null);
-      setEncounterIdx(0);
       setLastXpAward(0);
       setResult(null);
       setBattleModal(null);
@@ -879,8 +879,9 @@ export const OasisGuardians: React.FC = () => {
 
   const openSurpriseEncounter = (cell: OGCell) => {
     const pool = OG_MAPS[mapIndex].encPool;
-    const enc = ENCOUNTERS[pool[encounterIdx % pool.length]];
-    setEncounterIdx((prev) => prev + 1);
+    const poolIds = pool.map((idx) => ENCOUNTERS[idx]?.id).filter((id): id is string => Boolean(id));
+    const chosenId = popRandomDeckId(poolIds, `og_enc_session_deck_${mapIndex}_v1`, encDeckMemRef.current);
+    const enc = ENCOUNTERS.find((e) => e.id === chosenId) ?? ENCOUNTERS[pool[0]];
     playSound('chime');
     setEncounterModal({
       img: enc.img,
@@ -1398,7 +1399,9 @@ export const OasisGuardians: React.FC = () => {
         playSound('error');
         setResult('lose');
       } else if (nextTurn >= 2 && Math.random() < 0.38) {
-        const randEnc = Math.random() < 0.5 ? ENCOUNTERS[0] : ENCOUNTERS[1];
+        const turnIds = ENCOUNTERS.map((e) => e.id);
+        const chosenId = popRandomDeckId(turnIds, 'og_turn_enc_session_deck_v1', encDeckMemRef.current);
+        const randEnc = ENCOUNTERS.find((e) => e.id === chosenId) ?? ENCOUNTERS[0];
         playSound('chime');
         setEncounterModal({
           img: randEnc.img,

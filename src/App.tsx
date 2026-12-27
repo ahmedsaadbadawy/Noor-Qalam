@@ -33,6 +33,8 @@ import { PearlDiver } from './pages/PearlDiver';
 import { KhilafaChronicle } from './pages/KhilafaChronicle';
 import { ScrollGuardian } from './pages/ScrollGuardian';
 import { OasisGuardians } from './pages/OasisGuardians';
+import { CaravanCommander } from './pages/CaravanCommander';
+import { AstralVoyager } from './pages/AstralVoyager';
 
 const AppRouter: React.FC = () => {
   const { route } = useApp();
@@ -90,6 +92,10 @@ const AppRouter: React.FC = () => {
       return <ScrollGuardian />;
     case '/oasis-guardians':
       return <OasisGuardians />;
+    case '/caravan-commander':
+      return <CaravanCommander />;
+    case '/astral-voyager':
+      return <AstralVoyager />;
     case '/':
     default:
       return <PortalHub />;

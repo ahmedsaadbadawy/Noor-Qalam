@@ -31,7 +31,9 @@ export type RoutePath =
   | '/pearl-diver'
   | '/khilafa'
   | '/scroll-guardian'
-  | '/oasis-guardians';
+  | '/oasis-guardians'
+  | '/caravan-commander'
+  | '/astral-voyager';
 
 export interface AlMizanProgress {
   score: number;
@@ -145,6 +147,8 @@ const VALID_ROUTES = new Set<string>([
   '/khilafa',
   '/scroll-guardian',
   '/oasis-guardians',
+  '/caravan-commander',
+  '/astral-voyager',
 ]);
 
 const DEFAULT_NOOR_WORDS_STARS: Record<number, number> = {

@@ -36,18 +36,18 @@ export function markTaken<T extends { taken?: boolean }>(item: T): T {
 }
 
 export const RAHMANI_BALANCE = {
-  moveWaterCost: 3,
-  moveStaminaCost: 3,
+  moveWaterCost: 2,
+  moveStaminaCost: 2,
   owMoveWaterCost: 2,
   owMoveStaminaCost: 2,
   sailDrainIntervalFrames: 14,
-  sailWaterDrain: 3,
-  sailStaminaDrain: 3,
+  sailWaterDrain: 2,
+  sailStaminaDrain: 2,
   owSailDrainIntervalFrames: 28,
   owSailWaterDrain: 2,
   owSailStaminaDrain: 2,
   anchorStaminaGain: 12,
-  anchorWaterCost: 3,
+  anchorWaterCost: 2,
   reefHullDamage: 26,
   stormHullDamage: 25,
   stormDetourWater: 28,

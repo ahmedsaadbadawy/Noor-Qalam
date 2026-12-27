@@ -4,6 +4,7 @@ import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
 import { useIslamicFactPopup } from '../components/IslamicFactPopup';
 import { MobileMenuDropdown } from '../components/MobileMenuDropdown';
+import { SkimmerHazard, SkimmerHazardKind, getSkimmerHazardPosition } from '../utils/sandSkimmerRules';
 
 const CW = 960;
 const CH = 540;
@@ -95,14 +96,7 @@ interface CrateDef {
   y: number;
 }
 
-interface HazardDef {
-  x: number;
-  y: number;
-  r: number;
-  range: number;
-  speed: number;
-  kind?: 'boulder' | 'spike';
-}
+type HazardDef = SkimmerHazard & { kind?: SkimmerHazardKind };
 
 interface LevelDef {
   id: number;
@@ -157,8 +151,9 @@ const SKIMMER_LEVELS: LevelDef[] = [
     [{ x: 540, y: FLOOR_Y - 26 }, { x: 1190, y: FLOOR_Y - 26 }],
     [
       { x: 430, y: FLOOR_Y - 20, r: 19, range: 0, speed: 0, kind: 'spike' },
+      { x: 560, y: 290, r: 21, range: 70, speed: 2.0, kind: 'whirl', yAmp: 22 },
       { x: 760, y: FLOOR_Y - 22, r: 22, range: 95, speed: 2.0 },
-      { x: 1060, y: FLOOR_Y - 20, r: 20, range: 0, speed: 0, kind: 'spike' },
+      { x: 1070, y: 369, r: 16, range: 0, speed: 0, kind: 'crest' },
       { x: 1320, y: FLOOR_Y - 22, r: 21, range: 85, speed: 2.1 },
     ]
   ),
@@ -173,9 +168,10 @@ const SKIMMER_LEVELS: LevelDef[] = [
     [{ x: 460, y: FLOOR_Y - 26 }, { x: 760, y: FLOOR_Y - 26 }, { x: 1040, y: FLOOR_Y - 26 }],
     [
       { x: 360, y: FLOOR_Y - 20, r: 19, range: 0, speed: 0, kind: 'spike' },
+      { x: 630, y: 304, r: 16, range: 0, speed: 0, kind: 'crest' },
       { x: 650, y: FLOOR_Y - 22, r: 22, range: 110, speed: 2.3 },
-      { x: 900, y: FLOOR_Y - 20, r: 20, range: 0, speed: 0, kind: 'spike' },
-      { x: 1180, y: FLOOR_Y - 22, r: 22, range: 95, speed: 2.4 },
+      { x: 920, y: 255, r: 22, range: 80, speed: 2.3, kind: 'whirl', yAmp: 26 },
+      { x: 1225, y: 284, r: 16, range: 0, speed: 0, kind: 'crest' },
       { x: 1390, y: FLOOR_Y - 20, r: 20, range: 0, speed: 0, kind: 'spike' },
     ]
   ),
@@ -190,10 +186,11 @@ const SKIMMER_LEVELS: LevelDef[] = [
     [{ x: 500, y: FLOOR_Y - 26 }, { x: 980, y: FLOOR_Y - 26 }],
     [
       { x: 400, y: FLOOR_Y - 20, r: 20, range: 0, speed: 0, kind: 'spike' },
+      { x: 495, y: 285, r: 22, range: 75, speed: 2.4, kind: 'whirl', yAmp: 28 },
       { x: 640, y: FLOOR_Y - 22, r: 22, range: 115, speed: 2.5 },
-      { x: 860, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
-      { x: 1100, y: FLOOR_Y - 22, r: 22, range: 105, speed: 2.6 },
-      { x: 1320, y: FLOOR_Y - 20, r: 20, range: 0, speed: 0, kind: 'spike' },
+      { x: 975, y: 234, r: 17, range: 0, speed: 0, kind: 'crest' },
+      { x: 1130, y: 225, r: 22, range: 85, speed: 2.5, kind: 'whirl', yAmp: 24 },
+      { x: 1300, y: 329, r: 16, range: 0, speed: 0, kind: 'crest' },
       { x: 1520, y: FLOOR_Y - 22, r: 21, range: 80, speed: 2.5 },
     ]
   ),
@@ -209,10 +206,11 @@ const SKIMMER_LEVELS: LevelDef[] = [
     [{ x: 420, y: FLOOR_Y - 26 }, { x: 700, y: FLOOR_Y - 26 }, { x: 980, y: FLOOR_Y - 26 }, { x: 1290, y: FLOOR_Y - 26 }],
     [
       { x: 350, y: FLOOR_Y - 20, r: 20, range: 0, speed: 0, kind: 'spike' },
-      { x: 600, y: FLOOR_Y - 22, r: 22, range: 110, speed: 2.6 },
-      { x: 830, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 572, y: 319, r: 16, range: 0, speed: 0, kind: 'crest' },
+      { x: 700, y: 255, r: 22, range: 85, speed: 2.6, kind: 'whirl', yAmp: 28 },
       { x: 1090, y: FLOOR_Y - 22, r: 22, range: 110, speed: 2.7 },
-      { x: 1360, y: FLOOR_Y - 20, r: 20, range: 0, speed: 0, kind: 'spike' },
+      { x: 1158, y: 314, r: 16, range: 0, speed: 0, kind: 'crest' },
+      { x: 1320, y: 270, r: 22, range: 80, speed: 2.7, kind: 'whirl', yAmp: 26 },
       { x: 1560, y: FLOOR_Y - 22, r: 22, range: 80, speed: 2.7 },
     ]
   ),
@@ -228,10 +226,11 @@ const SKIMMER_LEVELS: LevelDef[] = [
     [{ x: 480, y: FLOOR_Y - 26 }, { x: 760, y: FLOOR_Y - 26 }, { x: 1090, y: FLOOR_Y - 26 }],
     [
       { x: 340, y: FLOOR_Y - 20, r: 20, range: 0, speed: 0, kind: 'spike' },
-      { x: 540, y: FLOOR_Y - 22, r: 23, range: 115, speed: 2.8 },
-      { x: 700, y: FLOOR_Y - 20, r: 20, range: 0, speed: 0, kind: 'spike' },
+      { x: 495, y: 285, r: 23, range: 85, speed: 2.7, kind: 'whirl', yAmp: 30 },
+      { x: 665, y: 304, r: 17, range: 0, speed: 0, kind: 'crest' },
       { x: 980, y: FLOOR_Y - 22, r: 23, range: 125, speed: 2.9 },
-      { x: 1220, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 1060, y: 245, r: 23, range: 90, speed: 2.8, kind: 'whirl', yAmp: 32 },
+      { x: 1250, y: 279, r: 17, range: 0, speed: 0, kind: 'crest' },
       { x: 1410, y: FLOOR_Y - 22, r: 22, range: 95, speed: 2.8 },
       { x: 1560, y: FLOOR_Y - 20, r: 20, range: 0, speed: 0, kind: 'spike' },
     ]
@@ -249,10 +248,10 @@ const SKIMMER_LEVELS: LevelDef[] = [
     [{ x: 430, y: FLOOR_Y - 26 }, { x: 920, y: FLOOR_Y - 26 }, { x: 1270, y: FLOOR_Y - 26 }],
     [
       { x: 330, y: FLOOR_Y - 20, r: 20, range: 0, speed: 0, kind: 'spike' },
-      { x: 610, y: FLOOR_Y - 22, r: 23, range: 125, speed: 2.9 },
-      { x: 820, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
-      { x: 1130, y: FLOOR_Y - 22, r: 23, range: 120, speed: 3.0 },
-      { x: 1350, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 590, y: 279, r: 17, range: 0, speed: 0, kind: 'crest' },
+      { x: 710, y: 225, r: 23, range: 90, speed: 2.9, kind: 'whirl', yAmp: 30 },
+      { x: 1140, y: 299, r: 17, range: 0, speed: 0, kind: 'crest' },
+      { x: 1275, y: 235, r: 23, range: 95, speed: 3.0, kind: 'whirl', yAmp: 32 },
       { x: 1520, y: FLOOR_Y - 22, r: 23, range: 100, speed: 3.0 },
       { x: 1670, y: FLOOR_Y - 20, r: 20, range: 0, speed: 0, kind: 'spike' },
     ]
@@ -269,10 +268,11 @@ const SKIMMER_LEVELS: LevelDef[] = [
     [{ x: 460, y: FLOOR_Y - 26 }, { x: 720, y: FLOOR_Y - 26 }, { x: 990, y: FLOOR_Y - 26 }, { x: 1290, y: FLOOR_Y - 26 }, { x: 1600, y: FLOOR_Y - 26 }],
     [
       { x: 360, y: FLOOR_Y - 20, r: 20, range: 0, speed: 0, kind: 'spike' },
-      { x: 610, y: FLOOR_Y - 22, r: 23, range: 130, speed: 3.0 },
-      { x: 860, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 470, y: 280, r: 23, range: 85, speed: 3.0, kind: 'whirl', yAmp: 34 },
+      { x: 885, y: 359, r: 17, range: 0, speed: 0, kind: 'crest' },
+      { x: 1010, y: 235, r: 24, range: 95, speed: 3.1, kind: 'whirl', yAmp: 30 },
       { x: 1160, y: FLOOR_Y - 22, r: 23, range: 130, speed: 3.1 },
-      { x: 1420, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 1445, y: 334, r: 17, range: 0, speed: 0, kind: 'crest' },
       { x: 1580, y: FLOOR_Y - 22, r: 23, range: 105, speed: 3.1 },
       { x: 1740, y: FLOOR_Y - 20, r: 20, range: 0, speed: 0, kind: 'spike' },
     ]
@@ -290,11 +290,12 @@ const SKIMMER_LEVELS: LevelDef[] = [
     [{ x: 450, y: FLOOR_Y - 26 }, { x: 720, y: FLOOR_Y - 26 }, { x: 1020, y: FLOOR_Y - 26 }, { x: 1300, y: FLOOR_Y - 26 }],
     [
       { x: 340, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
-      { x: 570, y: FLOOR_Y - 22, r: 24, range: 130, speed: 3.1 },
-      { x: 800, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 602, y: 279, r: 17, range: 0, speed: 0, kind: 'crest' },
+      { x: 720, y: 215, r: 24, range: 95, speed: 3.1, kind: 'whirl', yAmp: 34 },
       { x: 960, y: FLOOR_Y - 22, r: 24, range: 135, speed: 3.2 },
-      { x: 1180, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
-      { x: 1450, y: FLOOR_Y - 22, r: 24, range: 120, speed: 3.2 },
+      { x: 1180, y: 309, r: 17, range: 0, speed: 0, kind: 'crest' },
+      { x: 1310, y: 220, r: 24, range: 100, speed: 3.2, kind: 'whirl', yAmp: 34 },
+      { x: 1467, y: 249, r: 17, range: 0, speed: 0, kind: 'crest' },
       { x: 1640, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
       { x: 1780, y: FLOOR_Y - 22, r: 22, range: 85, speed: 3.0 },
     ]
@@ -311,10 +312,11 @@ const SKIMMER_LEVELS: LevelDef[] = [
     [{ x: 460, y: FLOOR_Y - 26 }, { x: 770, y: FLOOR_Y - 26 }, { x: 1070, y: FLOOR_Y - 26 }, { x: 1370, y: FLOOR_Y - 26 }],
     [
       { x: 350, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
-      { x: 610, y: FLOOR_Y - 23, r: 24, range: 135, speed: 3.2 },
-      { x: 860, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 480, y: 275, r: 24, range: 90, speed: 3.2, kind: 'whirl', yAmp: 34 },
+      { x: 940, y: 234, r: 17, range: 0, speed: 0, kind: 'crest' },
       { x: 1030, y: FLOOR_Y - 23, r: 24, range: 140, speed: 3.3 },
-      { x: 1260, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 1120, y: 225, r: 24, range: 105, speed: 3.3, kind: 'whirl', yAmp: 36 },
+      { x: 1550, y: 259, r: 17, range: 0, speed: 0, kind: 'crest' },
       { x: 1510, y: FLOOR_Y - 23, r: 24, range: 130, speed: 3.2 },
       { x: 1710, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
     ]
@@ -332,11 +334,12 @@ const SKIMMER_LEVELS: LevelDef[] = [
     [{ x: 430, y: FLOOR_Y - 26 }, { x: 920, y: FLOOR_Y - 26 }, { x: 1240, y: FLOOR_Y - 26 }, { x: 1550, y: FLOOR_Y - 26 }],
     [
       { x: 330, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
-      { x: 620, y: FLOOR_Y - 23, r: 24, range: 135, speed: 3.3 },
-      { x: 850, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 582, y: 274, r: 17, range: 0, speed: 0, kind: 'crest' },
+      { x: 710, y: 240, r: 24, range: 95, speed: 3.3, kind: 'whirl', yAmp: 36 },
       { x: 1140, y: FLOOR_Y - 23, r: 25, range: 140, speed: 3.4 },
-      { x: 1360, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
-      { x: 1600, y: FLOOR_Y - 23, r: 24, range: 130, speed: 3.3 },
+      { x: 1265, y: 215, r: 24, range: 105, speed: 3.4, kind: 'whirl', yAmp: 34 },
+      { x: 1418, y: 319, r: 17, range: 0, speed: 0, kind: 'crest' },
+      { x: 1712, y: 254, r: 17, range: 0, speed: 0, kind: 'crest' },
       { x: 1800, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
     ]
   ),
@@ -353,12 +356,13 @@ const SKIMMER_LEVELS: LevelDef[] = [
     [{ x: 420, y: FLOOR_Y - 26 }, { x: 700, y: FLOOR_Y - 26 }, { x: 960, y: FLOOR_Y - 26 }, { x: 1260, y: FLOOR_Y - 26 }, { x: 1570, y: FLOOR_Y - 26 }],
     [
       { x: 320, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
-      { x: 560, y: FLOOR_Y - 24, r: 25, range: 140, speed: 3.4 },
-      { x: 790, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 455, y: 265, r: 24, range: 95, speed: 3.4, kind: 'whirl', yAmp: 38 },
+      { x: 858, y: 222, r: 17, range: 0, speed: 0, kind: 'crest' },
       { x: 990, y: FLOOR_Y - 24, r: 25, range: 140, speed: 3.5 },
-      { x: 1200, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 1080, y: 210, r: 25, range: 110, speed: 3.4, kind: 'whirl', yAmp: 36 },
       { x: 1430, y: FLOOR_Y - 24, r: 25, range: 140, speed: 3.4 },
-      { x: 1650, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 1560, y: 235, r: 24, range: 95, speed: 3.4, kind: 'whirl', yAmp: 34 },
+      { x: 1728, y: 329, r: 17, range: 0, speed: 0, kind: 'crest' },
       { x: 1790, y: FLOOR_Y - 22, r: 23, range: 95, speed: 3.3 },
     ]
   ),
@@ -375,12 +379,14 @@ const SKIMMER_LEVELS: LevelDef[] = [
     [{ x: 440, y: FLOOR_Y - 26 }, { x: 720, y: FLOOR_Y - 26 }, { x: 1000, y: FLOOR_Y - 26 }, { x: 1300, y: FLOOR_Y - 26 }, { x: 1610, y: FLOOR_Y - 26 }],
     [
       { x: 340, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
-      { x: 590, y: FLOOR_Y - 24, r: 25, range: 145, speed: 3.5 },
-      { x: 820, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 480, y: 250, r: 25, range: 100, speed: 3.5, kind: 'whirl', yAmp: 38 },
+      { x: 602, y: 279, r: 17, range: 0, speed: 0, kind: 'crest' },
+      { x: 887, y: 214, r: 17, range: 0, speed: 0, kind: 'crest' },
       { x: 1060, y: FLOOR_Y - 24, r: 25, range: 145, speed: 3.6 },
-      { x: 1310, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
-      { x: 1520, y: FLOOR_Y - 24, r: 25, range: 145, speed: 3.5 },
-      { x: 1720, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 1210, y: 200, r: 25, range: 110, speed: 3.5, kind: 'whirl', yAmp: 38 },
+      { x: 1492, y: 219, r: 17, range: 0, speed: 0, kind: 'crest' },
+      { x: 1630, y: 225, r: 25, range: 105, speed: 3.5, kind: 'whirl', yAmp: 36 },
+      { x: 1802, y: 309, r: 17, range: 0, speed: 0, kind: 'crest' },
       { x: 1880, y: FLOOR_Y - 23, r: 24, range: 105, speed: 3.4 },
     ]
   ),
@@ -413,13 +419,17 @@ const OW_GEMS = Array.from({ length: 18 }, (_, i) => ({
 }));
 
 const OW_CRATES: CrateDef[] = [500, 810, 1490, 1890, 2660, 3080].map((x) => ({ x, y: FLOOR_Y - 26 }));
-const OW_HAZARDS: HazardDef[] = [720, 1180, 1620, 2120, 2740, 3260].map((x, i) => ({
-  x,
-  y: FLOOR_Y - 22,
-  r: 22,
-  range: 100 + (i % 2) * 35,
-  speed: 2.1 + (i % 3) * 0.4,
-}));
+const OW_HAZARDS: HazardDef[] = [
+  { x: 650, y: 304, r: 16, range: 0, speed: 0, kind: 'crest' },
+  { x: 760, y: FLOOR_Y - 22, r: 22, range: 110, speed: 2.2 },
+  { x: 1180, y: 265, r: 23, range: 95, speed: 2.4, kind: 'whirl', yAmp: 30 },
+  { x: 1450, y: FLOOR_Y - 20, r: 20, range: 0, speed: 0, kind: 'spike' },
+  { x: 1735, y: 264, r: 17, range: 0, speed: 0, kind: 'crest' },
+  { x: 2120, y: 250, r: 24, range: 105, speed: 2.7, kind: 'whirl', yAmp: 34 },
+  { x: 2740, y: FLOOR_Y - 22, r: 23, range: 120, speed: 2.9 },
+  { x: 2935, y: 274, r: 17, range: 0, speed: 0, kind: 'crest' },
+  { x: 3260, y: 240, r: 24, range: 105, speed: 3.0, kind: 'whirl', yAmp: 32 },
+];
 
 interface SkimmerProgress {
   stars: Record<number, number>;
@@ -789,19 +799,19 @@ export const SandSkimmer: React.FC = () => {
           }
         });
 
-        // Rolling stone boulders & static obsidian spike outcrops
+        // Ground boulders/spikes, platform crystal crests, and aerial wind-whirlwind orbs
         hazards.forEach((h) => {
-          const isSpike = h.kind === 'spike';
-          const hx = isSpike ? h.x : h.x + Math.sin(s.time * h.speed) * h.range;
-          if (Math.hypot(s.px - hx, s.py - h.y) < h.r + (isSpike ? 14 : 18)) {
-            if (!isSpike && s.dashTimer > 0) {
-              s.score += 100;
+          const { x: hx, y: hy, dashBreakable, kind } = getSkimmerHazardPosition(h, s.time);
+          const hitRadius = h.r + (kind === 'spike' || kind === 'crest' ? 13 : 18);
+          if (Math.hypot(s.px - hx, s.py - hy) < hitRadius) {
+            if (dashBreakable && s.dashTimer > 0) {
+              s.score += kind === 'whirl' ? 120 : 100;
               s.shake = 4;
-              spawnBurst(hx, h.y, '#fca5a5', 10);
+              spawnBurst(hx, hy, kind === 'whirl' ? '#2dd4bf' : '#fca5a5', 10);
             } else if (s.invuln <= 0) {
               s.hp -= 1;
               s.invuln = 1.25;
-              s.vy = -360;
+              s.vy = s.py < hy ? -380 : 210;
               s.vx = (s.px < hx ? -1 : 1) * 290;
               s.shake = 8;
               playSound('hit');
@@ -1019,33 +1029,63 @@ export const SandSkimmer: React.FC = () => {
         ctx.restore();
       });
 
-      // Rolling stone boulders & obsidian spike hazards
+      // Ground boulders/spikes, elevated platform crystal crests, and aerial wind-whirl orbs
       hazards.forEach((h) => {
-        if (h.kind === 'spike') {
+        const { x: hx, y: hy, kind } = getSkimmerHazardPosition(h, s.time);
+        if (kind === 'spike' || kind === 'crest') {
           ctx.save();
-          ctx.translate(h.x, FLOOR_Y);
+          ctx.translate(hx, kind === 'crest' ? hy + 16 : FLOOR_Y);
           const spikeGrad = ctx.createLinearGradient(0, -44, 0, 0);
-          spikeGrad.addColorStop(0, '#f43f5e');
-          spikeGrad.addColorStop(0.35, '#9f1239');
+          spikeGrad.addColorStop(0, kind === 'crest' ? '#fb923c' : '#f43f5e');
+          spikeGrad.addColorStop(0.35, kind === 'crest' ? '#be123c' : '#9f1239');
           spikeGrad.addColorStop(1, '#1e293b');
           ctx.fillStyle = spikeGrad;
-          ctx.strokeStyle = '#fecdd3';
+          ctx.strokeStyle = kind === 'crest' ? '#fed7aa' : '#fecdd3';
           ctx.lineWidth = 1.6;
-          [-16, 0, 16].forEach((ox, idx) => {
-            const sh = idx === 1 ? 42 : 30;
+          const offsets = kind === 'crest' ? [-13, 0, 13] : [-16, 0, 16];
+          offsets.forEach((ox, idx) => {
+            const sh = kind === 'crest' ? (idx === 1 ? 34 : 24) : (idx === 1 ? 42 : 30);
             ctx.beginPath();
-            ctx.moveTo(ox - 10, 0);
+            ctx.moveTo(ox - 9, 0);
             ctx.lineTo(ox, -sh);
-            ctx.lineTo(ox + 10, 0);
+            ctx.lineTo(ox + 9, 0);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
           });
           ctx.restore();
-        } else {
-          const hx = h.x + Math.sin(s.time * h.speed) * h.range;
+        } else if (kind === 'whirl') {
           ctx.save();
-          ctx.translate(hx, h.y);
+          ctx.translate(hx, hy);
+          const wg = ctx.createRadialGradient(0, 0, 4, 0, 0, h.r + 12);
+          wg.addColorStop(0, 'rgba(251,146,60,0.85)');
+          wg.addColorStop(0.55, 'rgba(244,63,94,0.45)');
+          wg.addColorStop(1, 'rgba(244,63,94,0)');
+          ctx.fillStyle = wg;
+          ctx.beginPath();
+          ctx.arc(0, 0, h.r + 12, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.rotate(s.time * 5.2);
+          ctx.strokeStyle = '#fde68a';
+          ctx.lineWidth = 2.6;
+          for (let arm = 0; arm < 3; arm++) {
+            const a0 = (arm * Math.PI * 2) / 3;
+            ctx.beginPath();
+            ctx.arc(0, 0, h.r - 3, a0, a0 + 1.35);
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#881337';
+          ctx.strokeStyle = '#fda4af';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, h.r * 0.56, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        } else {
+          ctx.save();
+          ctx.translate(hx, hy);
           ctx.rotate(hx * 0.055);
           ctx.fillStyle = '#334155';
           ctx.strokeStyle = '#f87171';
