@@ -11,6 +11,10 @@ import {
   RAHMANI_BALANCE,
   computePatrolSpeedMultiplier,
   checkVoyageDepletion,
+  getObstacleKindForChapter,
+  getChapterSeaPalette,
+  applyChapterFormation,
+  RahmaniObstacleKind,
   LoseReason,
 } from '../utils/rahmaniRules';
 import {
@@ -320,6 +324,118 @@ function drawCoralReef(ctx: CanvasRenderingContext2D, x: number, y: number, r: n
   ctx.restore();
 }
 
+function drawObstacleByKind(
+  ctx: CanvasRenderingContext2D,
+  kind: RahmaniObstacleKind,
+  x: number,
+  y: number,
+  r: number,
+  frame: number
+) {
+  if (kind === 'coral') {
+    drawCoralReef(ctx, x, y, r, frame);
+    return;
+  }
+  ctx.save();
+  ctx.translate(x, y);
+
+  if (kind === 'seastack') {
+    // Jagged basalt sea stack spires with white foam ring
+    ctx.strokeStyle = `rgba(226, 232, 240, ${0.35 + 0.14 * Math.sin(frame * 0.08 + x)})`;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.ellipse(0, 6, r + 5, r * 0.72, 0, 0, Math.PI * 2); ctx.stroke();
+
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.85, r * 0.42);
+    ctx.lineTo(-r * 0.55, -r * 0.65);
+    ctx.lineTo(-r * 0.05, -r * 0.35);
+    ctx.lineTo(r * 0.25, -r * 0.9);
+    ctx.lineTo(r * 0.82, r * 0.32);
+    ctx.lineTo(r * 0.3, r * 0.68);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Sunlit ridge highlight
+    ctx.fillStyle = 'rgba(226, 232, 240, 0.22)';
+    ctx.beginPath();
+    ctx.moveTo(r * 0.25, -r * 0.9);
+    ctx.lineTo(r * 0.52, r * 0.22);
+    ctx.lineTo(r * 0.05, -r * 0.22);
+    ctx.closePath();
+    ctx.fill();
+  } else if (kind === 'wreck') {
+    // Floating shipwreck timber barrier & broken mast
+    ctx.rotate(Math.sin(frame * 0.03 + x) * 0.08);
+    ctx.fillStyle = 'rgba(2, 18, 28, 0.35)';
+    ctx.beginPath(); ctx.ellipse(0, 8, r * 0.95, r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#5c3a21';
+    ctx.strokeStyle = '#d6b08c';
+    ctx.lineWidth = 1.5;
+    [-0.25, 0.12].forEach((oy, idx) => {
+      ctx.save();
+      ctx.rotate(idx === 0 ? -0.32 : 0.26);
+      ctx.beginPath();
+      ctx.roundRect(-r * 0.85, oy * r - 7, r * 1.7, 13, 3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    });
+    // Broken mast & tattered rag
+    ctx.strokeStyle = '#3b200e';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(-4, 4); ctx.lineTo(8, -r * 0.72); ctx.stroke();
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath(); ctx.moveTo(8, -r * 0.72); ctx.lineTo(r * 0.58, -r * 0.4); ctx.lineTo(4, -r * 0.3); ctx.closePath(); ctx.fill();
+  } else if (kind === 'whirlpool') {
+    // Swirling ocean vortex current
+    const vg = ctx.createRadialGradient(0, 0, 4, 0, 0, r * 1.05);
+    vg.addColorStop(0, 'rgba(3, 12, 24, 0.92)');
+    vg.addColorStop(0.55, 'rgba(14, 116, 144, 0.55)');
+    vg.addColorStop(1, 'rgba(45, 212, 191, 0)');
+    ctx.fillStyle = vg;
+    ctx.beginPath(); ctx.arc(0, 0, r * 1.05, 0, Math.PI * 2); ctx.fill();
+
+    ctx.rotate(-frame * 0.085);
+    for (let arm = 0; arm < 4; arm++) {
+      ctx.save();
+      ctx.rotate((arm * Math.PI) / 2);
+      ctx.strokeStyle = arm % 2 === 0 ? 'rgba(153, 246, 228, 0.82)' : 'rgba(56, 189, 248, 0.55)';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(r * 0.14, 0, r * 0.58, 0, Math.PI * 0.85);
+      ctx.stroke();
+      ctx.restore();
+    }
+  } else {
+    // Chained hazard buoys & wooden barrels
+    ctx.strokeStyle = 'rgba(252, 202, 102, 0.65)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+
+    for (let i = 0; i < 3; i++) {
+      const a = (i * Math.PI * 2) / 3 + frame * 0.015;
+      const bx = Math.cos(a) * r * 0.55;
+      const by = Math.sin(a) * r * 0.55;
+      ctx.fillStyle = i === 0 ? '#dc2626' : '#d97706';
+      ctx.strokeStyle = '#fef3c7';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(bx, by, Math.max(7, r * 0.28), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.arc(bx, by, 3, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  ctx.restore();
+}
+
 function drawStorm(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, frame: number) {
   ctx.save();
   ctx.translate(x, y);
@@ -406,12 +522,12 @@ export const Rahmani: React.FC = () => {
     camX: 0,
     camY: 0,
     undoPos: [] as Point[],
-    storms: RAHMANI_CHAPTERS[0].storms.map((s) => ({ ...s, cleared: false })),
+    storms: applyChapterFormation(RAHMANI_CHAPTERS[0].storms.map((s) => ({ ...s, cleared: false })), 0),
     owStorms: OW_STORMS.map((s) => ({ ...s, cleared: false })),
-    pirates: RAHMANI_CHAPTERS[0].pirates.map((p) => ({ ...p, cleared: false })),
-    reefs: RAHMANI_CHAPTERS[0].reefs.map((rf) => ({ ...rf, cleared: false })),
-    supplies: RAHMANI_CHAPTERS[0].supplies.map((sp) => ({ ...sp, used: false })),
-    treasures: RAHMANI_CHAPTERS[0].treasures.map((t) => ({ ...t, taken: false })),
+    pirates: applyChapterFormation(RAHMANI_CHAPTERS[0].pirates.map((p) => ({ ...p, cleared: false })), 0),
+    reefs: applyChapterFormation(RAHMANI_CHAPTERS[0].reefs.map((rf, i) => ({ ...rf, cleared: false, kind: getObstacleKindForChapter(0, i) })), 0),
+    supplies: applyChapterFormation(RAHMANI_CHAPTERS[0].supplies.map((sp) => ({ ...sp, used: false })), 0),
+    treasures: applyChapterFormation(RAHMANI_CHAPTERS[0].treasures.map((t) => ({ ...t, taken: false })), 0),
     owChests: OW_CHESTS.map((t) => ({ ...t, taken: false })),
     wake: [] as { x: number; y: number; r: number; life: number }[],
     popups: [] as { x: number; y: number; text: string; life: number }[],
@@ -562,11 +678,14 @@ export const Rahmani: React.FC = () => {
       simRef.current.camX = 0;
       simRef.current.camY = 0;
       simRef.current.undoPos = [];
-      simRef.current.storms = ch.storms.map((s) => ({ ...s, cleared: false }));
-      simRef.current.pirates = ch.pirates.map((p) => ({ ...p, cleared: false }));
-      simRef.current.reefs = ch.reefs.map((rf) => ({ ...rf, cleared: false }));
-      simRef.current.supplies = ch.supplies.map((sp) => ({ ...sp, used: false }));
-      simRef.current.treasures = ch.treasures.map((t) => ({ ...t, taken: false }));
+      simRef.current.storms = applyChapterFormation(ch.storms.map((s) => ({ ...s, cleared: false })), idx);
+      simRef.current.pirates = applyChapterFormation(ch.pirates.map((p) => ({ ...p, cleared: false })), idx);
+      simRef.current.reefs = applyChapterFormation(
+        ch.reefs.map((rf, i) => ({ ...rf, cleared: false, kind: getObstacleKindForChapter(idx, i) })),
+        idx
+      );
+      simRef.current.supplies = applyChapterFormation(ch.supplies.map((sp) => ({ ...sp, used: false })), idx);
+      simRef.current.treasures = applyChapterFormation(ch.treasures.map((t) => ({ ...t, taken: false })), idx);
       simRef.current.cooldown = 0;
       simRef.current.finished = false;
       setModal(openStory ? 'story' : null);
@@ -916,10 +1035,11 @@ export const Rahmani: React.FC = () => {
       const activeCamX = s.openWorld ? s.camX : chapterOffsetX;
       const activeCamY = s.openWorld ? s.camY : 0;
 
+      const seaPal = getChapterSeaPalette(s.openWorld ? 0 : s.chapterIdx);
       const seaGrad = ctx.createLinearGradient(0, 0, viewW, H);
-      seaGrad.addColorStop(0, '#072a3b');
-      seaGrad.addColorStop(0.5, '#0f4c63');
-      seaGrad.addColorStop(1, '#083042');
+      seaGrad.addColorStop(0, seaPal.top);
+      seaGrad.addColorStop(0.5, seaPal.mid);
+      seaGrad.addColorStop(1, seaPal.low);
       ctx.fillStyle = seaGrad;
       ctx.fillRect(0, 0, viewW, H);
 
@@ -946,37 +1066,38 @@ export const Rahmani: React.FC = () => {
       ctx.translate(-activeCamX, -activeCamY);
 
       if (!s.openWorld) {
+        const cShift = ((s.chapterIdx % 4) - 1.5) * 26;
         // Layered turquoise shoal glow around coastlines
-        ctx.fillStyle = 'rgba(45, 212, 191, 0.2)';
+        ctx.fillStyle = seaPal.shoal;
         ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(340, 0);
-        ctx.bezierCurveTo(395, 180, 320, 320, 380, 480); ctx.bezierCurveTo(410, 600, 360, 690, 390, H);
+        ctx.bezierCurveTo(395 + cShift, 180, 320 - cShift, 320, 380 + cShift * 0.5, 480); ctx.bezierCurveTo(410 - cShift, 600, 360 + cShift, 690, 390, H);
         ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
         ctx.beginPath(); ctx.moveTo(W, 0); ctx.lineTo(800, 0);
-        ctx.bezierCurveTo(760, 170, 830, 340, 780, 500); ctx.bezierCurveTo(750, 620, 840, 690, 790, H);
+        ctx.bezierCurveTo(760 + cShift, 170, 830 - cShift, 340, 780 + cShift * 0.5, 500); ctx.bezierCurveTo(750 - cShift, 620, 840 + cShift, 690, 790, H);
         ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
 
         // Warm sculpted sandstone coastlines
         const sandL = ctx.createLinearGradient(0, 0, 360, 0);
-        sandL.addColorStop(0, '#c8a368'); sandL.addColorStop(0.75, '#e8d09e'); sandL.addColorStop(1, '#f5e6c5');
+        sandL.addColorStop(0, seaPal.coastA); sandL.addColorStop(0.75, seaPal.coastB); sandL.addColorStop(1, seaPal.coastC);
         ctx.fillStyle = sandL;
         ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(310, 0);
-        ctx.bezierCurveTo(360, 180, 290, 320, 350, 480); ctx.bezierCurveTo(380, 600, 330, 690, 360, H);
+        ctx.bezierCurveTo(360 + cShift, 180, 290 - cShift, 320, 350 + cShift * 0.5, 480); ctx.bezierCurveTo(380 - cShift, 600, 330 + cShift, 690, 360, H);
         ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
         ctx.strokeStyle = '#9e7d45'; ctx.lineWidth = 4; ctx.stroke();
 
         const sandR = ctx.createLinearGradient(W, 0, 810, 0);
-        sandR.addColorStop(0, '#c8a368'); sandR.addColorStop(0.75, '#e8d09e'); sandR.addColorStop(1, '#f5e6c5');
+        sandR.addColorStop(0, seaPal.coastA); sandR.addColorStop(0.75, seaPal.coastB); sandR.addColorStop(1, seaPal.coastC);
         ctx.fillStyle = sandR;
         ctx.beginPath(); ctx.moveTo(W, 0); ctx.lineTo(830, 0);
-        ctx.bezierCurveTo(790, 170, 860, 340, 810, 500); ctx.bezierCurveTo(780, 620, 870, 690, 820, H);
+        ctx.bezierCurveTo(790 + cShift, 170, 860 - cShift, 340, 810 + cShift * 0.5, 500); ctx.bezierCurveTo(780 - cShift, 620, 870 + cShift, 690, 820, H);
         ctx.lineTo(W, H); ctx.closePath(); ctx.fill(); ctx.stroke();
 
         // Ornamental coastal palms & fort turrets (architecture/flora only)
         [[250, 190], [215, 420], [920, 260], [980, 540]].forEach(([px, py]) => {
           ctx.fillStyle = '#14532d';
-          ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(px, py + ((s.chapterIdx % 3) - 1) * 18, 10, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#166534';
-          ctx.beginPath(); ctx.arc(px + 9, py - 5, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(px + 9, py - 5 + ((s.chapterIdx % 3) - 1) * 18, 7, 0, Math.PI * 2); ctx.fill();
         });
       } else {
         // Soft sandy island halos under each historic Open World port
@@ -1027,7 +1148,11 @@ export const Rahmani: React.FC = () => {
         s.owChests.forEach((t) => { if (!t.taken) drawTreasureChest(ctx, t.x, t.y, s.frame); });
         s.owStorms.forEach((st) => { if (isObstacleActive(st)) drawStorm(ctx, st.x, st.y, st.r, s.frame); });
       } else {
-        s.reefs.forEach((rf) => { if (isObstacleActive(rf)) drawCoralReef(ctx, rf.x, rf.y, rf.r, s.frame); });
+        s.reefs.forEach((rf, i) => {
+          if (isObstacleActive(rf)) {
+            drawObstacleByKind(ctx, (rf as { kind?: RahmaniObstacleKind }).kind ?? getObstacleKindForChapter(s.chapterIdx, i), rf.x, rf.y, rf.r, s.frame);
+          }
+        });
         s.supplies.forEach((sp) => { if (isSupplyAvailable(sp)) drawLighthousePort(ctx, sp.x, sp.y, isAr ? sp.nameAr : sp.nameEn, s.frame, false); });
         drawLighthousePort(ctx, ch.goal.x, ch.goal.y, isAr ? 'الوجهة' : 'GOAL', s.frame, true);
         s.treasures.forEach((t) => { if (!t.taken) drawTreasureChest(ctx, t.x, t.y, s.frame); });

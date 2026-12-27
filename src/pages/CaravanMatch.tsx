@@ -528,11 +528,10 @@ function findMatches(board: Cell[][]): MatchGroup[] {
   return groups;
 }
 
-function hasValidMove(board: Cell[][]): boolean {
+function findValidMovePair(board: Cell[][]): [[number, number], [number, number]] | null {
   for (let r = 0; r < SIZE; r++) {
     for (let c = 0; c < SIZE; c++) {
       const cur = board[r][c];
-      if (cur.special === 'star') return true;
       const dirs: Array<[number, number]> = [
         [0, 1],
         [1, 0],
@@ -542,19 +541,26 @@ function hasValidMove(board: Cell[][]): boolean {
         const nc = c + dc;
         if (nr >= SIZE || nc >= SIZE) continue;
         const nxt = board[nr][nc];
-        if (nxt.special === 'star') return true;
-        if (cur.special !== 'none' && nxt.special !== 'none') return true;
-        // Swap temporarily
+        if (cur.special === 'star' || nxt.special === 'star') {
+          return [[r, c], [nr, nc]];
+        }
+        if (cur.special !== 'none' && nxt.special !== 'none') {
+          return [[r, c], [nr, nc]];
+        }
         board[r][c] = nxt;
         board[nr][nc] = cur;
         const ok = findMatches(board).length > 0;
         board[r][c] = cur;
         board[nr][nc] = nxt;
-        if (ok) return true;
+        if (ok) return [[r, c], [nr, nc]];
       }
     }
   }
-  return false;
+  return null;
+}
+
+function hasValidMove(board: Cell[][]): boolean {
+  return findValidMovePair(board) !== null;
 }
 
 function buildLightningPath(r1: number, c1: number, r2: number, c2: number): string {
@@ -625,8 +631,13 @@ export const CaravanMatch: React.FC = () => {
   const [status, setStatus] = useState<'playing' | 'won' | 'lost'>('playing');
   const [earnedStars, setEarnedStars] = useState<number>(0);
   const [showLevels, setShowLevels] = useState<boolean>(false);
+  const [activeTool, setActiveTool] = useState<'none' | 'hammer' | 'rowbeam'>('none');
+  const [hammerLeft, setHammerLeft] = useState<number>(2);
+  const [rowBeamLeft, setRowBeamLeft] = useState<number>(1);
+  const [hintPair, setHintPair] = useState<string[]>([]);
   const dragStartRef = useRef<[number, number] | null>(null);
   const bannerTimerRef = useRef<number>(0);
+  const hintTimerRef = useRef<number>(0);
 
   const saveProgress = useCallback((next: CaravanProgress) => {
     progressRef.current = next;
@@ -681,6 +692,11 @@ export const CaravanMatch: React.FC = () => {
       setStatus('playing');
       setEarnedStars(0);
       setShowLevels(false);
+      setActiveTool('none');
+      setHammerLeft(2);
+      setRowBeamLeft(1);
+      setHintPair([]);
+      window.clearTimeout(hintTimerRef.current);
       pushBanner(
         justUnlocked
           ? (isAr ? 'مبروك! انفتح وضع اللعب المفتوح — حركات لا نهائية!' : 'Unlocked! Open Play Mode — Unlimited Moves!')
@@ -710,6 +726,11 @@ export const CaravanMatch: React.FC = () => {
     setStatus('playing');
     setEarnedStars(0);
     setShowLevels(false);
+    setActiveTool('none');
+    setHammerLeft(2);
+    setRowBeamLeft(1);
+    setHintPair([]);
+    window.clearTimeout(hintTimerRef.current);
   }, []);
 
   const checkOutcome = useCallback(
@@ -1009,6 +1030,9 @@ export const CaravanMatch: React.FC = () => {
       if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return;
       setBusy(true);
       setSelected(null);
+      setHintPair([]);
+      setActiveTool('none');
+      window.clearTimeout(hintTimerRef.current);
 
       const copy: Cell[][] = board.map((row) => row.map((c) => ({ ...c, isNew: false })));
       const a = copy[r1][c1];
@@ -1207,8 +1231,85 @@ export const CaravanMatch: React.FC = () => {
     [busy, status, board, movesLeft, collected, score, isAr, resolveBoard, pushBanner, pushEffects, triggerShake]
   );
 
-  const handleCellClick = (r: number, c: number) => {
+  const handleCellClick = async (r: number, c: number) => {
     if (busy || status !== 'playing') return;
+
+    // Interactive Tool 1: Light Hammer (free single-gem shatter)
+    if (activeTool === 'hammer' && hammerLeft > 0) {
+      setBusy(true);
+      setSelected(null);
+      setHintPair([]);
+      setActiveTool('none');
+      setHammerLeft((prev) => Math.max(0, prev - 1));
+
+      const copy: Cell[][] = board.map((row) => row.map((cell) => ({ ...cell, isNew: false })));
+      const target = copy[r][c];
+      const nextColl = { ...collected };
+      nextColl[target.type] = (nextColl[target.type] || 0) + 1;
+      const fx: VfxEffect[] = [
+        { id: vfxCounter++, kind: 'nova', r, c },
+        { id: vfxCounter++, kind: 'spark', r, c, color: GEM_META[target.type].color },
+        { id: vfxCounter++, kind: 'flash', color: 'rgba(252,202,102,0.28)' },
+      ];
+      playSound('match');
+      triggerShake('soft');
+      pushBanner(isAr ? 'ضربة مطرقة النور!' : 'LIGHT HAMMER STRIKE!', 'line', 900);
+      pushEffects(fx, 560);
+
+      for (let rr = r; rr > 0; rr--) {
+        copy[rr][c] = copy[rr - 1][c];
+      }
+      copy[0][c] = { id: uidCounter++, type: randomGem(), special: 'none', isNew: true };
+
+      const nextScore = score + 85;
+      setBoard(copy);
+      setScore(nextScore);
+      setCollected(nextColl);
+      await new Promise((res) => window.setTimeout(res, 220));
+      await resolveBoard(copy, nextScore, nextColl, movesLeft, undefined, score, 1);
+      return;
+    }
+
+    // Interactive Tool 2: Row Beam (free full-row laser sweep)
+    if (activeTool === 'rowbeam' && rowBeamLeft > 0) {
+      setBusy(true);
+      setSelected(null);
+      setHintPair([]);
+      setActiveTool('none');
+      setRowBeamLeft((prev) => Math.max(0, prev - 1));
+
+      const copy: Cell[][] = board.map((row) => row.map((cell) => ({ ...cell, isNew: false })));
+      const nextColl = { ...collected };
+      const fx: VfxEffect[] = [
+        { id: vfxCounter++, kind: 'beam-h', r, color: '#38bdf8' },
+        { id: vfxCounter++, kind: 'flash', color: 'rgba(56,189,248,0.25)' },
+      ];
+      for (let cc = 0; cc < SIZE; cc++) {
+        const gType = copy[r][cc].type;
+        nextColl[gType] = (nextColl[gType] || 0) + 1;
+        fx.push({ id: vfxCounter++, kind: 'spark', r, c: cc, color: GEM_META[gType].color });
+      }
+      playSound('success');
+      triggerShake('hard');
+      pushBanner(isAr ? 'شعاع الصف المضيء!' : 'ROW BEAM BLAST!', 'star', 1050);
+      pushEffects(fx, 620);
+
+      for (let cc = 0; cc < SIZE; cc++) {
+        for (let rr = r; rr > 0; rr--) {
+          copy[rr][cc] = copy[rr - 1][cc];
+        }
+        copy[0][cc] = { id: uidCounter++, type: randomGem(), special: 'none', isNew: true };
+      }
+
+      const nextScore = score + SIZE * 55;
+      setBoard(copy);
+      setScore(nextScore);
+      setCollected(nextColl);
+      await new Promise((res) => window.setTimeout(res, 260));
+      await resolveBoard(copy, nextScore, nextColl, movesLeft, undefined, score, SIZE);
+      return;
+    }
+
     if (!selected) {
       playSound('click');
       setSelected([r, c]);
@@ -1228,11 +1329,12 @@ export const CaravanMatch: React.FC = () => {
   };
 
   const handlePointerDown = (r: number, c: number) => {
+    if (activeTool !== 'none') return;
     dragStartRef.current = [r, c];
   };
 
   const handlePointerEnter = (r: number, c: number) => {
-    if (!dragStartRef.current || busy || status !== 'playing') return;
+    if (activeTool !== 'none' || !dragStartRef.current || busy || status !== 'playing') return;
     const [sr, sc] = dragStartRef.current;
     if (Math.abs(sr - r) + Math.abs(sc - c) === 1) {
       dragStartRef.current = null;
@@ -1245,14 +1347,36 @@ export const CaravanMatch: React.FC = () => {
       dragStartRef.current = null;
     };
     window.addEventListener('pointerup', clearDrag);
-    return () => window.removeEventListener('pointerup', clearDrag);
+    return () => {
+      window.removeEventListener('pointerup', clearDrag);
+      window.clearTimeout(hintTimerRef.current);
+    };
   }, []);
+
+  const handleHint = () => {
+    if (busy || status !== 'playing') return;
+    setActiveTool('none');
+    const pair = findValidMovePair(board.map((row) => [...row]));
+    if (!pair) {
+      handleShuffle();
+      return;
+    }
+    playSound('chime');
+    const [[r1, c1], [r2, c2]] = pair;
+    setHintPair([`${r1},${c1}`, `${r2},${c2}`]);
+    pushBanner(isAr ? 'هذا أفضل تبديل متاح!' : 'Suggested swap highlighted!', 'info', 2200);
+    window.clearTimeout(hintTimerRef.current);
+    hintTimerRef.current = window.setTimeout(() => setHintPair([]), 3200);
+  };
 
   const handleShuffle = () => {
     if (busy || status !== 'playing') return;
     playSound('chime');
     setBoard(createInitialBoard());
     setSelected(null);
+    setHintPair([]);
+    setActiveTool('none');
+    window.clearTimeout(hintTimerRef.current);
     pushBanner(isAr ? 'تم خلط الكنوز' : 'Board Shuffled', 'info', 700);
   };
 
@@ -1542,55 +1666,81 @@ export const CaravanMatch: React.FC = () => {
           )}
         </div>
 
-        {/* 8×8 Board (forced LTR so explosion beams/lightning align with exact (r, c) cells!) */}
+        {/* 8×8 Ornate Gilded Jewel-Case Board (forced LTR so explosion beams/lightning align with exact (r, c) cells!) */}
         <div
           dir="ltr"
-          className={`w-full max-w-[504px] aspect-square p-2 sm:p-3 rounded-3xl bg-[#100a21]/85 border-2 border-[#fcca66]/50 shadow-[0_20px_60px_rgba(0,0,0,0.65)] backdrop-blur-sm touch-none relative overflow-hidden ${
+          className={`w-full max-w-[512px] p-[5px] rounded-[28px] bg-gradient-to-br from-[#fde047] via-[#b45309] to-[#f472b6] shadow-[0_24px_70px_rgba(0,0,0,0.72),0_0_32px_rgba(252,202,102,0.22)] relative ${
             shakeMode === 'hard' ? 'animate-cm-shake-hard' : shakeMode === 'soft' ? 'animate-cm-shake' : ''
           }`}
         >
-          {/* Decorative corner shimmer */}
-          <div
-            className="absolute inset-0 pointer-events-none opacity-25"
-            style={{
-              backgroundImage: 'radial-gradient(circle at 18% 15%, rgba(252,202,102,0.35), transparent 45%), radial-gradient(circle at 82% 85%, rgba(236,72,153,0.3), transparent 45%)',
-            }}
-          />
+          {/* Corner brass diamond ornaments */}
+          <span className="absolute -top-1.5 -left-1.5 w-3.5 h-3.5 rotate-45 rounded-[2px] bg-gradient-to-br from-[#fffbeb] to-[#d97706] border border-[#78350f] shadow-md z-20 pointer-events-none" />
+          <span className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 rotate-45 rounded-[2px] bg-gradient-to-br from-[#fffbeb] to-[#d97706] border border-[#78350f] shadow-md z-20 pointer-events-none" />
+          <span className="absolute -bottom-1.5 -left-1.5 w-3.5 h-3.5 rotate-45 rounded-[2px] bg-gradient-to-br from-[#fffbeb] to-[#d97706] border border-[#78350f] shadow-md z-20 pointer-events-none" />
+          <span className="absolute -bottom-1.5 -right-1.5 w-3.5 h-3.5 rotate-45 rounded-[2px] bg-gradient-to-br from-[#fffbeb] to-[#d97706] border border-[#78350f] shadow-md z-20 pointer-events-none" />
 
-          <div className="relative z-10 w-full h-full grid grid-cols-8 grid-rows-8 gap-1">
-            {board.map((row, r) =>
-              row.map((cell, c) => {
-                const isSel = selected?.[0] === r && selected?.[1] === c;
-                const isBad = invalidPair.includes(`${r},${c}`);
-                const gm = GEM_META[cell.type];
-                const isChecker = (r + c) % 2 === 0;
-                return (
-                  <button
-                    key={cell.id}
-                    onClick={() => handleCellClick(r, c)}
-                    onPointerDown={() => handlePointerDown(r, c)}
-                    onPointerEnter={() => handlePointerEnter(r, c)}
-                    aria-label={isAr ? gm.nameAr : gm.nameEn}
-                    className={`relative rounded-xl p-[3px] flex items-center justify-center transition-all duration-150 select-none cursor-pointer ${
-                      cell.isNew ? 'animate-cm-drop' : ''
-                    } ${
-                      isBad
-                        ? 'animate-cm-invalid ring-2 ring-rose-400 bg-rose-500/25'
-                        : isSel
-                        ? 'scale-110 ring-2 ring-[#fcca66] bg-[#fcca66]/25 z-20 shadow-[0_0_18px_rgba(252,202,102,0.65)]'
-                        : cell.special !== 'none'
-                        ? 'bg-gradient-to-br from-white/20 to-white/5 ring-1 ring-[#fcca66]/55 hover:scale-105'
-                        : isChecker
-                        ? 'bg-white/[0.06] hover:bg-white/15 active:scale-95'
-                        : 'bg-white/[0.025] hover:bg-white/12 active:scale-95'
-                    }`}
-                  >
-                    <GemSvg type={cell.type} special={cell.special} />
-                  </button>
-                );
-              })
-            )}
-          </div>
+          <div
+            className={`w-full aspect-square p-2 sm:p-3 rounded-[23px] bg-gradient-to-br from-[#120b26] via-[#0d081d] to-[#1a0f2e] border border-[#fde047]/30 backdrop-blur-sm touch-none relative overflow-hidden ${
+              activeTool === 'hammer'
+                ? 'ring-2 ring-amber-300/70'
+                : activeTool === 'rowbeam'
+                ? 'ring-2 ring-sky-300/70'
+                : ''
+            }`}
+          >
+            {/* Ambient velvet glow */}
+            <div
+              className="absolute inset-0 pointer-events-none opacity-35"
+              style={{
+                backgroundImage:
+                  'radial-gradient(circle at 18% 15%, rgba(252,202,102,0.42), transparent 46%), radial-gradient(circle at 82% 85%, rgba(236,72,153,0.34), transparent 46%), radial-gradient(circle at 50% 50%, rgba(56,189,248,0.12), transparent 60%)',
+              }}
+            />
+
+            <div className="relative z-10 w-full h-full grid grid-cols-8 grid-rows-8 gap-1">
+              {board.map((row, r) =>
+                row.map((cell, c) => {
+                  const key = `${r},${c}`;
+                  const isSel = selected?.[0] === r && selected?.[1] === c;
+                  const isBad = invalidPair.includes(key);
+                  const isHint = hintPair.includes(key);
+                  const gm = GEM_META[cell.type];
+                  const isChecker = (r + c) % 2 === 0;
+                  return (
+                    <button
+                      key={cell.id}
+                      onClick={() => handleCellClick(r, c)}
+                      onPointerDown={() => handlePointerDown(r, c)}
+                      onPointerEnter={() => handlePointerEnter(r, c)}
+                      aria-label={isAr ? gm.nameAr : gm.nameEn}
+                      className={`relative rounded-xl p-[3px] flex items-center justify-center transition-all duration-150 select-none ${
+                        activeTool !== 'none' ? 'cursor-crosshair' : 'cursor-pointer'
+                      } ${
+                        cell.isNew ? 'animate-cm-drop' : ''
+                      } ${
+                        isBad
+                          ? 'animate-cm-invalid ring-2 ring-rose-400 bg-rose-500/25'
+                          : isSel
+                          ? 'scale-110 ring-2 ring-[#fcca66] bg-[#fcca66]/25 z-20 shadow-[0_0_20px_rgba(252,202,102,0.75)]'
+                          : isHint
+                          ? 'scale-105 ring-2 ring-emerald-300 bg-emerald-400/25 animate-pulse z-20 shadow-[0_0_20px_rgba(110,231,183,0.9)]'
+                          : activeTool === 'hammer'
+                          ? 'bg-white/[0.06] hover:bg-amber-400/25 hover:ring-2 hover:ring-amber-300'
+                          : activeTool === 'rowbeam'
+                          ? 'bg-white/[0.06] hover:bg-sky-400/25 hover:ring-2 hover:ring-sky-300'
+                          : cell.special !== 'none'
+                          ? 'bg-gradient-to-br from-white/25 to-white/5 ring-1 ring-[#fcca66]/70 shadow-[0_0_12px_rgba(252,202,102,0.35)] hover:scale-105'
+                          : isChecker
+                          ? 'bg-white/[0.07] hover:bg-white/15 hover:scale-[1.03] active:scale-95 border border-white/[0.05]'
+                          : 'bg-white/[0.03] hover:bg-white/12 hover:scale-[1.03] active:scale-95 border border-white/[0.03]'
+                      }`}
+                    >
+                      <GemSvg type={cell.type} special={cell.special} />
+                    </button>
+                  );
+                })
+              )}
+            </div>
 
           {/* === EXPLOSION VFX OVERLAY LAYER === */}
           <div className="absolute inset-2 sm:inset-3 z-30 pointer-events-none overflow-hidden rounded-2xl">
@@ -1745,25 +1895,102 @@ export const CaravanMatch: React.FC = () => {
               </svg>
             )}
           </div>
+          </div>
         </div>
 
-        {/* Actions */}
-        <div className="flex items-center gap-2.5 flex-wrap justify-center">
-          <button
-            onClick={handleShuffle}
-            disabled={busy || status !== 'playing'}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-40 border border-white/15 text-sm font-bold cursor-pointer"
-          >
-            <Icon name="shuffle" size={16} />
-            <span>{isAr ? 'خلط اللوح' : 'Shuffle'}</span>
-          </button>
-          <button
-            onClick={() => (openPlay ? startOpenPlay(false) : startLevel(levelIdx))}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-sm font-bold cursor-pointer"
-          >
-            <Icon name="restart_alt" size={16} />
-            <span>{isAr ? 'إعادة' : 'Reset'}</span>
-          </button>
+        {/* Interactive Booster Tools Bar */}
+        <div className="w-full max-w-[512px] flex flex-col items-center gap-2">
+          <div className="w-full flex items-center gap-2 flex-wrap justify-center">
+            <button
+              onClick={() => {
+                if (busy || status !== 'playing' || hammerLeft <= 0) return;
+                playSound('click');
+                setSelected(null);
+                setActiveTool((t) => (t === 'hammer' ? 'none' : 'hammer'));
+              }}
+              disabled={busy || status !== 'playing' || hammerLeft <= 0}
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-extrabold transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                activeTool === 'hammer'
+                  ? 'bg-gradient-to-r from-amber-300 to-yellow-400 text-[#1c1026] border-white shadow-[0_0_18px_rgba(252,202,102,0.75)] scale-105'
+                  : 'bg-[#fcca66]/15 hover:bg-[#fcca66]/25 border-[#fcca66]/45 text-[#fde68a]'
+              }`}
+            >
+              <Icon name="hardware" size={16} />
+              <span>{isAr ? 'مطرقة النور' : 'Hammer'}</span>
+              <span className={`px-1.5 py-0.5 rounded-md text-[11px] font-black tabular-nums ${
+                activeTool === 'hammer' ? 'bg-[#1c1026]/20 text-[#1c1026]' : 'bg-black/35 text-[#fcca66]'
+              }`}>
+                {hammerLeft}
+              </span>
+            </button>
+
+            <button
+              onClick={() => {
+                if (busy || status !== 'playing' || rowBeamLeft <= 0) return;
+                playSound('click');
+                setSelected(null);
+                setActiveTool((t) => (t === 'rowbeam' ? 'none' : 'rowbeam'));
+              }}
+              disabled={busy || status !== 'playing' || rowBeamLeft <= 0}
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-extrabold transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                activeTool === 'rowbeam'
+                  ? 'bg-gradient-to-r from-sky-300 to-cyan-300 text-[#0c2338] border-white shadow-[0_0_18px_rgba(56,189,248,0.8)] scale-105'
+                  : 'bg-sky-500/15 hover:bg-sky-500/25 border-sky-400/45 text-sky-200'
+              }`}
+            >
+              <Icon name="bolt" size={16} />
+              <span>{isAr ? 'شعاع الصف' : 'Row Beam'}</span>
+              <span className={`px-1.5 py-0.5 rounded-md text-[11px] font-black tabular-nums ${
+                activeTool === 'rowbeam' ? 'bg-[#0c2338]/20 text-[#0c2338]' : 'bg-black/35 text-sky-300'
+              }`}>
+                {rowBeamLeft}
+              </span>
+            </button>
+
+            <button
+              onClick={handleHint}
+              disabled={busy || status !== 'playing'}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 disabled:opacity-40 border border-emerald-400/45 text-emerald-200 text-xs sm:text-sm font-extrabold transition-all cursor-pointer"
+            >
+              <Icon name="lightbulb" size={16} />
+              <span>{isAr ? 'تلميح ذكي' : 'Hint'}</span>
+            </button>
+
+            <button
+              onClick={handleShuffle}
+              disabled={busy || status !== 'playing'}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-40 border border-white/15 text-xs sm:text-sm font-bold cursor-pointer"
+            >
+              <Icon name="shuffle" size={16} />
+              <span>{isAr ? 'خلط اللوح' : 'Shuffle'}</span>
+            </button>
+
+            <button
+              onClick={() => (openPlay ? startOpenPlay(false) : startLevel(levelIdx))}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs sm:text-sm font-bold cursor-pointer"
+            >
+              <Icon name="restart_alt" size={16} />
+              <span>{isAr ? 'إعادة' : 'Reset'}</span>
+            </button>
+          </div>
+
+          {activeTool !== 'none' && (
+            <div
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold border ${
+                activeTool === 'hammer'
+                  ? 'bg-amber-400/15 border-amber-300/60 text-amber-200'
+                  : 'bg-sky-400/15 border-sky-300/60 text-sky-200'
+              }`}
+            >
+              {activeTool === 'hammer'
+                ? isAr
+                  ? 'انقر على أي جوهرة لتحطيمها مجاناً دون خسارة حركة!'
+                  : 'Tap any gem to shatter it free (0 moves used)!'
+                : isAr
+                ? 'انقر على أي صف لإطلاق شعاع ليزر يزيل الصف بالكامل مجاناً!'
+                : 'Tap any row to sweep it with a free laser beam!'}
+            </div>
+          )}
         </div>
 
         {/* Match Tier Explosion Guide */}

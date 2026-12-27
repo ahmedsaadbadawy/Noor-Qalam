@@ -63,6 +63,95 @@ export const RAHMANI_BALANCE = {
 
 export type LoseReason = 'hull' | 'water' | 'stamina';
 
+export type RahmaniObstacleKind = 'coral' | 'seastack' | 'wreck' | 'whirlpool' | 'buoys';
+
+const CHAPTER_OBSTACLE_MIX: RahmaniObstacleKind[][] = [
+  ['coral', 'buoys', 'coral'],
+  ['seastack', 'whirlpool', 'coral'],
+  ['wreck', 'whirlpool', 'seastack'],
+  ['buoys', 'seastack', 'wreck'],
+  ['whirlpool', 'coral', 'wreck'],
+  ['seastack', 'buoys', 'whirlpool'],
+  ['coral', 'wreck', 'whirlpool'],
+  ['wreck', 'seastack', 'buoys'],
+];
+
+/**
+ * Returns a distinct maritime obstacle archetype for a given chapter and index,
+ * ensuring voyages look and feel meaningfully different rather than identical coral rings.
+ */
+export function getObstacleKindForChapter(chapterIdx: number, itemIdx: number): RahmaniObstacleKind {
+  const safeCh = Math.max(0, chapterIdx);
+  const mix = CHAPTER_OBSTACLE_MIX[safeCh % CHAPTER_OBSTACLE_MIX.length];
+  return mix[Math.abs(itemIdx) % mix.length];
+}
+
+export interface ChapterSeaPalette {
+  top: string;
+  mid: string;
+  low: string;
+  shoal: string;
+  coastA: string;
+  coastB: string;
+  coastC: string;
+}
+
+const SEA_PALETTES: ChapterSeaPalette[] = [
+  { top: '#072a3b', mid: '#0f4c63', low: '#083042', shoal: 'rgba(45, 212, 191, 0.22)', coastA: '#c8a368', coastB: '#e8d09e', coastC: '#f5e6c5' },
+  { top: '#082638', mid: '#125060', low: '#0c3645', shoal: 'rgba(56, 189, 248, 0.2)', coastA: '#a37b4f', coastB: '#d2af7b', coastC: '#ebd0a4' },
+  { top: '#091f38', mid: '#163d63', low: '#0a2540', shoal: 'rgba(94, 234, 212, 0.18)', coastA: '#8b6343', coastB: '#bc9065', coastC: '#e0ba8f' },
+  { top: '#072c2f', mid: '#0d5758', low: '#073437', shoal: 'rgba(52, 211, 153, 0.2)', coastA: '#b58d52', coastB: '#ddc18b', coastC: '#f2dfb8' },
+  { top: '#11223a', mid: '#214568', low: '#10273e', shoal: 'rgba(125, 211, 252, 0.19)', coastA: '#7a5942', coastB: '#ad8462', coastC: '#d6b08c' },
+];
+
+export function getChapterSeaPalette(chapterIdx: number): ChapterSeaPalette {
+  return SEA_PALETTES[Math.max(0, chapterIdx) % SEA_PALETTES.length];
+}
+
+/**
+ * Applies a deterministic spatial formation shift per chapter (mirroring, wave-stagger,
+ * crescent bow, or twin-channel offset) while clamping safely inside the navigable channel.
+ */
+export function applyChapterFormation<T extends { x: number; y: number }>(
+  items: T[],
+  chapterIdx: number,
+  extra: { minX?: number; maxX?: number; minY?: number; maxY?: number } = {}
+): T[] {
+  const minX = extra.minX ?? 410;
+  const maxX = extra.maxX ?? 755;
+  const minY = extra.minY ?? 150;
+  const maxY = extra.maxY ?? 620;
+  const mode = Math.max(0, chapterIdx) % 5;
+  const centerX = (minX + maxX) / 2;
+
+  return items.map((item, idx) => {
+    let x = item.x;
+    let y = item.y;
+    if (mode === 1) {
+      // Mirrored strait formation
+      x = centerX - (item.x - centerX);
+    } else if (mode === 2) {
+      // Staggered slalom zigzag
+      x += idx % 2 === 0 ? -58 : 62;
+      y += idx % 2 === 0 ? -24 : 28;
+    } else if (mode === 3) {
+      // Sweeping crescent arc
+      const t = (idx / Math.max(1, items.length - 1)) - 0.5;
+      x += Math.round(Math.cos(t * Math.PI) * 72 - 36);
+      y += Math.round(Math.sin(t * Math.PI) * 42);
+    } else if (mode === 4) {
+      // Diagonal reef wall
+      x += (idx - (items.length - 1) / 2) * 38;
+      y += (idx % 2 === 0 ? 32 : -26);
+    }
+    return {
+      ...item,
+      x: Math.max(minX, Math.min(maxX, Math.round(x))),
+      y: Math.max(minY, Math.min(maxY, Math.round(y))),
+    };
+  });
+}
+
 /**
  * Scales storm & pirate patrol speeds smoothly so later voyages demand tighter timing.
  */

@@ -18,6 +18,7 @@ import {
   OGTool,
   cloneGrid,
   computeCampaignYields,
+  computeHazardPowerLoss,
   createInitialGrid,
   getBattleHeroImage,
   hasAdjacentConnected,
@@ -209,73 +210,85 @@ const ENCOUNTERS: EncounterDef[] = [
     titleAr: 'دليلٌ غريبٌ يعرض خدماته',
     titleEn: 'A Mysterious Guide Offers Help',
     storyAr:
-      'تقدّم رجلٌ ملثّم من أطراف الواحة يعرض إرشادكم إلى ثغرةٍ سرية ومخازن مؤونة مقابل ضيافته. هل تثق بالغريب وتدخله المعسكر؟ قد ينفعك بشدة، أو يخذل ثقتك!',
+      'اعترض طريقَ السرية غريبٌ ملثّم يعرض إرشادكم إلى ثغرةٍ سرية ومخازن مؤونة، لكن نظراته تثير الريبة! هل تمشي وراءه وتسمع كلامه، أم تقاتله فوراً، أم تتجاهله وتمضي؟',
     storyEn:
-      'A veiled stranger offers to guide your army to hidden supply caches in exchange for camp hospitality. Will you trust him? He may help greatly — or betray your camp.',
+      'A veiled stranger offers to guide your army to hidden caches, yet his gaze feels suspicious! Will you follow and listen, fight him immediately, or ignore him and march on?',
     choices: [
       {
-        labelAr: 'الوثوق به وإدخاله المعسكر (-5 دنانير ضيافة)',
-        labelEn: 'Trust Him & Host in Camp (-5 Dinars)',
+        labelAr: 'السير وراءه وسماع كلامه (-5 دنانير ضيافة)',
+        labelEn: 'Follow & Listen to Him (-5 Dinars)',
         costDinars: 5,
         run: (c) => {
           let dinars = c.dinars - 5;
           let water = c.water;
           let morale = c.morale;
-          const roll = Math.random();
-          if (roll < 0.42) {
-            dinars += 20;
+          let bonusPower = c.bonusPower;
+          if (Math.random() < 0.5) {
+            dinars += 22;
             water += 2;
+            bonusPower += 2;
+            morale = Math.min(100, morale + 8);
             return {
               text: c.isAr
-                ? 'صدق الغريب! دلّكم على قافلة إمدادٍ مهجورةٍ مليئة بالذهب والماء (+20 ديناراً، +2 زاد).'
-                : 'The stranger was true! He led you to an abandoned supply cache (+20 Dinars, +2 Supplies).',
-              dinars, water, morale, bonusPower: c.bonusPower, alliance: c.alliance, positive: true,
+                ? 'صدق الغريب! دلّكم على قافلة إمدادٍ ومختصر آمن (+22 ديناراً، +2 زاد، +2 قوة جيش، +8% معنوية).'
+                : 'He spoke the truth! He guided you to a hidden supply cache (+22 Dinars, +2 Supplies, +2 Power, +8% Morale).',
+              dinars, water, morale, bonusPower, alliance: c.alliance, positive: true,
             };
           }
-          if (roll < 0.72) {
-            return {
-              text: c.isAr
-                ? 'بات ليلته في المعسكر ثم رحل عند الفجر دون أن يقدّم نفعاً أو ضرراً.'
-                : 'He stayed the night and departed at dawn — neither helping nor harming.',
-              dinars, water, morale, bonusPower: c.bonusPower, alliance: c.alliance, positive: true,
-            };
-          }
-          dinars = Math.max(0, dinars - 10);
+          const loss = computeHazardPowerLoss(10, morale, 0.45);
+          dinars = Math.max(0, dinars - 12);
           water = Math.max(0, water - 1);
-          morale = Math.max(0, morale - 10);
+          morale = Math.max(0, morale - 12);
+          bonusPower = Math.max(-14, bonusPower - loss);
           return {
             text: c.isAr
-              ? 'غدر الغريب! تسلّل ليلاً وسرق صرّة دنانير ومؤونةً وفرّ هارباً (-10 دنانير، -1 زاد، -10% روح معنوية)!'
-              : 'Betrayal! He stole gold and rations in the night and fled (-10 Dinars, -1 Supply, -10% Morale)!',
-            dinars, water, morale, bonusPower: c.bonusPower, alliance: c.alliance, positive: false,
+              ? `خيانة وغدر! استدرجكم الغريب إلى كمينٍ ثم سرق جزءاً من الخزينة (-12 ديناراً، -1 زاد، -${loss} قوة جيش، -12% معنوية)!`
+              : `Betrayal! He led your vanguard into an ambush and stole supplies (-12 Dinars, -1 Supply, -${loss} Power, -12% Morale)!`,
+            dinars, water, morale, bonusPower, alliance: c.alliance, positive: false,
           };
         },
       },
       {
-        labelAr: 'إكرامه عند البوابة بحذر دون كشف الأسرار (مجاناً)',
-        labelEn: 'Host Cautiously at the Gate (Free)',
-        run: (c) => ({
-          text: c.isAr
-            ? 'أكرمتموه بالمعروف وحفظتم أمن المعسكر (+5% روح معنوية).'
-            : 'You showed hospitality while keeping camp security intact (+5% Morale).',
-          dinars: c.dinars,
-          water: c.water,
-          morale: Math.min(100, c.morale + 5),
-          bonusPower: c.bonusPower,
-          alliance: c.alliance,
-          positive: true,
-        }),
+        labelAr: 'مقاتلته فوراً درءاً للغدر (اشتباك استباقي)',
+        labelEn: 'Fight Him Immediately (Preemptive Strike)',
+        run: (c) => {
+          if (Math.random() < 0.62) {
+            return {
+              text: c.isAr
+                ? 'ضربة استباقية موفّقة! كان يتآمر بكمينٍ غادر، فتجنبتم مصيبةً كبرى وغنمتم (+12 ديناراً، +10% معنوية).'
+                : 'Smart strike! He was plotting an ambush — you avoided a disaster and recovered supplies (+12 Dinars, +10% Morale).',
+              dinars: c.dinars + 12,
+              water: c.water,
+              morale: Math.min(100, c.morale + 10),
+              bonusPower: c.bonusPower,
+              alliance: c.alliance,
+              positive: true,
+            };
+          }
+          const loss = computeHazardPowerLoss(6, c.morale, 0.4);
+          return {
+            text: c.isAr
+              ? `تبين أنه كشافٌ متهور؛ انتهى الاشتباك سريعاً لكنه كلّف (-${loss} قوة جيش، -6% معنوية).`
+              : `He was only a wary scout; the skirmish ended quickly (-${loss} Power, -6% Morale).`,
+            dinars: c.dinars,
+            water: c.water,
+            morale: Math.max(0, c.morale - 6),
+            bonusPower: Math.max(-14, c.bonusPower - loss),
+            alliance: c.alliance,
+            positive: false,
+          };
+        },
       },
       {
-        labelAr: 'صرفه بأدب والاعتماد على كشافتكم',
-        labelEn: 'Politely Decline & Rely on Scouts',
+        labelAr: 'تجاهله وتركه في حاله (0 دنانير)',
+        labelEn: 'Ignore Him & Move On (0 Dinars)',
         run: (c) => ({
           text: c.isAr
-            ? 'واصلت السرية طريقها بحذر دون تغيير في الموارد.'
-            : 'Your column marched on cautiously with no change.',
+            ? 'تجاهلتم الغريب وواصلتم مسيركم بحذر تام دون مخاطرة (+4% روح معنوية).'
+            : 'You left the stranger alone and marched on cautiously (+4% Morale).',
           dinars: c.dinars,
           water: c.water,
-          morale: c.morale,
+          morale: Math.min(100, c.morale + 4),
           bonusPower: c.bonusPower,
           alliance: c.alliance,
           positive: true,
@@ -968,9 +981,10 @@ export const OasisGuardians: React.FC = () => {
         );
         checkAndHandleVictory(nextGrid, morale, bonusPower, alliance);
       } else {
+        const trapPowerLoss = computeHazardPowerLoss(10, morale, 0.45);
         const nextWater = Math.max(0, water - 1);
         const nextMorale = Math.max(0, morale - 12);
-        const nextBonus = Math.max(-14, bonusPower - 2);
+        const nextBonus = Math.max(-14, bonusPower - trapPowerLoss);
         cell.type = 'desert';
         setWater(nextWater);
         setMorale(nextMorale);
@@ -979,8 +993,8 @@ export const OasisGuardians: React.FC = () => {
         playSound('hit');
         pushLog(
           isAr
-            ? 'انفجر كمين رملي تحت أقدام الطليعة! (-1 زاد، -2 قوة جيش، -12% روح معنوية)'
-            : 'A hidden sand trap sprang on your vanguard! (-1 Supply, -2 Army Power, -12% Morale)'
+            ? `انفجر كمين رملي تحت أقدام الطليعة! (-1 زاد، -${trapPowerLoss} قوة جيش، -12% روح معنوية)`
+            : `A hidden sand trap sprang on your vanguard! (-1 Supply, -${trapPowerLoss} Army Power, -12% Morale)`
         );
         setEncounterModal({
           img: OG_IMAGES.trapAmbush,
@@ -989,12 +1003,12 @@ export const OasisGuardians: React.FC = () => {
           subtitle: isAr ? 'أفخاخ الصحراء الخفية' : 'Hidden Desert Trap',
           title: isAr ? 'انفجار كمينٍ رملي تحت الطليعة!' : 'Hidden Sand Trap Sprung!',
           story: isAr
-            ? 'كانت هذه الرمال تخفي فخاً معادياً دون تغطية برج مراقبة! أصاب الكمين طليعتك وأتلف جزءاً من المؤونة وأضعف القوة العسكرية.'
-            : 'This desert tile concealed an enemy trap outside Watchtower range! Your vanguard took losses and lost military strength.',
+            ? 'كانت هذه الرمال تخفي فخاً معادياً دون تغطية برج مراقبة! قلّصت الروح المعنوية المرتفعة حجم الاستنزاف في القوة العسكرية.'
+            : 'This desert tile concealed an enemy trap outside Watchtower range! Higher morale helps cushion your military power losses.',
           choices: [],
           outcomeText: isAr
-            ? 'الخسائر: -1 زاد، -2 قوة جيش، -12% روح معنوية'
-            : 'Losses: -1 Supply, -2 Army Power, -12% Morale',
+            ? `الخسائر: -1 زاد، -${trapPowerLoss} قوة جيش، -12% روح معنوية`
+            : `Losses: -1 Supply, -${trapPowerLoss} Army Power, -12% Morale`,
           cellCoords: null,
         });
       }
@@ -1038,11 +1052,11 @@ export const OasisGuardians: React.FC = () => {
         lootText = lootItems.map((it) => `\u2066${it.value}\u2069 ${it.unit}`).join(' · ');
         fieldStatusText = isAr
           ? outcomeRes.waterDelta === 0
-            ? `نصرٌ حاسم وغنيمة وفيرة! خسائر القتال: \u2066${outcomeRes.bonusPowerDelta}\u2069 قوة جيش و\u2066${outcomeRes.moraleDelta}%\u2069 روح معنوية.`
-            : `تم تطهير الموقع! خسائر القتال: \u2066${outcomeRes.bonusPowerDelta}\u2069 قوة جيش و\u2066${outcomeRes.moraleDelta}%\u2069 معنوية و\u2066${outcomeRes.waterDelta}\u2069 زاد.`
+            ? `نصرٌ حاسم! طُرحت قوة العدو (\u2066${enemySnapshot.power}\u2069) وخسرت \u2066${Math.abs(outcomeRes.bonusPowerDelta)}\u2069 قوة جيش (الروح المعنوية خفّضت الاستنزاف \u2066${outcomeRes.moraleMitigationPct}%\u2069).`
+            : `نصرٌ حاسم! خسائر المعركة: \u2066${outcomeRes.bonusPowerDelta}\u2069 قوة (تخفيف معنوية \u2066${outcomeRes.moraleMitigationPct}%\u2069) و\u2066${outcomeRes.waterDelta}\u2069 زاد.`
           : outcomeRes.waterDelta === 0
-            ? `Decisive victory! Battle losses: ${outcomeRes.bonusPowerDelta} Army Power, ${outcomeRes.moraleDelta}% Morale.`
-            : `Sector cleared! Battle losses: ${outcomeRes.bonusPowerDelta} Army Power, ${outcomeRes.moraleDelta}% Morale, ${outcomeRes.waterDelta} Supply.`;
+            ? `Decisive victory! Enemy (${enemySnapshot.power}) subtracted — lost ${Math.abs(outcomeRes.bonusPowerDelta)} Power (Morale reduced attrition by ${outcomeRes.moraleMitigationPct}%).`
+            : `Sector cleared! Lost ${Math.abs(outcomeRes.bonusPowerDelta)} Power (Morale mitigated ${outcomeRes.moraleMitigationPct}%), ${outcomeRes.waterDelta} Supply.`;
         playSound('match');
         pushLog(`${isAr ? 'انتصار حاسم على ' : 'Decisive win vs '}${eName} (${lootText})`);
       } else if (outcomeRes.outcome === 'hard') {
@@ -1055,8 +1069,8 @@ export const OasisGuardians: React.FC = () => {
         ];
         lootText = lootItems.map((it) => `\u2066${it.value}\u2069 ${it.unit}`).join(' · ');
         fieldStatusText = isAr
-          ? `فارق القوة (\u2066${gap}\u2069) — خسائر المعركة: \u2066${outcomeRes.bonusPowerDelta}\u2069 قوة جيش و\u2066${outcomeRes.moraleDelta}%\u2069 روح معنوية!`
-          : `Power gap (${gap}) — Battle losses: ${outcomeRes.bonusPowerDelta} Army Power, ${outcomeRes.moraleDelta}% Morale!`;
+          ? `نصر صعب! فارق القوة (\u2066${gap}\u2069) — خسرت \u2066${Math.abs(outcomeRes.bonusPowerDelta)}\u2069 قوة جيش (خفّضت المعنوية الاستنزاف \u2066${outcomeRes.moraleMitigationPct}%\u2069)!`
+          : `Hard win! Gap (${gap}) — lost ${Math.abs(outcomeRes.bonusPowerDelta)} Power (Morale mitigated ${outcomeRes.moraleMitigationPct}%)!`;
         playSound('dash');
         pushLog(`${isAr ? 'نصر صعب على ' : 'Hard win vs '}${eName} (${lootText})`);
       } else {
@@ -1068,8 +1082,8 @@ export const OasisGuardians: React.FC = () => {
         ];
         lootText = lootItems.map((it) => `\u2066${it.value}\u2069 ${it.unit}`).join(' · ');
         fieldStatusText = isAr
-          ? `طُرحت قوتك (\u2066${armyPower}\u2069) من قوة العدو (\u2066${enemySnapshot.power}\u2069) لتتبقّى \u2066${outcomeRes.remainingEnemyPower}\u2069، وخسر الجيش \u2066${Math.abs(outcomeRes.bonusPowerDelta)}\u2069 من قوته!`
-          : `Your Power (${armyPower}) struck Enemy (${enemySnapshot.power}), leaving ${outcomeRes.remainingEnemyPower}, while your army lost ${Math.abs(outcomeRes.bonusPowerDelta)} Power!`;
+          ? `طُرحت قوتك (\u2066${armyPower}\u2069) من قوة العدو (\u2066${enemySnapshot.power}\u2069) فتبقّى \u2066${outcomeRes.remainingEnemyPower}\u2069، وخسر الجيش \u2066${Math.abs(outcomeRes.bonusPowerDelta)}\u2069 قوة (تخفيف معنوية \u2066${outcomeRes.moraleMitigationPct}%\u2069)!`
+          : `Your Power (${armyPower}) struck Enemy (${enemySnapshot.power}), leaving ${outcomeRes.remainingEnemyPower}, while your army lost ${Math.abs(outcomeRes.bonusPowerDelta)} Power (${outcomeRes.moraleMitigationPct}% morale mitigation)!`;
         playSound('hit');
         pushLog(
           `${isAr ? 'اشتباك مع ' : 'Clashed with '}${eName} (${lootText}${isAr ? ' · تبقّت قوته ' : ' · left at '}${outcomeRes.remainingEnemyPower})`
@@ -1315,10 +1329,10 @@ export const OasisGuardians: React.FC = () => {
               );
             } else {
               const dLoss = cell.enemy.role === 'raider' ? 6 : 3;
-              const pLoss = cell.enemy.role === 'legion' || cell.enemy.role === 'beast' ? 2 : 1;
+              const pLoss = computeHazardPowerLoss(cell.enemy.power, nextMorale, cell.enemy.role === 'legion' || cell.enemy.role === 'beast' ? 0.28 : 0.2);
               nextDinars = Math.max(0, nextDinars - dLoss);
               nextMorale = Math.max(0, nextMorale - 8);
-              nextBonus -= pLoss;
+              nextBonus = Math.max(-14, nextBonus - pLoss);
               if (cell.enemy.role === 'beast') nextWater = Math.max(0, nextWater - 1);
               newLogs.push(
                 isAr
@@ -1355,10 +1369,13 @@ export const OasisGuardians: React.FC = () => {
     if (stormTargets.length > 0 && nextTurn % 2 === 0) {
       const [sr, sc] = stormTargets[Math.floor(Math.random() * stormTargets.length)];
       nextGrid[sr][sc].type = 'storm';
+      const stormLoss = computeHazardPowerLoss(8, nextMorale, 0.35);
+      nextBonus = Math.max(-14, nextBonus - stormLoss);
+      nextMorale = Math.max(0, nextMorale - 4);
       newLogs.push(
         isAr
-          ? 'زحفت عاصفة رملية نحو موقع غير محمي!'
-          : 'A sandstorm swept onto an unprotected sector!'
+          ? `زحفت عاصفة رملية وأرهقت الصفوف (-${stormLoss} قوة جيش، -4% معنوية)!`
+          : `A sandstorm struck an unprotected sector (-${stormLoss} Army Power, -4% Morale)!`
       );
     }
 
@@ -1375,10 +1392,25 @@ export const OasisGuardians: React.FC = () => {
 
     playSound(raidCount > 0 ? 'hit' : 'click');
 
-    if (!checkAndHandleVictory(nextGrid, nextMorale, nextBonus, nextAlliance)) {
+    const wonNow = checkAndHandleVictory(nextGrid, nextMorale, nextBonus, nextAlliance);
+    if (!wonNow) {
       if (nextWater < 0 || nextTurn > OG_MAX_TURNS) {
         playSound('error');
         setResult('lose');
+      } else if (nextTurn >= 2 && Math.random() < 0.38) {
+        const randEnc = Math.random() < 0.5 ? ENCOUNTERS[0] : ENCOUNTERS[1];
+        playSound('chime');
+        setEncounterModal({
+          img: randEnc.img,
+          icon: randEnc.icon,
+          badge: isAr ? randEnc.badgeAr : randEnc.badgeEn,
+          subtitle: isAr ? randEnc.subAr : randEnc.subEn,
+          title: isAr ? randEnc.titleAr : randEnc.titleEn,
+          story: isAr ? randEnc.storyAr : randEnc.storyEn,
+          choices: randEnc.choices,
+          outcomeText: null,
+          cellCoords: null,
+        });
       }
     }
   };

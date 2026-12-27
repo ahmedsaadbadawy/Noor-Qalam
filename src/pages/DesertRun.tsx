@@ -414,7 +414,7 @@ export const DesertRun: React.FC = () => {
       { x: 1180, y: GROUND_Y - 110, bob: 3.1, collected: false },
     ];
     s.relics = [{ x: 1050, y: GROUND_Y - 245, phase: 0.2, collected: false }];
-    s.gates = [{ x: 1520, triggered: false }];
+    s.gates = [{ x: 3400, triggered: false }];
     s.rocks = [
       { x: 780, w: 38, h: 34, kind: 'rock' },
       { x: 1320, w: 30, h: 48, kind: 'stele' },
@@ -733,7 +733,7 @@ export const DesertRun: React.FC = () => {
         if (s.multiplierTimer > 0) s.multiplierTimer--;
         if (s.shakeTimer > 0) s.shakeTimer--;
 
-        const stage = 1 + Math.floor(s.score / 1500);
+        const stage = 1 + Math.floor(s.score / 2600);
         if (stage > s.lastStage) {
           s.lastStage = stage;
           setHudStage(stage);
@@ -881,7 +881,7 @@ export const DesertRun: React.FC = () => {
         s.gates.forEach((g) => {
           g.x -= moveSpeed;
           if (g.x < -120) {
-            g.x = W + 860 + Math.random() * 540;
+            g.x = W + 2800 + Math.random() * 1400;
             g.triggered = false;
           }
           if (!g.triggered && Math.abs(s.player.x - g.x) < 36) {

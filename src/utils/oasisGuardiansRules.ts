@@ -457,6 +457,27 @@ export interface OGBattleResult {
   moraleDelta: number;
   bonusPowerDelta: number;
   remainingEnemyPower: number;
+  moraleMitigationPct: number;
+}
+
+/**
+ * Computes military power attrition from an enemy, trap, raid, or storm.
+ * Higher morale significantly reduces army power loss.
+ */
+export function computeHazardPowerLoss(
+  hazardPower: number,
+  moraleBefore: number,
+  severity = 0.3
+): number {
+  const safeMorale = Math.max(0, Math.min(100, moraleBefore));
+  const moraleFactor = Math.max(0.28, 1 - safeMorale / 140);
+  return Math.max(1, Math.round(Math.max(1, hazardPower) * severity * moraleFactor));
+}
+
+export function getMoraleMitigationPct(moraleBefore: number): number {
+  const safeMorale = Math.max(0, Math.min(100, moraleBefore));
+  const moraleFactor = Math.max(0.28, 1 - safeMorale / 140);
+  return Math.round((1 - moraleFactor) * 100);
 }
 
 export function resolveBattleOutcome(
@@ -468,11 +489,12 @@ export function resolveBattleOutcome(
 ): OGBattleResult {
   const gap = enemy.power - yourPower;
   const moraleSave = Math.floor(moraleBefore / 25);
+  const moraleMitigationPct = getMoraleMitigationPct(moraleBefore);
 
   if (gap <= 0) {
     const waterCost = moraleBefore >= 75 || gap <= -4 ? 0 : 1;
-    const moraleFatigue = moraleBefore >= 75 ? 8 : 12;
-    const powerLoss = moraleBefore >= 75 || gap <= -4 ? 1 : 2;
+    const moraleFatigue = Math.max(4, Math.round(12 * (1 - Math.min(100, moraleBefore) / 180)));
+    const powerLoss = computeHazardPowerLoss(enemy.power, moraleBefore, 0.28);
     return {
       outcome: 'decisive',
       dinarDelta: enemy.rewardDinars,
@@ -480,13 +502,17 @@ export function resolveBattleOutcome(
       moraleDelta: -moraleFatigue,
       bonusPowerDelta: -powerLoss,
       remainingEnemyPower: 0,
+      moraleMitigationPct,
     };
   }
 
   const hardDinars = Math.max(0, gap * 2 - moraleSave * 2);
   const hardWater = Math.max(1, Math.ceil(gap / 3) - (moraleBefore >= 75 ? 1 : 0));
   const hardMorale = Math.max(8, 8 + gap * 2 - moraleSave * 2);
-  const hardPowerLoss = Math.max(2, Math.ceil(gap / 2) + 1 - (moraleBefore >= 75 ? 1 : 0));
+  const hardPowerLoss = Math.max(
+    computeHazardPowerLoss(enemy.power, moraleBefore, 0.28) + 1,
+    computeHazardPowerLoss(enemy.power, moraleBefore, 0.45)
+  );
 
   if (gap <= 6 && dinars >= hardDinars && water >= hardWater) {
     return {
@@ -496,12 +522,16 @@ export function resolveBattleOutcome(
       moraleDelta: -hardMorale,
       bonusPowerDelta: -hardPowerLoss,
       remainingEnemyPower: 0,
+      moraleMitigationPct,
     };
   }
 
   const wLoss = Math.max(1, Math.ceil(gap / 4) - (moraleBefore >= 75 ? 1 : 0));
   const mLoss = Math.max(12, 10 + Math.min(14, gap) - moraleSave * 2);
-  const retreatPowerLoss = Math.max(3, Math.ceil(gap / 3) + 1 - (moraleBefore >= 75 ? 1 : 0));
+  const retreatPowerLoss = Math.max(
+    hardPowerLoss + 1,
+    computeHazardPowerLoss(enemy.power, moraleBefore, 0.58)
+  );
   return {
     outcome: 'retreat',
     dinarDelta: 0,
@@ -509,6 +539,7 @@ export function resolveBattleOutcome(
     moraleDelta: -mLoss,
     bonusPowerDelta: -retreatPowerLoss,
     remainingEnemyPower: Math.max(4, gap),
+    moraleMitigationPct,
   };
 }
 

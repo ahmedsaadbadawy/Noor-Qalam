@@ -8,6 +8,7 @@ import {
   hasAdjacentConnected,
   computeCampaignYields,
   getMoralePowerMod,
+  computeHazardPowerLoss,
   resolveBattleOutcome,
 } from './oasisGuardiansRules';
 
@@ -68,15 +69,28 @@ describe('Oasis Guardians rules', () => {
     assert.equal(yields.morale, 4);
   });
 
-  it('resolves decisive, hard-fought, and retreat battle outcomes with army power attrition', () => {
+  it('reduces military power attrition as morale increases', () => {
+    const lowMoraleLoss = computeHazardPowerLoss(20, 15, 0.35);
+    const midMoraleLoss = computeHazardPowerLoss(20, 60, 0.35);
+    const highMoraleLoss = computeHazardPowerLoss(20, 95, 0.35);
+    assert.ok(lowMoraleLoss > midMoraleLoss);
+    assert.ok(midMoraleLoss > highMoraleLoss);
+    assert.ok(highMoraleLoss >= 1);
+  });
+
+  it('resolves decisive, hard-fought, and retreat battle outcomes with morale-scaled army attrition', () => {
     const enemy = OG_MAPS[0].enemies[0]; // power 13, reward 15 dinars
     const decisive = resolveBattleOutcome(17, enemy, 65, 12, 80);
     assert.equal(decisive.outcome, 'decisive');
     assert.equal(decisive.dinarDelta, 15);
     assert.equal(decisive.waterDelta, 0);
-    assert.equal(decisive.moraleDelta, -8);
-    assert.equal(decisive.bonusPowerDelta, -1);
+    assert.ok(decisive.moraleDelta < 0);
+    assert.ok(decisive.bonusPowerDelta < 0);
+    assert.ok(decisive.moraleMitigationPct > 40);
     assert.equal(decisive.remainingEnemyPower, 0);
+
+    const decisiveLowMorale = resolveBattleOutcome(17, enemy, 65, 12, 10);
+    assert.ok(decisiveLowMorale.bonusPowerDelta < decisive.bonusPowerDelta);
 
     const strongEnemy = { ...enemy, power: 20 };
     const hard = resolveBattleOutcome(17, strongEnemy, 65, 12, 80);
@@ -90,7 +104,7 @@ describe('Oasis Guardians rules', () => {
     assert.equal(retreat.outcome, 'retreat');
     assert.equal(retreat.remainingEnemyPower, 15);
     assert.ok(retreat.waterDelta < 0 && retreat.moraleDelta < 0 && retreat.bonusPowerDelta < 0);
-    assert.ok(retreat.bonusPowerDelta <= hard.bonusPowerDelta);
-    assert.ok(hard.bonusPowerDelta <= decisive.bonusPowerDelta);
+    assert.ok(retreat.bonusPowerDelta < hard.bonusPowerDelta);
+    assert.ok(hard.bonusPowerDelta < decisive.bonusPowerDelta);
   });
 });

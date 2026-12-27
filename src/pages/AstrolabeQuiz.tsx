@@ -247,7 +247,7 @@ const QUESTIONS: QuizQuestion[] = [
   },
   {
     id: 17, category: 'astronomy',
-    qAr: 'من مؤلف كتاب «صور الكواكب الثابتة» المزين برسوم الأبراج؟',
+    qAr: 'من مؤلف كتاب «صور الكواكب الثابتة» المزين برسوم الكوكبات النجمية؟',
     qEn: 'Who authored the illustrated star atlas "Book of Fixed Stars"?',
     optionsAr: ['عبد الرحمن الصوفي', 'الزمخشري', 'ابن سينا', 'الفرزدق'],
     optionsEn: ['Abd al-Rahman al-Sufi', 'Al-Zamakhshari', 'Ibn Sina', 'Al-Farazdaq'],

@@ -101,6 +101,7 @@ interface HazardDef {
   r: number;
   range: number;
   speed: number;
+  kind?: 'boulder' | 'spike';
 }
 
 interface LevelDef {
@@ -154,7 +155,12 @@ const SKIMMER_LEVELS: LevelDef[] = [
     ],
     [{ x: 390, y: 345 }, { x: 700, y: 298 }, { x: 770, y: 298 }, { x: 1070, y: 338 }, { x: 1280, y: 410 }],
     [{ x: 540, y: FLOOR_Y - 26 }, { x: 1190, y: FLOOR_Y - 26 }],
-    [{ x: 870, y: FLOOR_Y - 22, r: 20, range: 60, speed: 1.5 }]
+    [
+      { x: 430, y: FLOOR_Y - 20, r: 19, range: 0, speed: 0, kind: 'spike' },
+      { x: 760, y: FLOOR_Y - 22, r: 22, range: 95, speed: 2.0 },
+      { x: 1060, y: FLOOR_Y - 20, r: 20, range: 0, speed: 0, kind: 'spike' },
+      { x: 1320, y: FLOOR_Y - 22, r: 21, range: 85, speed: 2.1 },
+    ]
   ),
   makeLevel(2, 'مسار الكهرمان', 'Amber Trail', 'dunes', 1650,
     [
@@ -165,7 +171,13 @@ const SKIMMER_LEVELS: LevelDef[] = [
     ],
     [{ x: 330, y: 338 }, { x: 630, y: 270 }, { x: 930, y: 312 }, { x: 1220, y: 252 }, { x: 1410, y: 415 }],
     [{ x: 460, y: FLOOR_Y - 26 }, { x: 760, y: FLOOR_Y - 26 }, { x: 1040, y: FLOOR_Y - 26 }],
-    [{ x: 680, y: FLOOR_Y - 22, r: 22, range: 95, speed: 1.8 }, { x: 1250, y: FLOOR_Y - 22, r: 20, range: 70, speed: 1.6 }]
+    [
+      { x: 360, y: FLOOR_Y - 20, r: 19, range: 0, speed: 0, kind: 'spike' },
+      { x: 650, y: FLOOR_Y - 22, r: 22, range: 110, speed: 2.3 },
+      { x: 900, y: FLOOR_Y - 20, r: 20, range: 0, speed: 0, kind: 'spike' },
+      { x: 1180, y: FLOOR_Y - 22, r: 22, range: 95, speed: 2.4 },
+      { x: 1390, y: FLOOR_Y - 20, r: 20, range: 0, speed: 0, kind: 'spike' },
+    ]
   ),
   makeLevel(3, 'قنطرة السراب', 'Mirage Arch', 'dunes', 1750,
     [
@@ -176,7 +188,14 @@ const SKIMMER_LEVELS: LevelDef[] = [
     ],
     [{ x: 375, y: 345 }, { x: 660, y: 262 }, { x: 975, y: 200 }, { x: 1040, y: 200 }, { x: 1300, y: 298 }, { x: 1490, y: 412 }],
     [{ x: 500, y: FLOOR_Y - 26 }, { x: 980, y: FLOOR_Y - 26 }],
-    [{ x: 780, y: FLOOR_Y - 24, r: 22, range: 110, speed: 2.0 }, { x: 1130, y: FLOOR_Y - 22, r: 20, range: 85, speed: 2.2 }]
+    [
+      { x: 400, y: FLOOR_Y - 20, r: 20, range: 0, speed: 0, kind: 'spike' },
+      { x: 640, y: FLOOR_Y - 22, r: 22, range: 115, speed: 2.5 },
+      { x: 860, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 1100, y: FLOOR_Y - 22, r: 22, range: 105, speed: 2.6 },
+      { x: 1320, y: FLOOR_Y - 20, r: 20, range: 0, speed: 0, kind: 'spike' },
+      { x: 1520, y: FLOOR_Y - 22, r: 21, range: 80, speed: 2.5 },
+    ]
   ),
   makeLevel(4, 'تلال الزمرد', 'Emerald Ridges', 'dunes', 1800,
     [
@@ -188,7 +207,14 @@ const SKIMMER_LEVELS: LevelDef[] = [
     ],
     [{ x: 320, y: 345 }, { x: 572, y: 288 }, { x: 855, y: 230 }, { x: 1155, y: 280 }, { x: 1445, y: 340 }, { x: 1580, y: 410 }],
     [{ x: 420, y: FLOOR_Y - 26 }, { x: 700, y: FLOOR_Y - 26 }, { x: 980, y: FLOOR_Y - 26 }, { x: 1290, y: FLOOR_Y - 26 }],
-    [{ x: 640, y: FLOOR_Y - 22, r: 21, range: 90, speed: 2.1 }, { x: 1200, y: FLOOR_Y - 22, r: 21, range: 95, speed: 2.2 }]
+    [
+      { x: 350, y: FLOOR_Y - 20, r: 20, range: 0, speed: 0, kind: 'spike' },
+      { x: 600, y: FLOOR_Y - 22, r: 22, range: 110, speed: 2.6 },
+      { x: 830, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 1090, y: FLOOR_Y - 22, r: 22, range: 110, speed: 2.7 },
+      { x: 1360, y: FLOOR_Y - 20, r: 20, range: 0, speed: 0, kind: 'spike' },
+      { x: 1560, y: FLOOR_Y - 22, r: 22, range: 80, speed: 2.7 },
+    ]
   ),
   makeLevel(5, 'مدخل الأخدود', 'Canyon Approach', 'canyon', 1800,
     [
@@ -200,7 +226,15 @@ const SKIMMER_LEVELS: LevelDef[] = [
     ],
     [{ x: 365, y: 334 }, { x: 665, y: 270 }, { x: 940, y: 330 }, { x: 1250, y: 245 }, { x: 1505, y: 326 }, { x: 1595, y: 410 }],
     [{ x: 480, y: FLOOR_Y - 26 }, { x: 760, y: FLOOR_Y - 26 }, { x: 1090, y: FLOOR_Y - 26 }],
-    [{ x: 540, y: FLOOR_Y - 22, r: 22, range: 100, speed: 2.3 }, { x: 990, y: FLOOR_Y - 22, r: 22, range: 110, speed: 2.4 }, { x: 1380, y: FLOOR_Y - 22, r: 20, range: 70, speed: 2.1 }]
+    [
+      { x: 340, y: FLOOR_Y - 20, r: 20, range: 0, speed: 0, kind: 'spike' },
+      { x: 540, y: FLOOR_Y - 22, r: 23, range: 115, speed: 2.8 },
+      { x: 700, y: FLOOR_Y - 20, r: 20, range: 0, speed: 0, kind: 'spike' },
+      { x: 980, y: FLOOR_Y - 22, r: 23, range: 125, speed: 2.9 },
+      { x: 1220, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 1410, y: FLOOR_Y - 22, r: 22, range: 95, speed: 2.8 },
+      { x: 1560, y: FLOOR_Y - 20, r: 20, range: 0, speed: 0, kind: 'spike' },
+    ]
   ),
   makeLevel(6, 'شرفات النحاس', 'Brass Terraces', 'canyon', 1900,
     [
@@ -213,7 +247,15 @@ const SKIMMER_LEVELS: LevelDef[] = [
     ],
     [{ x: 330, y: 325 }, { x: 590, y: 245 }, { x: 865, y: 195 }, { x: 1140, y: 265 }, { x: 1420, y: 225 }, { x: 1665, y: 318 }],
     [{ x: 430, y: FLOOR_Y - 26 }, { x: 920, y: FLOOR_Y - 26 }, { x: 1270, y: FLOOR_Y - 26 }],
-    [{ x: 650, y: FLOOR_Y - 22, r: 23, range: 115, speed: 2.5 }, { x: 1160, y: FLOOR_Y - 22, r: 23, range: 105, speed: 2.4 }, { x: 1520, y: FLOOR_Y - 22, r: 21, range: 85, speed: 2.6 }]
+    [
+      { x: 330, y: FLOOR_Y - 20, r: 20, range: 0, speed: 0, kind: 'spike' },
+      { x: 610, y: FLOOR_Y - 22, r: 23, range: 125, speed: 2.9 },
+      { x: 820, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 1130, y: FLOOR_Y - 22, r: 23, range: 120, speed: 3.0 },
+      { x: 1350, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 1520, y: FLOOR_Y - 22, r: 23, range: 100, speed: 3.0 },
+      { x: 1670, y: FLOOR_Y - 20, r: 20, range: 0, speed: 0, kind: 'spike' },
+    ]
   ),
   makeLevel(7, 'منعطف الصخور', 'Redrock Bend', 'canyon', 1950,
     [
@@ -225,7 +267,15 @@ const SKIMMER_LEVELS: LevelDef[] = [
     ],
     [{ x: 345, y: 340 }, { x: 610, y: 265 }, { x: 885, y: 325 }, { x: 1160, y: 230 }, { x: 1445, y: 300 }, { x: 1710, y: 405 }],
     [{ x: 460, y: FLOOR_Y - 26 }, { x: 720, y: FLOOR_Y - 26 }, { x: 990, y: FLOOR_Y - 26 }, { x: 1290, y: FLOOR_Y - 26 }, { x: 1600, y: FLOOR_Y - 26 }],
-    [{ x: 630, y: FLOOR_Y - 22, r: 23, range: 120, speed: 2.5 }, { x: 1180, y: FLOOR_Y - 22, r: 22, range: 120, speed: 2.7 }, { x: 1550, y: FLOOR_Y - 22, r: 22, range: 90, speed: 2.6 }]
+    [
+      { x: 360, y: FLOOR_Y - 20, r: 20, range: 0, speed: 0, kind: 'spike' },
+      { x: 610, y: FLOOR_Y - 22, r: 23, range: 130, speed: 3.0 },
+      { x: 860, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 1160, y: FLOOR_Y - 22, r: 23, range: 130, speed: 3.1 },
+      { x: 1420, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 1580, y: FLOOR_Y - 22, r: 23, range: 105, speed: 3.1 },
+      { x: 1740, y: FLOOR_Y - 20, r: 20, range: 0, speed: 0, kind: 'spike' },
+    ]
   ),
   makeLevel(8, 'مضيق الشفق', 'Sunset Narrows', 'canyon', 2000,
     [
@@ -238,7 +288,16 @@ const SKIMMER_LEVELS: LevelDef[] = [
     ],
     [{ x: 332, y: 330 }, { x: 602, y: 245 }, { x: 877, y: 195 }, { x: 1177, y: 275 }, { x: 1467, y: 215 }, { x: 1730, y: 305 }, { x: 1830, y: 405 }],
     [{ x: 450, y: FLOOR_Y - 26 }, { x: 720, y: FLOOR_Y - 26 }, { x: 1020, y: FLOOR_Y - 26 }, { x: 1300, y: FLOOR_Y - 26 }],
-    [{ x: 580, y: FLOOR_Y - 22, r: 23, range: 120, speed: 2.7 }, { x: 950, y: FLOOR_Y - 22, r: 23, range: 125, speed: 2.8 }, { x: 1450, y: FLOOR_Y - 22, r: 23, range: 110, speed: 2.7 }]
+    [
+      { x: 340, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 570, y: FLOOR_Y - 22, r: 24, range: 130, speed: 3.1 },
+      { x: 800, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 960, y: FLOOR_Y - 22, r: 24, range: 135, speed: 3.2 },
+      { x: 1180, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 1450, y: FLOOR_Y - 22, r: 24, range: 120, speed: 3.2 },
+      { x: 1640, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 1780, y: FLOOR_Y - 22, r: 22, range: 85, speed: 3.0 },
+    ]
   ),
   makeLevel(9, 'صحراء الهلال', 'Crescent Erg', 'erg', 2000,
     [
@@ -250,7 +309,15 @@ const SKIMMER_LEVELS: LevelDef[] = [
     ],
     [{ x: 342, y: 335 }, { x: 627, y: 255 }, { x: 940, y: 200 }, { x: 1247, y: 280 }, { x: 1550, y: 225 }, { x: 1760, y: 405 }],
     [{ x: 460, y: FLOOR_Y - 26 }, { x: 770, y: FLOOR_Y - 26 }, { x: 1070, y: FLOOR_Y - 26 }, { x: 1370, y: FLOOR_Y - 26 }],
-    [{ x: 620, y: FLOOR_Y - 23, r: 23, range: 120, speed: 2.8 }, { x: 1030, y: FLOOR_Y - 23, r: 23, range: 130, speed: 2.9 }, { x: 1510, y: FLOOR_Y - 23, r: 23, range: 120, speed: 2.8 }]
+    [
+      { x: 350, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 610, y: FLOOR_Y - 23, r: 24, range: 135, speed: 3.2 },
+      { x: 860, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 1030, y: FLOOR_Y - 23, r: 24, range: 140, speed: 3.3 },
+      { x: 1260, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 1510, y: FLOOR_Y - 23, r: 24, range: 130, speed: 3.2 },
+      { x: 1710, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+    ]
   ),
   makeLevel(10, 'أبراج النجوم', 'Starlight Towers', 'erg', 2050,
     [
@@ -263,7 +330,15 @@ const SKIMMER_LEVELS: LevelDef[] = [
     ],
     [{ x: 328, y: 330 }, { x: 582, y: 240 }, { x: 842, y: 310 }, { x: 1120, y: 215 }, { x: 1418, y: 285 }, { x: 1712, y: 220 }, { x: 1850, y: 405 }],
     [{ x: 430, y: FLOOR_Y - 26 }, { x: 920, y: FLOOR_Y - 26 }, { x: 1240, y: FLOOR_Y - 26 }, { x: 1550, y: FLOOR_Y - 26 }],
-    [{ x: 640, y: FLOOR_Y - 23, r: 23, range: 125, speed: 2.9 }, { x: 1150, y: FLOOR_Y - 23, r: 24, range: 135, speed: 3.0 }, { x: 1600, y: FLOOR_Y - 23, r: 23, range: 120, speed: 2.9 }]
+    [
+      { x: 330, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 620, y: FLOOR_Y - 23, r: 24, range: 135, speed: 3.3 },
+      { x: 850, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 1140, y: FLOOR_Y - 23, r: 25, range: 140, speed: 3.4 },
+      { x: 1360, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 1600, y: FLOOR_Y - 23, r: 24, range: 130, speed: 3.3 },
+      { x: 1800, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+    ]
   ),
   makeLevel(11, 'عاصفة الليل', 'Night Squall', 'erg', 2100,
     [
@@ -276,7 +351,16 @@ const SKIMMER_LEVELS: LevelDef[] = [
     ],
     [{ x: 318, y: 332 }, { x: 582, y: 250 }, { x: 858, y: 188 }, { x: 1135, y: 272 }, { x: 1430, y: 205 }, { x: 1728, y: 295 }, { x: 1890, y: 405 }],
     [{ x: 420, y: FLOOR_Y - 26 }, { x: 700, y: FLOOR_Y - 26 }, { x: 960, y: FLOOR_Y - 26 }, { x: 1260, y: FLOOR_Y - 26 }, { x: 1570, y: FLOOR_Y - 26 }],
-    [{ x: 560, y: FLOOR_Y - 24, r: 24, range: 135, speed: 3.1 }, { x: 990, y: FLOOR_Y - 24, r: 24, range: 135, speed: 3.2 }, { x: 1430, y: FLOOR_Y - 24, r: 24, range: 135, speed: 3.0 }, { x: 1780, y: FLOOR_Y - 22, r: 22, range: 90, speed: 2.8 }]
+    [
+      { x: 320, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 560, y: FLOOR_Y - 24, r: 25, range: 140, speed: 3.4 },
+      { x: 790, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 990, y: FLOOR_Y - 24, r: 25, range: 140, speed: 3.5 },
+      { x: 1200, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 1430, y: FLOOR_Y - 24, r: 25, range: 140, speed: 3.4 },
+      { x: 1650, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 1790, y: FLOOR_Y - 22, r: 23, range: 95, speed: 3.3 },
+    ]
   ),
   makeLevel(12, 'عرش الكثبان', 'Throne of Dunes', 'erg', 2200,
     [
@@ -289,7 +373,16 @@ const SKIMMER_LEVELS: LevelDef[] = [
     ],
     [{ x: 330, y: 330 }, { x: 602, y: 245 }, { x: 887, y: 180 }, { x: 1187, y: 250 }, { x: 1492, y: 185 }, { x: 1802, y: 275 }, { x: 1960, y: 405 }],
     [{ x: 440, y: FLOOR_Y - 26 }, { x: 720, y: FLOOR_Y - 26 }, { x: 1000, y: FLOOR_Y - 26 }, { x: 1300, y: FLOOR_Y - 26 }, { x: 1610, y: FLOOR_Y - 26 }],
-    [{ x: 600, y: FLOOR_Y - 24, r: 24, range: 140, speed: 3.1 }, { x: 1060, y: FLOOR_Y - 24, r: 24, range: 140, speed: 3.2 }, { x: 1520, y: FLOOR_Y - 24, r: 24, range: 140, speed: 3.2 }, { x: 1860, y: FLOOR_Y - 22, r: 22, range: 95, speed: 2.9 }]
+    [
+      { x: 340, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 590, y: FLOOR_Y - 24, r: 25, range: 145, speed: 3.5 },
+      { x: 820, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 1060, y: FLOOR_Y - 24, r: 25, range: 145, speed: 3.6 },
+      { x: 1310, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 1520, y: FLOOR_Y - 24, r: 25, range: 145, speed: 3.5 },
+      { x: 1720, y: FLOOR_Y - 20, r: 21, range: 0, speed: 0, kind: 'spike' },
+      { x: 1880, y: FLOOR_Y - 23, r: 24, range: 105, speed: 3.4 },
+    ]
   ),
 ];
 
@@ -696,19 +789,20 @@ export const SandSkimmer: React.FC = () => {
           }
         });
 
-        // Rolling stone hazards
+        // Rolling stone boulders & static obsidian spike outcrops
         hazards.forEach((h) => {
-          const hx = h.x + Math.sin(s.time * h.speed) * h.range;
-          if (Math.hypot(s.px - hx, s.py - h.y) < h.r + 18) {
-            if (s.dashTimer > 0) {
+          const isSpike = h.kind === 'spike';
+          const hx = isSpike ? h.x : h.x + Math.sin(s.time * h.speed) * h.range;
+          if (Math.hypot(s.px - hx, s.py - h.y) < h.r + (isSpike ? 14 : 18)) {
+            if (!isSpike && s.dashTimer > 0) {
               s.score += 100;
               s.shake = 4;
               spawnBurst(hx, h.y, '#fca5a5', 10);
             } else if (s.invuln <= 0) {
               s.hp -= 1;
-              s.invuln = 1.3;
-              s.vy = -340;
-              s.vx = (s.px < hx ? -1 : 1) * 280;
+              s.invuln = 1.25;
+              s.vy = -360;
+              s.vx = (s.px < hx ? -1 : 1) * 290;
               s.shake = 8;
               playSound('hit');
               spawnBurst(s.px, s.py, '#fb7185', 14);
@@ -925,24 +1019,47 @@ export const SandSkimmer: React.FC = () => {
         ctx.restore();
       });
 
-      // Rolling stone hazards
+      // Rolling stone boulders & obsidian spike hazards
       hazards.forEach((h) => {
-        const hx = h.x + Math.sin(s.time * h.speed) * h.range;
-        ctx.save();
-        ctx.translate(hx, h.y);
-        ctx.rotate((hx * 0.05));
-        ctx.fillStyle = '#334155';
-        ctx.strokeStyle = '#f87171';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(0, 0, h.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(-h.r + 4, 0); ctx.lineTo(h.r - 4, 0);
-        ctx.moveTo(0, -h.r + 4); ctx.lineTo(0, h.r - 4);
-        ctx.stroke();
-        ctx.restore();
+        if (h.kind === 'spike') {
+          ctx.save();
+          ctx.translate(h.x, FLOOR_Y);
+          const spikeGrad = ctx.createLinearGradient(0, -44, 0, 0);
+          spikeGrad.addColorStop(0, '#f43f5e');
+          spikeGrad.addColorStop(0.35, '#9f1239');
+          spikeGrad.addColorStop(1, '#1e293b');
+          ctx.fillStyle = spikeGrad;
+          ctx.strokeStyle = '#fecdd3';
+          ctx.lineWidth = 1.6;
+          [-16, 0, 16].forEach((ox, idx) => {
+            const sh = idx === 1 ? 42 : 30;
+            ctx.beginPath();
+            ctx.moveTo(ox - 10, 0);
+            ctx.lineTo(ox, -sh);
+            ctx.lineTo(ox + 10, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          });
+          ctx.restore();
+        } else {
+          const hx = h.x + Math.sin(s.time * h.speed) * h.range;
+          ctx.save();
+          ctx.translate(hx, h.y);
+          ctx.rotate(hx * 0.055);
+          ctx.fillStyle = '#334155';
+          ctx.strokeStyle = '#f87171';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(0, 0, h.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-h.r + 4, 0); ctx.lineTo(h.r - 4, 0);
+          ctx.moveTo(0, -h.r + 4); ctx.lineTo(0, h.r - 4);
+          ctx.stroke();
+          ctx.restore();
+        }
       });
 
       // Floating amber gems

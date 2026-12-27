@@ -9,6 +9,9 @@ import {
   RAHMANI_BALANCE,
   computePatrolSpeedMultiplier,
   checkVoyageDepletion,
+  getObstacleKindForChapter,
+  getChapterSeaPalette,
+  applyChapterFormation,
 } from './rahmaniRules';
 
 test('obstacles start active and become inactive once cleared', () => {
@@ -60,5 +63,30 @@ test('checkVoyageDepletion detects hull, water, and stamina exhaustion accuratel
   assert.equal(checkVoyageDepletion({ hull: 40, water: 0, stamina: 50 }), 'water');
   assert.equal(checkVoyageDepletion({ hull: 40, water: 20, stamina: 0 }), 'stamina');
   assert.equal(checkVoyageDepletion({ hull: 0, water: 0, stamina: 0 }), 'hull');
+});
+
+test('chapters vary obstacle archetypes, sea palettes, and spatial formations safely', () => {
+  const k0 = getObstacleKindForChapter(0, 0);
+  const k1 = getObstacleKindForChapter(1, 0);
+  const k2 = getObstacleKindForChapter(2, 0);
+  assert.notEqual(k0, k1);
+  assert.notEqual(k1, k2);
+
+  assert.notEqual(getChapterSeaPalette(0).mid, getChapterSeaPalette(2).mid);
+
+  const base = [
+    { x: 520, y: 260, r: 30 },
+    { x: 480, y: 400, r: 30 },
+    { x: 630, y: 500, r: 28 },
+  ];
+  const f1 = applyChapterFormation(base, 1);
+  const f2 = applyChapterFormation(base, 2);
+  assert.notDeepEqual(f1, base);
+  assert.notDeepEqual(f2, base);
+  assert.notDeepEqual(f1, f2);
+  for (const item of [...f1, ...f2]) {
+    assert.ok(item.x >= 410 && item.x <= 755);
+    assert.ok(item.y >= 150 && item.y <= 620);
+  }
 });
 
