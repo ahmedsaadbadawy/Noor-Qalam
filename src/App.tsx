@@ -33,8 +33,9 @@ import { PearlDiver } from './pages/PearlDiver';
 import { KhilafaChronicle } from './pages/KhilafaChronicle';
 import { ScrollGuardian } from './pages/ScrollGuardian';
 import { OasisGuardians } from './pages/OasisGuardians';
-import { CaravanCommander } from './pages/CaravanCommander';
-import { AstralVoyager } from './pages/AstralVoyager';
+import { OrbitalTether } from './pages/OrbitalTether';
+import { DawnBee } from './pages/DawnBee';
+import { SunshieldMirror } from './pages/SunshieldMirror';
 
 const AppRouter: React.FC = () => {
   const { route } = useApp();
@@ -92,10 +93,12 @@ const AppRouter: React.FC = () => {
       return <ScrollGuardian />;
     case '/oasis-guardians':
       return <OasisGuardians />;
-    case '/caravan-commander':
-      return <CaravanCommander />;
-    case '/astral-voyager':
-      return <AstralVoyager />;
+    case '/orbital-tether':
+      return <OrbitalTether />;
+    case '/dawn-bee':
+      return <DawnBee />;
+    case '/sunshield-mirror':
+      return <SunshieldMirror />;
     case '/':
     default:
       return <PortalHub />;

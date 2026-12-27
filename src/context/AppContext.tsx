@@ -32,8 +32,9 @@ export type RoutePath =
   | '/khilafa'
   | '/scroll-guardian'
   | '/oasis-guardians'
-  | '/caravan-commander'
-  | '/astral-voyager';
+  | '/orbital-tether'
+  | '/dawn-bee'
+  | '/sunshield-mirror';
 
 export interface AlMizanProgress {
   score: number;
@@ -147,8 +148,9 @@ const VALID_ROUTES = new Set<string>([
   '/khilafa',
   '/scroll-guardian',
   '/oasis-guardians',
-  '/caravan-commander',
-  '/astral-voyager',
+  '/orbital-tether',
+  '/dawn-bee',
+  '/sunshield-mirror',
 ]);
 
 const DEFAULT_NOOR_WORDS_STARS: Record<number, number> = {

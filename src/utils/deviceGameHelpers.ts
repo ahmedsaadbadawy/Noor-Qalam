@@ -1,0 +1,141 @@
+import { useEffect, useState } from 'react';
+
+export function detectTouchCapability(): boolean {
+  if (typeof window === 'undefined') return false;
+  const coarse = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+  const anyCoarse = window.matchMedia?.('(any-pointer: coarse)').matches ?? false;
+  const touchPts = (navigator.maxTouchPoints ?? 0) > 0;
+  return coarse || (anyCoarse && touchPts && window.innerWidth <= 1180) || window.innerWidth <= 560;
+}
+
+export function useTouchDevice(): boolean {
+  const [isTouch, setIsTouch] = useState<boolean>(detectTouchCapability);
+
+  useEffect(() => {
+    const refresh = () => {
+      setIsTouch((prev) => prev || detectTouchCapability());
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+        setIsTouch(true);
+      }
+    };
+    const onResize = () => {
+      setIsTouch(detectTouchCapability());
+    };
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
+    refresh();
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('resize', onResize);
+    };
+  }, []);
+
+  return isTouch;
+}
+
+export function getCanvas2D(canvas: HTMLCanvasElement): CanvasRenderingContext2D | null {
+  return canvas.getContext('2d', { willReadFrequently: true }) || canvas.getContext('2d');
+}
+
+export function observeElementResize(el: HTMLElement, onResize: () => void): () => void {
+  let rafId = 0;
+  let disposed = false;
+  const ro = new ResizeObserver(() => {
+    if (disposed || rafId) return;
+    rafId = requestAnimationFrame(() => {
+      rafId = 0;
+      if (!disposed) onResize();
+    });
+  });
+  ro.observe(el);
+  return () => {
+    disposed = true;
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    ro.disconnect();
+  };
+}
+
+export function createProceduralAudio() {
+  let ctx: AudioContext | null = null;
+
+  const ensureCtx = (muted: boolean): AudioContext | null => {
+    if (muted || typeof window === 'undefined') return null;
+    if (!ctx && typeof navigator !== 'undefined' && navigator.userActivation && !navigator.userActivation.hasBeenActive) {
+      return null;
+    }
+    const AudioCtor =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtor) return null;
+    if (!ctx) {
+      try {
+        ctx = new AudioCtor();
+      } catch {
+        return null;
+      }
+    }
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    return ctx;
+  };
+
+  return {
+    tone(
+      muted: boolean,
+      freq: number,
+      duration: number,
+      type: OscillatorType = 'sine',
+      gainPeak = 0.06,
+      delay = 0,
+      endFreq?: number,
+    ) {
+      const audio = ensureCtx(muted);
+      if (!audio) return;
+      try {
+        const now = audio.currentTime + delay;
+        const osc = audio.createOscillator();
+        const gain = audio.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(Math.max(40, freq), now);
+        if (endFreq !== undefined) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+        }
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(audio.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch {
+        // Ignore audio scheduling errors
+      }
+    },
+  };
+}
+
+export function readBestScore(key: string): number {
+  try {
+    const raw = localStorage.getItem(key);
+    const val = raw ? parseInt(raw, 10) : 0;
+    return Number.isFinite(val) && val > 0 ? val : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function writeBestScore(key: string, score: number): number {
+  const best = Math.max(readBestScore(key), Math.round(score));
+  try {
+    localStorage.setItem(key, String(best));
+  } catch {
+    // Ignore storage quota errors
+  }
+  return best;
+}
