@@ -1,0 +1,980 @@
+<!DOCTYPE html><html lang="ar"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>فارس القافلة — لعبة الحركة</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D2A444',
+        'success': '#1B6B46',
+        'on-success': '#FFFFFF',
+        'light-primary': '#004043',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F595C',
+        'light-on-primary-container': '#8ECED1',
+        'light-secondary': '#7B5900',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FCCA66',
+        'light-on-secondary-container': '#412D00',
+        'light-tertiary': '#2A395A',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#415072',
+        'light-on-tertiary-container': '#D9E2FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF9F1',
+        'light-on-background': '#1C1C17',
+        'light-surface': '#FDF9F1',
+        'light-surface-dim': '#DDDAD2',
+        'light-surface-bright': '#FDF9F1',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7F3EB',
+        'light-surface-container': '#F1EDE6',
+        'light-surface-container-high': '#ECE8E0',
+        'light-surface-container-highest': '#E6E2DA',
+        'light-on-surface': '#1C1C17',
+        'light-surface-variant': '#DBE4E4',
+        'light-on-surface-variant': '#3F4849',
+        'light-outline': '#6F7979',
+        'light-outline-variant': '#BFC8C8',
+        'light-inverse-surface': '#31302B',
+        'light-inverse-on-surface': '#F4F0E8',
+        'light-inverse-primary': '#92D1D4',
+        'dark-primary': '#92D1D4',
+        'dark-on-primary': '#003739',
+        'dark-primary-container': '#0F595C',
+        'dark-on-primary-container': '#8ECED1',
+        'dark-secondary': '#F0BF5C',
+        'dark-on-secondary': '#412D00',
+        'dark-secondary-container': '#8A6400',
+        'dark-on-secondary-container': '#FFE9C6',
+        'dark-tertiary': '#B7C6EE',
+        'dark-on-tertiary': '#213050',
+        'dark-tertiary-container': '#415072',
+        'dark-on-tertiary-container': '#D9E2FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#14130F',
+        'dark-on-background': '#E6E2DA',
+        'dark-surface': '#14130F',
+        'dark-surface-dim': '#14130F',
+        'dark-surface-bright': '#3A3934',
+        'dark-surface-container-lowest': '#0F0E0A',
+        'dark-surface-container-low': '#1C1C17',
+        'dark-surface-container': '#20201B',
+        'dark-surface-container-high': '#2B2A25',
+        'dark-surface-container-highest': '#363530',
+        'dark-on-surface': '#E6E2DA',
+        'dark-surface-variant': '#3F4849',
+        'dark-on-surface-variant': '#BFC8C8',
+        'dark-outline': '#899393',
+        'dark-outline-variant': '#3F4849',
+        'dark-inverse-surface': '#E6E2DA',
+        'dark-inverse-on-surface': '#31302B',
+        'dark-inverse-primary': '#24686B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Amiri"', 'sans-serif'],
+        'headline': ['"Amiri"', 'sans-serif'],
+        'title': ['"Cairo"', 'sans-serif'],
+        'body': ['"Cairo"', 'sans-serif'],
+        'label': ['"Cairo"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '54px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div id="appRoot" dir="rtl" class="min-h-[1024px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Action Game Header -->
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-6 h-16 flex items-center justify-between gap-4 shrink-0">
+      <div class="flex items-center gap-3">
+        <a href="../portal-hub/PortalHubDesktop.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm hover:border-accent transition-colors">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+          <span data-i18n="backPortal">البوابة</span>
+        </a>
+        <div class="w-9 h-9 rounded-xl bg-light-primary text-light-secondary-container flex items-center justify-center border border-accent shadow-sm">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">flare</span>
+        </div>
+        <div class="flex flex-col leading-tight">
+          <h1 class="font-headline text-title-lg text-light-primary" data-i18n="pageTitle">حارس المخطوطات — ساحة النور</h1>
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-i18n="pageSubtitle">لعبة أكشن وحماية 360°: وجّه الشعاع وصد موجات الظلال عن بيت الحكمة</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-mono text-label-sm font-bold">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">trophy</span>
+          <span id="bestScoreLabel">أعلى نتيجة: 0</span>
+        </div>
+        <button id="pauseBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:border-accent">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">pause</span>
+          <span data-i18n="pauseBtn">إيقاف</span>
+        </button>
+        <button id="langToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-light-primary text-light-on-primary font-label text-label-sm hover:opacity-95">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">translate</span>
+          <span id="langToggleLabel">EN</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 360° Arena Action Workspace -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-6 py-5 flex flex-col gap-5">
+
+      <!-- Live Tactical HUD -->
+      <section class="grid grid-cols-12 gap-4 items-center">
+        <div class="col-span-3 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-3.5 flex items-center justify-between shadow-sm">
+          <div class="flex flex-col">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-i18n="hudScore">النقاط</span>
+            <span id="scoreVal" class="font-mono text-headline-md text-light-primary font-bold">0</span>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-mono text-label-sm font-bold" id="comboBadge">x1</span>
+        </div>
+
+        <div class="col-span-3 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-3.5 flex items-center justify-between shadow-sm">
+          <div class="flex flex-col">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-i18n="hudIntegrity">سلامة القبة</span>
+            <div id="heartsRow" class="flex items-center gap-1 pt-0.5 text-light-error">
+              <span class="material-symbols-outlined text-[20px]">shield</span>
+              <span class="material-symbols-outlined text-[20px]">shield</span>
+              <span class="material-symbols-outlined text-[20px]">shield</span>
+              <span class="material-symbols-outlined text-[20px]">shield</span>
+              <span class="material-symbols-outlined text-[20px]">shield</span>
+            </div>
+          </div>
+          <span id="waveBadge" class="px-2.5 py-0.5 rounded-full bg-light-primary/10 text-light-primary font-label text-label-sm">الموجة 1</span>
+        </div>
+
+        <div class="col-span-3 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-3.5 flex flex-col gap-1.5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-i18n="hudMana">طاقة الأسطرلاب</span>
+            <span id="manaPct" class="font-mono text-label-sm text-light-primary font-bold">100%</span>
+          </div>
+          <div class="h-2 rounded-full bg-light-surface-container overflow-hidden">
+            <div id="manaBar" class="h-full bg-accent transition-all duration-150" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <div class="col-span-3 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-3.5 flex items-center justify-between shadow-sm">
+          <div class="flex flex-col">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-i18n="hudDefeated">الأطياف المصدودة</span>
+            <span id="defeatedVal" class="font-mono text-headline-md text-light-secondary font-bold">0</span>
+          </div>
+          <span class="w-9 h-9 rounded-lg bg-light-secondary-container/50 text-light-secondary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_awesome</span>
+          </span>
+        </div>
+      </section>
+
+      <!-- 360° Arena Canvas Frame -->
+      <section class="relative rounded-2xl border-2 border-light-on-surface bg-light-surface-container-lowest overflow-hidden shadow-lg">
+        <canvas id="gameCanvas" width="1120" height="440" class="w-full h-[440px] block bg-light-primary cursor-crosshair"></canvas>
+
+        <!-- Start / Game Over Overlay -->
+        <div id="gameOverlay" class="absolute inset-0 bg-light-primary/85 backdrop-blur-sm flex items-center justify-center p-6">
+          <div class="max-w-xl w-full rounded-2xl bg-light-surface border-2 border-accent p-6 text-center flex flex-col items-center gap-4 shadow-2xl">
+            <div class="w-14 h-14 rounded-2xl bg-light-primary text-light-secondary-container flex items-center justify-center border border-accent">
+              <span class="material-symbols-outlined text-[30px]" aria-hidden="true">explore</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <h2 id="overlayTitle" class="font-display text-headline-lg text-light-primary" data-i18n="startTitle">احمِ قبة المخطوطات!</h2>
+              <p id="overlayDesc" class="font-body text-body-md text-light-on-surface-variant" data-i18n="startDesc">الحارس يبدأ بطيئاً؛ اجمع الجواهر الساقطة من الأطياف لتقوية سرعتك وإطلاق أشعة ثلاثية واستعادة الطاقة!</p>
+            </div>
+
+            <div class="grid grid-cols-4 gap-2 w-full text-center">
+              <div class="p-2.5 rounded-xl bg-light-surface-container-low border border-light-outline-variant">
+                <span class="font-mono text-label-sm font-bold text-light-primary block">WASD / MOUSE</span>
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-i18n="ctrlMove">حركة وتصويب 360°</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-light-surface-container-low border border-light-outline-variant">
+                <span class="font-mono text-label-sm font-bold text-light-primary block">Q</span>
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-i18n="ctrlPulse">موجة النور</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-light-surface-container-low border border-light-outline-variant">
+                <span class="font-mono text-label-sm font-bold text-light-primary block">E</span>
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-i18n="ctrlFreeze">تجميد الزمن</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-light-surface-container-low border border-light-outline-variant">
+                <span class="font-mono text-label-sm font-bold text-light-primary block">R</span>
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-i18n="ctrlHeal">ترميم القبة</span>
+              </div>
+            </div>
+
+            <button id="startGameBtn" type="button" class="w-full py-3 rounded-xl bg-light-primary text-light-on-primary font-label text-label-lg font-bold hover:opacity-95 flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_arrow</span>
+              <span id="startBtnText" data-i18n="startBtn">ابدأ الدفاع الآن</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Special Abilities Bar -->
+      <section class="grid grid-cols-12 gap-4 items-center">
+        <div class="col-span-8 grid grid-cols-4 gap-3">
+          <button id="btnFire" type="button" class="py-3 px-3 rounded-xl bg-light-primary text-light-on-primary font-label text-label-sm font-bold flex items-center justify-center gap-1.5 shadow-sm hover:opacity-95 active:scale-95 transition-transform">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">flare</span>
+            <span data-i18n="btnFire">شعاع (Space)</span>
+          </button>
+          <button id="btnPulse" type="button" class="py-3 px-3 rounded-xl bg-light-secondary-container text-light-on-secondary-container border border-accent font-label text-label-sm font-bold flex items-center justify-center gap-1.5 hover:opacity-90 active:scale-95 transition-transform">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">blur_circular</span>
+            <span data-i18n="btnPulse">موجة (Q • 25)</span>
+          </button>
+          <button id="btnFreeze" type="button" class="py-3 px-3 rounded-xl bg-light-tertiary text-light-on-tertiary font-label text-label-sm font-bold flex items-center justify-center gap-1.5 hover:opacity-90 active:scale-95 transition-transform">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">hourglass_top</span>
+            <span data-i18n="btnFreeze">تجميد (E • 35)</span>
+          </button>
+          <button id="btnHeal" type="button" class="py-3 px-3 rounded-xl bg-light-surface-container-lowest border-2 border-light-outline-variant text-light-on-surface font-label text-label-sm font-bold flex items-center justify-center gap-1.5 hover:border-accent active:scale-95 transition-transform">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">health_and_safety</span>
+            <span data-i18n="btnHeal">ترميم (R • 45)</span>
+          </button>
+        </div>
+
+        <div class="col-span-4 rounded-xl bg-light-surface-container-low border border-light-outline-variant p-3 flex items-center gap-2.5">
+          <span class="material-symbols-outlined text-[20px] text-light-primary shrink-0" aria-hidden="true">info</span>
+          <span class="font-body text-body-md text-light-on-surface-variant" data-i18n="tipText">انقر داخل الساحة للتصويب وإطلاق الأشعة 360°!</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var lang = 'ar';
+      var canvas = document.getElementById('gameCanvas');
+      var ctx = canvas.getContext('2d');
+      var W = canvas.width;
+      var H = canvas.height;
+      var cx = W / 2;
+      var cy = H / 2;
+
+      var bestScore = parseInt(localStorage.getItem('dome_defender_best') || '0', 10);
+      var state = 'idle'; // idle | playing | paused | gameover
+      var score = 0;
+      var defeated = 0;
+      var lives = 5;
+      var maxLives = 5;
+      var combo = 1;
+      var mana = 100;
+      var wave = 1;
+      var frame = 0;
+      var freezeTimer = 0;
+      var pulseRadius = 0;
+      var autoFireCooldown = 0;
+
+      var player = { x: cx, y: cy + 62, angle: -Math.PI / 2, speed: 3.2 };
+      var keys = {};
+      var mouse = { x: cx, y: cy - 80, down: false };
+      var bolts = [];
+      var enemies = [];
+      var particles = [];
+      var drops = [];
+      var buffs = { triple: 0, haste: 0 };
+
+      var uiLabels = {
+        ar: {
+          backPortal: 'البوابة',
+          pageTitle: 'حارس المخطوطات — ساحة النور',
+          pageSubtitle: 'لعبة أكشن وحماية 360°: وجّه الشعاع وصد موجات الظلال عن بيت الحكمة',
+          pauseBtn: 'إيقاف',
+          hudScore: 'النقاط',
+          hudIntegrity: 'سلامة القبة',
+          hudMana: 'طاقة الأسطرلاب',
+          hudDefeated: 'الأطياف المصدودة',
+          startTitle: 'احمِ قبة المخطوطات!',
+          startDesc: 'الحارس يبدأ بطيئاً؛ اجمع الجواهر الساقطة من الأطياف لتقوية سرعتك وإطلاق أشعة ثلاثية واستعادة الطاقة!',
+          ctrlMove: 'حركة وتصويب 360°',
+          ctrlPulse: 'موجة النور',
+          ctrlFreeze: 'تجميد الزمن',
+          ctrlHeal: 'ترميم القبة',
+          startBtn: 'ابدأ الدفاع الآن',
+          btnFire: 'شعاع (Space)',
+          btnPulse: 'موجة (Q • 25)',
+          btnFreeze: 'تجميد (E • 35)',
+          btnHeal: 'ترميم (R • 45)',
+          tipText: 'التقط الجواهر الساقطة من الأطياف لتقوية الحارس!'
+        },
+        en: {
+          backPortal: 'Portal',
+          pageTitle: 'Scroll Guardian — Arena of Light',
+          pageSubtitle: '360° Arena Action Defense: aim your astrolabe beam and repel shadow waves',
+          pauseBtn: 'Pause',
+          hudScore: 'Score',
+          hudIntegrity: 'Dome Integrity',
+          hudMana: 'Astrolabe Energy',
+          hudDefeated: 'Shadows Repelled',
+          startTitle: 'Defend the Scroll Dome!',
+          startDesc: 'The Guardian starts weak; collect relics dropped by enemies for speed, triple beams, and energy!',
+          ctrlMove: '360° Move & Aim',
+          ctrlPulse: 'Solar Pulse',
+          ctrlFreeze: 'Time Freeze',
+          ctrlHeal: 'Dome Repair',
+          startBtn: 'Start Defense',
+          btnFire: 'Beam (Space)',
+          btnPulse: 'Pulse (Q • 25)',
+          btnFreeze: 'Freeze (E • 35)',
+          btnHeal: 'Repair (R • 45)',
+          tipText: 'Pick up glowing relics dropped by enemies to power up!'
+        }
+      };
+
+      function updateHUD() {
+        var isAr = lang === 'ar';
+        document.getElementById('scoreVal').textContent = Math.floor(score);
+        document.getElementById('defeatedVal').textContent = defeated;
+        document.getElementById('comboBadge').textContent = 'x' + combo;
+        document.getElementById('manaPct').textContent = Math.floor(mana) + '%';
+        document.getElementById('manaBar').style.width = Math.floor(mana) + '%';
+        document.getElementById('bestScoreLabel').textContent = (isAr ? 'أعلى نتيجة: ' : 'Best: ') + bestScore;
+        document.getElementById('waveBadge').textContent = (isAr ? 'الموجة ' : 'Wave ') + wave;
+
+        var shieldsHtml = '';
+        for (var i = 0; i < maxLives; i++) {
+          shieldsHtml += '<span class="material-symbols-outlined text-[20px] ' + (i < lives ? 'text-light-error' : 'text-light-outline-variant') + '">shield</span>';
+        }
+        document.getElementById('heartsRow').innerHTML = shieldsHtml;
+      }
+
+      function spawnBurst(x, y, color, count) {
+        for (var i = 0; i < (count || 10); i++) {
+          var a = Math.random() * Math.PI * 2;
+          var sp = 1.5 + Math.random() * 4;
+          particles.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 22, color: color });
+        }
+      }
+
+      function spawnDrop(x, y, forceKind) {
+        var kinds = ['triple', 'haste', 'mana'];
+        if (lives < maxLives) kinds.push('heal');
+        var kind = forceKind || kinds[Math.floor(Math.random() * kinds.length)];
+        drops.push({
+          x: Math.max(40, Math.min(W - 40, x)),
+          y: Math.max(40, Math.min(H - 40, y)),
+          kind: kind,
+          life: 620
+        });
+      }
+
+      function resetGame() {
+        score = 0;
+        defeated = 0;
+        lives = maxLives;
+        combo = 1;
+        mana = 100;
+        wave = 1;
+        frame = 0;
+        freezeTimer = 0;
+        pulseRadius = 0;
+        player = { x: cx, y: cy + 62, angle: -Math.PI / 2, speed: 3.2 };
+        bolts = [];
+        enemies = [];
+        particles = [];
+        drops = [];
+        buffs = { triple: 0, haste: 0 };
+        state = 'playing';
+        document.getElementById('gameOverlay').hidden = true;
+        updateHUD();
+      }
+
+      function fireBolt() {
+        if (state !== 'playing' || autoFireCooldown > 0) return;
+        autoFireCooldown = buffs.haste > 0 ? 6 : 14;
+        var ang = Math.atan2(mouse.y - player.y, mouse.x - player.x);
+        player.angle = ang;
+        var angles = buffs.triple > 0 ? [ang - 0.16, ang, ang + 0.16] : [ang];
+        angles.forEach(function (a) {
+          bolts.push({
+            x: player.x + Math.cos(a) * 20,
+            y: player.y + Math.sin(a) * 20,
+            vx: Math.cos(a) * 13.5,
+            vy: Math.sin(a) * 13.5,
+            ang: a
+          });
+        });
+      }
+
+      function castSolarPulse() {
+        if (state !== 'playing' || mana < 25) return;
+        mana -= 25;
+        pulseRadius = 20;
+        spawnBurst(cx, cy, '#FCCA66', 20);
+        for (var i = enemies.length - 1; i >= 0; i--) {
+          var dx = enemies[i].x - cx;
+          var dy = enemies[i].y - cy;
+          if (Math.sqrt(dx * dx + dy * dy) < 290) {
+            spawnBurst(enemies[i].x, enemies[i].y, '#D2A444', 8);
+            if (Math.random() < 0.35) spawnDrop(enemies[i].x, enemies[i].y);
+            enemies.splice(i, 1);
+            defeated++;
+            score += 40 * combo;
+          }
+        }
+        updateHUD();
+      }
+
+      function castTimeFreeze() {
+        if (state !== 'playing' || mana < 35) return;
+        mana -= 35;
+        freezeTimer = 280;
+        spawnBurst(cx, cy, '#2A395A', 16);
+        updateHUD();
+      }
+
+      function castDomeHeal() {
+        if (state !== 'playing' || mana < 45 || lives >= maxLives) return;
+        mana -= 45;
+        lives++;
+        spawnBurst(cx, cy, '#0F595C', 16);
+        updateHUD();
+      }
+
+      function spawnEnemy() {
+        var edge = Math.floor(Math.random() * 4);
+        var x, y;
+        if (edge === 0) { x = Math.random() * W; y = -20; }
+        else if (edge === 1) { x = W + 20; y = Math.random() * H; }
+        else if (edge === 2) { x = Math.random() * W; y = H + 20; }
+        else { x = -20; y = Math.random() * H; }
+
+        var isArmored = wave >= 2 && Math.random() < Math.min(0.38, (wave - 1) * 0.09);
+        var baseSpd = (0.78 + Math.min(1.1, wave * 0.09)) * (isArmored ? 0.72 : 1.08);
+        var hp = isArmored ? 3 : (wave >= 3 ? 2 : 1);
+        enemies.push({
+          x: x, y: y,
+          hp: hp,
+          maxHp: hp,
+          r: isArmored ? 19 : 14,
+          speed: baseSpd,
+          kind: isArmored ? 'golem' : 'wisp',
+          spin: Math.random() * Math.PI * 2
+        });
+      }
+
+      function update() {
+        if (state !== 'playing') return;
+        frame++;
+        if (autoFireCooldown > 0) autoFireCooldown--;
+        if (freezeTimer > 0) freezeTimer--;
+        if (buffs.triple > 0) buffs.triple--;
+        if (buffs.haste > 0) buffs.haste--;
+        if (pulseRadius > 0) {
+          pulseRadius += 15;
+          if (pulseRadius > 300) pulseRadius = 0;
+        }
+        mana = Math.min(100, mana + 0.10);
+        wave = 1 + Math.floor(defeated / 10);
+
+        // Periodic arena relic drop every ~10 seconds
+        if (frame % 600 === 0) {
+          var angDrop = Math.random() * Math.PI * 2;
+          var distDrop = 105 + Math.random() * 85;
+          spawnDrop(cx + Math.cos(angDrop) * distDrop, cy + Math.sin(angDrop) * distDrop);
+        }
+
+        // Player movement (weaker base speed unless haste buff active)
+        var curSpeed = buffs.haste > 0 ? 5.2 : player.speed;
+        var mx = 0, my = 0;
+        if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
+        if (keys['KeyS'] || keys['ArrowDown']) my += 1;
+        if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
+        if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+        if (mx !== 0 || my !== 0) {
+          var len = Math.sqrt(mx * mx + my * my);
+          player.x = Math.max(26, Math.min(W - 26, player.x + (mx / len) * curSpeed));
+          player.y = Math.max(26, Math.min(H - 26, player.y + (my / len) * curSpeed));
+        }
+        player.angle = Math.atan2(mouse.y - player.y, mouse.x - player.x);
+        if (mouse.down) fireBolt();
+
+        // Collect power-up drops
+        for (var d = drops.length - 1; d >= 0; d--) {
+          drops[d].life--;
+          if (drops[d].life <= 0) {
+            drops.splice(d, 1);
+            continue;
+          }
+          var ddx = drops[d].x - player.x;
+          var ddy = drops[d].y - player.y;
+          if (Math.sqrt(ddx * ddx + ddy * ddy) < 28) {
+            var kind = drops[d].kind;
+            if (kind === 'triple') buffs.triple = 720;
+            else if (kind === 'haste') buffs.haste = 720;
+            else if (kind === 'mana') mana = Math.min(100, mana + 35);
+            else if (kind === 'heal' && lives < maxLives) lives++;
+            spawnBurst(drops[d].x, drops[d].y, '#FCCA66', 14);
+            score += 50;
+            drops.splice(d, 1);
+            updateHUD();
+          }
+        }
+
+        // Spawn enemies
+        var spawnInterval = Math.max(36, 88 - wave * 5);
+        if (frame % spawnInterval === 0) spawnEnemy();
+
+        // Update bolts
+        for (var b = bolts.length - 1; b >= 0; b--) {
+          bolts[b].x += bolts[b].vx;
+          bolts[b].y += bolts[b].vy;
+          if (bolts[b].x < -10 || bolts[b].x > W + 10 || bolts[b].y < -10 || bolts[b].y > H + 10) {
+            bolts.splice(b, 1);
+          }
+        }
+
+        // Update enemies
+        for (var i = enemies.length - 1; i >= 0; i--) {
+          var e = enemies[i];
+          if (freezeTimer <= 0) {
+            var ang = Math.atan2(cy - e.y, cx - e.x);
+            e.x += Math.cos(ang) * e.speed;
+            e.y += Math.sin(ang) * e.speed;
+            e.spin += e.kind === 'golem' ? 0.03 : 0.06;
+          }
+
+          // Hit by bolt
+          var hit = false;
+          for (var b = bolts.length - 1; b >= 0; b--) {
+            var dx = bolts[b].x - e.x;
+            var dy = bolts[b].y - e.y;
+            if (Math.sqrt(dx * dx + dy * dy) < e.r + 11) {
+              bolts.splice(b, 1);
+              e.hp--;
+              hit = true;
+              spawnBurst(e.x, e.y, '#FCCA66', 7);
+              if (e.hp <= 0) {
+                if (e.kind === 'golem' || Math.random() < 0.38) {
+                  spawnDrop(e.x, e.y);
+                }
+                enemies.splice(i, 1);
+                defeated++;
+                combo = Math.min(6, combo + 1);
+                score += (e.kind === 'golem' ? 80 : 40) * combo;
+                mana = Math.min(100, mana + 4);
+              }
+              break;
+            }
+          }
+          if (hit && e.hp <= 0) continue;
+
+          // Reached central dome
+          var cdx = e.x - cx;
+          var cdy = e.y - cy;
+          if (Math.sqrt(cdx * cdx + cdy * cdy) < 38 + e.r) {
+            enemies.splice(i, 1);
+            lives--;
+            combo = 1;
+            spawnBurst(cx, cy, '#BA1A1A', 14);
+            if (lives <= 0) {
+              endGame();
+              return;
+            }
+          }
+        }
+
+        // Particles
+        for (var p = particles.length - 1; p >= 0; p--) {
+          particles[p].x += particles[p].vx;
+          particles[p].y += particles[p].vy;
+          particles[p].life--;
+          if (particles[p].life <= 0) particles.splice(p, 1);
+        }
+
+        if (frame % 4 === 0) updateHUD();
+      }
+
+      function endGame() {
+        state = 'gameover';
+        if (Math.floor(score) > bestScore) {
+          bestScore = Math.floor(score);
+          localStorage.setItem('dome_defender_best', String(bestScore));
+        }
+        updateHUD();
+        var isAr = lang === 'ar';
+        document.getElementById('overlayTitle').textContent = isAr ? 'سقطت القبة!' : 'Dome Breached!';
+        document.getElementById('overlayDesc').textContent = (isAr ? 'النتيجة: ' : 'Score: ') + Math.floor(score) + ' · ' + (isAr ? 'الأطياف: ' : 'Repelled: ') + defeated;
+        document.getElementById('startBtnText').textContent = isAr ? 'دافع مجدداً' : 'Defend Again';
+        document.getElementById('gameOverlay').hidden = false;
+      }
+
+      function drawStarPolygon(x, y, points, outerR, innerR, rot) {
+        ctx.beginPath();
+        for (var i = 0; i < points * 2; i++) {
+          var r = (i % 2 === 0) ? outerR : innerR;
+          var a = rot + (i * Math.PI) / points;
+          var px = x + Math.cos(a) * r;
+          var py = y + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      }
+
+      function draw() {
+        // Courtyard floor
+        ctx.fillStyle = '#004043';
+        ctx.fillRect(0, 0, W, H);
+
+        // Soft radial sanctuary glow
+        var glow = ctx.createRadialGradient(cx, cy, 20, cx, cy, 320);
+        glow.addColorStop(0, 'rgba(210, 164, 68, 0.16)');
+        glow.addColorStop(1, 'rgba(0, 64, 67, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, W, H);
+
+        // Geometric compass rays & star rings
+        ctx.strokeStyle = freezeTimer > 0 ? 'rgba(252, 202, 102, 0.4)' : 'rgba(210, 164, 68, 0.14)';
+        ctx.lineWidth = 1.5;
+        for (var k = 0; k < 8; k++) {
+          var rayAng = (k * Math.PI) / 4;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(rayAng) * 44, cy + Math.sin(rayAng) * 44);
+          ctx.lineTo(cx + Math.cos(rayAng) * 320, cy + Math.sin(rayAng) * 320);
+          ctx.stroke();
+        }
+        [95, 175, 260].forEach(function (r) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        // Solar pulse ring
+        if (pulseRadius > 0) {
+          ctx.strokeStyle = '#FCCA66';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.arc(cx, cy, pulseRadius, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Central Manuscript Sanctuary Dome (8-pointed scalloped base + open scroll)
+        var auraR = 44 + Math.sin(frame * 0.06) * 3;
+        ctx.strokeStyle = 'rgba(252, 202, 102, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, auraR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#FDF9F1';
+        drawStarPolygon(cx, cy, 8, 38, 32, Math.PI / 8);
+        ctx.fill();
+        ctx.strokeStyle = '#D2A444';
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+
+        // Open illuminated manuscript icon
+        ctx.fillStyle = '#0F595C';
+        ctx.beginPath();
+        ctx.roundRect(cx - 14, cy - 11, 13, 22, 2);
+        ctx.roundRect(cx + 1, cy - 11, 13, 22, 2);
+        ctx.fill();
+        ctx.fillStyle = '#FCCA66';
+        ctx.fillRect(cx - 10, cy - 5, 6, 2);
+        ctx.fillRect(cx - 10, cy, 6, 2);
+        ctx.fillRect(cx + 4, cy - 5, 6, 2);
+        ctx.fillRect(cx + 4, cy, 6, 2);
+
+        // Aiming guide line & reticle (when playing)
+        if (state === 'playing') {
+          ctx.save();
+          ctx.setLineDash([5, 7]);
+          ctx.strokeStyle = 'rgba(252, 202, 102, 0.35)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(player.x, player.y);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.strokeStyle = '#FCCA66';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(mouse.x, mouse.y, 9, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(mouse.x, mouse.y, 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#FDF9F1';
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Relic Drops
+        drops.forEach(function (dr) {
+          if (dr.life < 120 && Math.floor(dr.life / 8) % 2 === 1) return;
+          var color = dr.kind === 'triple' ? '#FCCA66'
+            : dr.kind === 'haste' ? '#4ADE80'
+            : dr.kind === 'heal' ? '#FB7185'
+            : '#7DD3FC';
+          var tag = dr.kind === 'triple' ? (lang === 'ar' ? 'شعاع×3' : 'x3 Beam')
+            : dr.kind === 'haste' ? (lang === 'ar' ? 'سرعة' : 'Haste')
+            : dr.kind === 'heal' ? (lang === 'ar' ? 'درع+' : '+Shield')
+            : (lang === 'ar' ? 'طاقة+' : '+Energy');
+          ctx.save();
+          ctx.translate(dr.x, dr.y + Math.sin(frame * 0.1 + dr.x) * 3);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, 14, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = color;
+          drawStarPolygon(0, 0, 4, 10, 5, frame * 0.05);
+          ctx.fill();
+          ctx.fillStyle = '#FDF9F1';
+          ctx.font = 'bold 11px Cairo, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(tag, 0, -18);
+          ctx.restore();
+        });
+
+        // Bolts (luminous tapered comet bolts)
+        bolts.forEach(function (b) {
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.rotate(b.ang);
+          ctx.fillStyle = '#FCCA66';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 10, 4.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#FDF9F1';
+          ctx.beginPath();
+          ctx.arc(3, 0, 3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // Enemies (faceted stars & armored golems)
+        enemies.forEach(function (e) {
+          ctx.save();
+          ctx.translate(e.x, e.y);
+          if (e.kind === 'golem') {
+            ctx.fillStyle = '#2A395A';
+            drawStarPolygon(0, 0, 8, e.r, e.r * 0.78, e.spin);
+            ctx.fill();
+            ctx.strokeStyle = freezeTimer > 0 ? '#FCCA66' : '#D2A444';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+            ctx.fillStyle = '#FCCA66';
+            ctx.beginPath();
+            ctx.arc(0, 0, 5, 0, Math.PI * 2);
+            ctx.fill();
+            // HP pips
+            var startX = -(e.maxHp * 9 - 3) / 2;
+            for (var h = 0; h < e.maxHp; h++) {
+              ctx.fillStyle = h < e.hp ? '#FCCA66' : 'rgba(253, 249, 241, 0.25)';
+              ctx.fillRect(startX + h * 9, -e.r - 8, 6, 3);
+            }
+          } else {
+            ctx.fillStyle = '#BA1A1A';
+            drawStarPolygon(0, 0, 4, e.r + 2, e.r * 0.55, e.spin);
+            ctx.fill();
+            ctx.strokeStyle = freezeTimer > 0 ? '#FCCA66' : '#FFDAD6';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.fillStyle = '#FDF9F1';
+            ctx.beginPath();
+            ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          if (freezeTimer > 0) {
+            ctx.strokeStyle = 'rgba(252, 202, 102, 0.85)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, e.r + 5, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+
+        // Player Astrolabe Guardian (8-pointed golden star + tapered emitter)
+        ctx.save();
+        ctx.translate(player.x, player.y);
+        if (buffs.haste > 0 || buffs.triple > 0) {
+          ctx.strokeStyle = buffs.triple > 0 ? '#FCCA66' : '#4ADE80';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, 22, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.rotate(player.angle);
+        ctx.fillStyle = '#D2A444';
+        drawStarPolygon(0, 0, 8, 18, 11, 0);
+        ctx.fill();
+        ctx.strokeStyle = '#FDF9F1';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        // Tapered beam emitter
+        ctx.fillStyle = '#FDF9F1';
+        ctx.beginPath();
+        ctx.moveTo(10, -5);
+        ctx.lineTo(24, 0);
+        ctx.lineTo(10, 5);
+        ctx.closePath();
+        ctx.fill();
+        // Center emerald jewel
+        ctx.fillStyle = '#0F595C';
+        ctx.beginPath();
+        ctx.arc(0, 0, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Active Buffs HUD inside canvas
+        if (state === 'playing' && (buffs.triple > 0 || buffs.haste > 0)) {
+          var bx = 16;
+          ctx.font = 'bold 12px Cairo, sans-serif';
+          ctx.textAlign = 'left';
+          if (buffs.triple > 0) {
+            var tTxt = (lang === 'ar' ? 'شعاع ثلاثي: ' : 'Triple Beam: ') + Math.ceil(buffs.triple / 60) + 's';
+            ctx.fillStyle = 'rgba(252, 202, 102, 0.92)';
+            ctx.beginPath();
+            ctx.roundRect(bx, 14, 130, 26, 8);
+            ctx.fill();
+            ctx.fillStyle = '#271900';
+            ctx.fillText(tTxt, bx + 10, 31);
+            bx += 140;
+          }
+          if (buffs.haste > 0) {
+            var hTxt = (lang === 'ar' ? 'سرعة فائقة: ' : 'Swift Haste: ') + Math.ceil(buffs.haste / 60) + 's';
+            ctx.fillStyle = 'rgba(74, 222, 128, 0.92)';
+            ctx.beginPath();
+            ctx.roundRect(bx, 14, 130, 26, 8);
+            ctx.fill();
+            ctx.fillStyle = '#004043';
+            ctx.fillText(hTxt, bx + 10, 31);
+          }
+        }
+
+        // Particles
+        particles.forEach(function (pt) {
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Paused banner
+        if (state === 'paused') {
+          ctx.fillStyle = 'rgba(0, 64, 67, 0.65)';
+          ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = '#FDF9F1';
+          ctx.font = 'bold 28px Cairo, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(lang === 'ar' ? 'اللعبة متوقفة مؤقتاً' : 'Game Paused', cx, cy);
+        }
+      }
+
+      function loop() {
+        update();
+        draw();
+        requestAnimationFrame(loop);
+      }
+
+      canvas.addEventListener('mousemove', function (e) {
+        var rect = canvas.getBoundingClientRect();
+        mouse.x = (e.clientX - rect.left) * (W / rect.width);
+        mouse.y = (e.clientY - rect.top) * (H / rect.height);
+      });
+      canvas.addEventListener('mousedown', function () { mouse.down = true; fireBolt(); });
+      window.addEventListener('mouseup', function () { mouse.down = false; });
+
+      document.getElementById('startGameBtn').addEventListener('click', resetGame);
+      document.getElementById('btnFire').addEventListener('click', fireBolt);
+      document.getElementById('btnPulse').addEventListener('click', castSolarPulse);
+      document.getElementById('btnFreeze').addEventListener('click', castTimeFreeze);
+      document.getElementById('btnHeal').addEventListener('click', castDomeHeal);
+      document.getElementById('pauseBtn').addEventListener('click', function () {
+        if (state === 'playing') state = 'paused';
+        else if (state === 'paused') state = 'playing';
+      });
+
+      document.addEventListener('keydown', function (e) {
+        keys[e.code] = true;
+        if (e.code === 'Space') { e.preventDefault(); fireBolt(); }
+        if (e.code === 'KeyQ') castSolarPulse();
+        if (e.code === 'KeyE') castTimeFreeze();
+        if (e.code === 'KeyR') castDomeHeal();
+      });
+      document.addEventListener('keyup', function (e) { keys[e.code] = false; });
+
+      document.getElementById('langToggleBtn').addEventListener('click', function () {
+        lang = lang === 'ar' ? 'en' : 'ar';
+        document.documentElement.lang = lang;
+        document.getElementById('appRoot').dir = lang === 'ar' ? 'rtl' : 'ltr';
+        document.getElementById('langToggleLabel').textContent = lang === 'ar' ? 'EN' : 'عربي';
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          var k = el.getAttribute('data-i18n');
+          if (uiLabels[lang][k]) el.textContent = uiLabels[lang][k];
+        });
+        updateHUD();
+      });
+
+      updateHUD();
+      loop();
+    })();
+  </script>
+
+
+</body></html>

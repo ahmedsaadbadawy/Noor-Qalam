@@ -13,6 +13,15 @@ export const IslamicFactPopup: React.FC<IslamicFactPopupProps> = ({ fact, lang, 
   if (!fact) return null;
   const isAr = lang === 'ar';
   const isPillar = fact.category === 'pillar';
+  const isDhikr = fact.category === 'dhikr';
+  const isName = fact.category === 'name';
+  const bgClass = isPillar
+    ? 'bg-gradient-to-br from-[#06322b] via-[#0a443a] to-[#05231e] border-[#fcca66]/70'
+    : isDhikr
+      ? 'bg-gradient-to-br from-[#0b3b36] via-[#0f5149] to-[#072623] border-[#f5c45e]/80'
+      : isName
+        ? 'bg-gradient-to-br from-[#1b2248] via-[#273264] to-[#111530] border-[#fcd37d]/80'
+        : 'bg-gradient-to-br from-[#102542] via-[#153154] to-[#0a192e] border-[#fcca66]/70';
 
   return (
     <div
@@ -24,11 +33,7 @@ export const IslamicFactPopup: React.FC<IslamicFactPopupProps> = ({ fact, lang, 
       }}
     >
       <div
-        className={`relative w-full max-w-md rounded-3xl border-2 p-6 sm:p-7 text-center shadow-2xl animate-modal-pop overflow-hidden ${
-          isPillar
-            ? 'bg-gradient-to-br from-[#06322b] via-[#0a443a] to-[#05231e] border-[#fcca66]/70'
-            : 'bg-gradient-to-br from-[#102542] via-[#153154] to-[#0a192e] border-[#fcca66]/70'
-        }`}
+        className={`relative w-full max-w-md rounded-3xl border-2 p-6 sm:p-7 text-center shadow-2xl animate-modal-pop overflow-hidden ${bgClass}`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Subtle geometric corner accents */}

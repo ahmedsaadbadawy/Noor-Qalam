@@ -81,6 +81,15 @@ import {
   Info,
   HelpCircle,
   Menu,
+  ShieldCheck,
+  BadgeCheck,
+  Flag,
+  SkipBack,
+  SkipForward,
+  Heart,
+  Handshake,
+  Users,
+  HandHeart,
 } from 'lucide-react';
 
 export type IconName =
@@ -172,7 +181,16 @@ export type IconName =
   | 'sliders'
   | 'info'
   | 'help'
-  | 'menu';
+  | 'menu'
+  | 'verified_user'
+  | 'verified'
+  | 'flag'
+  | 'skip_previous'
+  | 'skip_next'
+  | 'favorite'
+  | 'handshake'
+  | 'person_search'
+  | 'volunteer_activism';
 
 interface IconProps {
   name: IconName | string;
@@ -273,6 +291,15 @@ const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: 
   info: Info,
   help: HelpCircle,
   menu: Menu,
+  verified_user: ShieldCheck,
+  verified: BadgeCheck,
+  flag: Flag,
+  skip_previous: SkipBack,
+  skip_next: SkipForward,
+  favorite: Heart,
+  handshake: Handshake,
+  person_search: Users,
+  volunteer_activism: HandHeart,
 };
 
 export const Icon: React.FC<IconProps> = ({

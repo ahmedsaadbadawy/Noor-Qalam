@@ -31,11 +31,32 @@ interface HubCard {
 
 const HUB_CARDS: HubCard[] = [
   {
+    id: 'khilafa',
+    route: '/khilafa',
+    category: 'studio',
+    img: '/src/assets/images/khilafa_golden_observatory_1798394264206.jpg',
+    icon: 'menu_book',
+    fallbackBg: 'from-[#0e3f2d] via-[#13533c] to-[#c99a3b]',
+    titleAr: 'سجل الخلافة والعصور الذهبية',
+    titleEn: 'Khilafa & Golden Age Chronicle',
+    subtitleAr: 'قصص مصوّرة وموسوعة موثّقة',
+    subtitleEn: 'Illustrated Comic Chronicle',
+    descAr: 'رحلة تفاعلية عبر 6 فروع و14 فصلاً و84 لوحة مصوّرة بالسحب والملاحظات، وتشمل الأدلة المادية على وجود الله للشيخ الشعراوي.',
+    descEn: 'Journey through 6 branches, 14 chapters, and 84 swipeable comic panels, including Sheikh al-Shaarawi’s Material Proofs of Allah.',
+    tagAr: 'جديد · قصص مصوّرة',
+    tagEn: 'New · Illustrated Chronicle',
+    metaAr: '6 فروع · 14 فصلاً · 84 لوحة',
+    metaEn: '6 Branches · 14 Chapters · 84 Panels',
+    ctaAr: 'تصفّح السجل',
+    ctaEn: 'Read Chronicle',
+    accentColor: '#C99A3B',
+  },
+  {
     id: 'desert-run',
     route: '/desert-run',
     category: 'games',
     isAction: true,
-    img: 'https://lh3.googleusercontent.com/aida/ALJJyrDzoAoXV-5b2OiP24qnmid63OJAoh5BKzSDGF-FJXB6Cp2aUIXZFsm8CjhmY13TZZUudP4f9tvNZqbAMNGozTcbSn6Zf0k-KaBRe9ZpQ2IMibxSd1XvG_3TxddpQC4CmKn06Set-f-qLGjZxd-HUVWxtvu6DrXEEXMR_6mq78v5-SGpoX-bBAxmfhGqvmF6dwKpjjE2jC1H78S2GvQZECZxtsnlUbkc1AtBvQoHLZzzFKvwqqVamONdwmE',
+    img: '/src/assets/images/desert_run_card_1798395058737.jpg',
     icon: 'landscape',
     fallbackBg: 'from-[#1a3347] via-[#7c4d2f] to-[#d2a444]',
     titleAr: 'عدّاء الصحراء',
@@ -56,7 +77,7 @@ const HUB_CARDS: HubCard[] = [
     id: 'noor-light',
     route: '/noor-light',
     category: 'games',
-    img: 'https://lh3.googleusercontent.com/aida/ALJJyrCSLWucHAh5Mj_fm9WzA_qlw_vysov9wGFyqyChahMN9kC8pJKUh2KDmI7YJwWbGouwaM9v2Q987oiUdr1C_wiXVxeeh1x14ye6kAqmn30mVGz8r8YQ-ZbxsEo-VZQhQVe6oT0cV9omAb1pN47-W0uTMf9p8XpkYlOdYqjlKjSb2Hy_riaTjl4aIqO8cA-_tpnxVEy9iSEiTZJsgMxicm35Ihkp14W_3VWrQPudbDNEy08vOWTNB2uCu6E',
+    img: '/src/assets/images/noor_light_card_1798395059994.jpg',
     icon: 'wb_sunny',
     fallbackBg: 'from-[#0d2230] via-[#12454c] to-[#d2a444]',
     titleAr: 'نور الضياء',
@@ -77,7 +98,7 @@ const HUB_CARDS: HubCard[] = [
     id: 'noor-words',
     route: '/noor-words',
     category: 'games',
-    img: 'https://lh3.googleusercontent.com/aida/ALJJyrBH9p-QEH4zQ-kl2Che_FGyzeYWVYdYrXRo4gQOQgdLzgoXxY6oRqH5EiRAFjDnbhpCdAiB2iQpfCipQMBJWQ6Quv1j0KWO7GjNuKa1R6GYi4S8iYs0cBL_38IVw96z5wmymrVSCtusEKiTtmXhruljRaoRSh_QeeM1-Q8YkwxqDeQowjKm-PHNjgVau_dJAR4siV0gQkpe03GJyApuKZjGgA9YKm23dWQtdq8goEoU3c_Zhku5HDDiJO4',
+    img: '/src/assets/images/noor_words_card_1798395060424.jpg',
     icon: 'grid_view',
     fallbackBg: 'from-[#1a2640] via-[#2a395a] to-[#b5872f]',
     titleAr: 'كلمات النور',
@@ -119,7 +140,7 @@ const HUB_CARDS: HubCard[] = [
     id: 'qalam-learn',
     route: '/qalam-learn',
     category: 'studio',
-    img: 'https://lh3.googleusercontent.com/aida/ALJJyrBiDkYAbYWU5sQIj6_fHsnsNFqaHinCQz4ZJX5sZNF3r4KyApsu5IyUUshOc9mEJvutykQzpI8zjcqf3tsVzGXi7AbvJvT7yAp7_zh9pdjNexEUeUZhYouIprZo-Uf_IyymiSS0QARkVCpx5gWyKSz-2K0Lt9YwDaCXN-mphrk4gGUN3-jA3h1hs-Pc4vcmv-YTR8hMiH9G1L_q7hMGcg_t54I3936ptbKLgTdkfZG4FZd-pkvSEfyJgC3t',
+    img: '/src/assets/images/qalam_learn_card_1798395060678.jpg',
     icon: 'draw',
     fallbackBg: 'from-[#4d350f] via-[#7b5900] to-[#d2a444]',
     titleAr: 'تعلّم وتتبّع قلم',
@@ -162,7 +183,7 @@ const HUB_CARDS: HubCard[] = [
     id: 'al-mizan',
     route: '/al-mizan',
     category: 'games',
-    img: 'https://lh3.googleusercontent.com/aida/ALJJyrDBgnDmixoYxfemw0K5yNtxe68fw6mXtgnnhcn_LvfhAzOTSQc6jcuVZRd2PeoiW0_CcqB5BEBZwgHkvpozy4I1-cCM49lIgS1KV11KJGukRSq1EZ73S4ENrP5ujXS5zz0I5pOTFNJ7G-wzNeUB5CTw66YNHRtEpV3vSrB8nBq4v81ZSrM5gLVZlhDUNZEmhdiwIijMke-BEhthGSWpNmoxl11715EuZTW0EPIxQ-mPT-KOT0koxrqk',
+    img: '/src/assets/images/al_mizan_card_v2_1798395073499.jpg',
     icon: 'history_edu',
     fallbackBg: 'from-[#0f3827] via-[#1b6b46] to-[#d2a444]',
     titleAr: 'الميزان',
@@ -373,6 +394,49 @@ const HUB_CARDS: HubCard[] = [
     ctaEn: 'Dive Now',
     accentColor: '#0D9488',
   },
+  {
+    id: 'scroll-guardian',
+    route: '/scroll-guardian',
+    category: 'games',
+    isAction: true,
+    img: '/src/assets/images/scroll_guardian_card_1798395394290.jpg',
+    icon: 'flare',
+    fallbackBg: 'from-[#004043] via-[#0f595c] to-[#d2a444]',
+    titleAr: 'حارس القرية',
+    titleEn: 'Village Guardian',
+    subtitleAr: 'حماية القرية 360°',
+    subtitleEn: '360° Village Defense',
+    descAr: 'وجّه شعاع الأسطرلاب وصد موجات المهاجمين عن القرية، واجمع جواهر الشعاع الثلاثي والسرعة والطاقة.',
+    descEn: 'Aim your astrolabe beam 360° to defend the village from waves of attackers and collect triple-beam and haste relics.',
+    tagAr: 'لعبة حركية جديدة',
+    tagEn: 'New Action Game',
+    metaAr: '360° · 4 قدرات · جواهر تقوية',
+    metaEn: '360° · 4 Abilities · Power Relics',
+    ctaAr: 'احمِ القرية',
+    ctaEn: 'Defend Village',
+    accentColor: '#004043',
+  },
+  {
+    id: 'oasis-guardians',
+    route: '/oasis-guardians',
+    category: 'games',
+    img: '/src/assets/images/oasis_guardians_card_1798395813626.jpg',
+    icon: 'shield',
+    fallbackBg: 'from-[#004043] via-[#1b6b46] to-[#d2a444]',
+    titleAr: 'حراس الواحة',
+    titleEn: 'Oasis Guardians',
+    subtitleAr: 'الحملة العسكرية التكتيكية 6×6',
+    subtitleEn: 'Tactical Military Campaign',
+    descAr: 'قد جيشك عبر 3 جبهات (بغداد، سمرقند، الصحراء) وحرّر الحصون الثلاثة وابنِ الثكنات والأبراج والمصليات.',
+    descEn: 'Command your army across 3 fronts (Baghdad, Samarkand, Sahara), free all 3 Fortresses, and handle raids & moral choices.',
+    tagAr: 'لعبة استراتيجية جديدة',
+    tagEn: 'New Strategy Game',
+    metaAr: '3 جبهات · معارك · أحداث وتوازنات',
+    metaEn: '3 Fronts · Battles · Encounters',
+    ctaAr: 'ابدأ الحملة',
+    ctaEn: 'Launch Campaign',
+    accentColor: '#004043',
+  },
 ];
 
 const OasisMemoryArt: React.FC<{ className?: string }> = ({ className = '' }) => (
@@ -577,7 +641,7 @@ const MediaImage: React.FC<{
 };
 
 export const PortalHub: React.FC = () => {
-  const { lang, toggleLang, soundEnabled, toggleSound, navigate, globalXp, desertBest } = useApp();
+  const { lang, toggleLang, soundEnabled, toggleSound, navigate, globalXp } = useApp();
   const [filter, setFilter] = useState<CategoryFilter>('all');
   const [showBackup, setShowBackup] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -604,6 +668,15 @@ export const PortalHub: React.FC = () => {
         : HUB_CARDS.filter((c) => c.category === filter);
 
   const heroCard = HUB_CARDS[0];
+  const khilafaDoneCount = (() => {
+    try {
+      const raw = localStorage.getItem('khilafaCompleted');
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.length : 0;
+    } catch {
+      return 0;
+    }
+  })();
 
   return (
     <div className="min-h-screen bg-light-background text-light-on-background flex flex-col">
@@ -641,11 +714,11 @@ export const PortalHub: React.FC = () => {
             <button
               onClick={() => {
                 playSound('click');
-                navigate('/desert-run');
+                navigate('/khilafa');
               }}
               className="text-light-on-surface-variant hover:text-light-primary transition-colors pb-1 cursor-pointer whitespace-nowrap"
             >
-              {isAr ? 'عدّاء الصحراء' : 'Desert Run'}
+              {isAr ? 'سجل الخلافة' : 'Khilafa Chronicle'}
             </button>
             <button
               onClick={() => {
@@ -844,25 +917,25 @@ export const PortalHub: React.FC = () => {
       </div>
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-6 sm:py-10 space-y-8 sm:space-y-10">
-        {/* Hero Spotlight */}
-        <section className="relative rounded-2xl overflow-hidden border border-accent/40 shadow-lg bg-light-primary text-white animate-fade-up">
+        {/* Hero Spotlight — Khilafa & Golden Age Chronicle */}
+        <section className="relative rounded-2xl overflow-hidden border border-[#C99A3B]/50 shadow-lg bg-[#0E3F2D] text-white animate-fade-up">
           <div className="grid lg:grid-cols-12 items-stretch min-h-[340px]">
             {/* Text Side */}
-            <div className="lg:col-span-6 p-7 sm:p-10 flex flex-col justify-between relative z-10 bg-gradient-to-b from-light-primary via-light-primary to-[#002f32]">
+            <div className="lg:col-span-6 p-7 sm:p-10 flex flex-col justify-between relative z-10 bg-gradient-to-b from-[#0E3F2D] via-[#0E3F2D] to-[#082419]">
               <div className="space-y-4">
-                <p className="text-xs font-semibold text-light-secondary-container flex items-center gap-2">
-                  <Icon name="workspace_premium" size={16} />
-                  <span>{isAr ? 'بوابة الألعاب والتعلّم التفاعلي' : 'Interactive Games & Calligraphy Portal'}</span>
+                <p className="text-xs font-semibold text-[#E8C87A] flex items-center gap-2">
+                  <Icon name="menu_book" size={16} />
+                  <span>{isAr ? 'سلسلة القصص المصوّرة الموثّقة · التعلّم والاستوديو' : 'Verified Illustrated Chronicle · Learning & Studio'}</span>
                 </p>
 
                 <h1 className="font-display text-3xl sm:text-5xl font-bold leading-tight text-white">
-                  {isAr ? 'اختر لعبتك أو رحلة التعلّم' : 'Choose Your Game or Learning Journey'}
+                  {isAr ? 'سجل الخلافة والعصور الذهبية' : 'Khilafa & Golden Age Chronicle'}
                 </h1>
 
-                <p className="text-light-on-primary-container text-sm sm:text-base leading-relaxed max-w-xl">
+                <p className="text-stone-200 text-sm sm:text-base leading-relaxed max-w-xl">
                   {isAr
-                    ? 'ست عشرة تجربة عربية تفاعلية تضم 6 ألعاب بعوالم مفتوحة وشخصيات متحركة مختلفة، ومعلومات إسلامية قيّمة عن أركان الإسلام والخلفاء الراشدين بعد كل مرحلة!'
-                    : 'Sixteen interactive experiences featuring 6 Open World animated-character adventures and concise Islamic knowledge popups after every stage!'}
+                    ? 'اكتشف سيرة الخلفاء الراشدين والصحابة وحواضر العلم، وقصص «الأدلة المادية على وجود الله» للشيخ الشعراوي، عبر 6 فروع و14 فصلاً و84 لوحة مصوّرة بالسحب والملاحظات.'
+                    : 'Explore the Rightly Guided Caliphs, Golden Age centers, and Sheikh al-Shaarawi’s “Material Proofs of Allah” across 6 branches, 14 chapters, and 84 swipeable comic panels.'}
                 </p>
               </div>
 
@@ -870,22 +943,22 @@ export const PortalHub: React.FC = () => {
                 <button
                   onClick={() => {
                     playSound('click');
-                    navigate('/desert-run');
+                    navigate('/khilafa');
                   }}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-accent hover:bg-[#c39535] text-[#281b00] font-bold text-sm shadow-md transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#C99A3B] hover:bg-[#b88b2f] text-[#1f1604] font-bold text-sm shadow-md transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <Icon name="play_arrow" size={18} />
-                  {isAr ? 'العب عدّاء الصحراء' : 'Play Desert Run'}
+                  <Icon name="menu_book" size={18} />
+                  {isAr ? 'افتح سجل الخلافة' : 'Open Khilafa Chronicle'}
                 </button>
 
                 <div className="flex items-center gap-2.5 text-white">
-                  <Icon name="emoji_events" size={20} className="text-accent" />
+                  <Icon name="auto_stories" size={20} className="text-[#E8C87A]" />
                   <div className="leading-tight">
-                    <div className="text-[11px] text-light-on-primary-container">
-                      {isAr ? 'أعلى نتيجة' : 'Best Score'}
+                    <div className="text-[11px] text-stone-300">
+                      {isAr ? 'التقدّم في الفصول' : 'Chapters Progress'}
                     </div>
-                    <div className="font-mono font-bold text-base tabular-nums">
-                      {desertBest.toLocaleString()}
+                    <div dir="ltr" className="font-mono font-bold text-base tabular-nums">
+                      {khilafaDoneCount} / 14
                     </div>
                   </div>
                 </div>
@@ -895,15 +968,15 @@ export const PortalHub: React.FC = () => {
             {/* Visual Side */}
             <div className="lg:col-span-6 relative min-h-[240px] lg:min-h-full overflow-hidden">
               <MediaImage
-                src={heroCard.img}
+                src="/src/assets/images/khilafa_mushaf_golden_1798394262383.jpg"
                 alt={isAr ? heroCard.titleAr : heroCard.titleEn}
                 icon={heroCard.icon}
                 fallbackBg={heroCard.fallbackBg}
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
               <div className="absolute bottom-4 start-4 end-4 flex items-center justify-between gap-2 text-white text-xs font-semibold">
-                <span>{isAr ? 'عدّاء الصحراء · سرعة قابلة للتخصيص' : 'Desert Run · Custom Speed Control'}</span>
-                <span className="font-mono text-accent tabular-nums">16 / 16</span>
+                <span>{isAr ? '6 فروع · 84 لوحة مصوّرة · سحب وملاحظات' : '6 Branches · 84 Comic Panels · Swipe & Notes'}</span>
+                <span dir="ltr" className="font-mono text-[#E8C87A] tabular-nums">{totalCount} / {totalCount}</span>
               </div>
             </div>
           </div>

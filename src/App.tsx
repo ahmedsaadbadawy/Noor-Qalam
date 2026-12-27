@@ -30,6 +30,9 @@ import { SkyGlider } from './pages/SkyGlider';
 import { OasisBouncer } from './pages/OasisBouncer';
 import { SandSkimmer } from './pages/SandSkimmer';
 import { PearlDiver } from './pages/PearlDiver';
+import { KhilafaChronicle } from './pages/KhilafaChronicle';
+import { ScrollGuardian } from './pages/ScrollGuardian';
+import { OasisGuardians } from './pages/OasisGuardians';
 
 const AppRouter: React.FC = () => {
   const { route } = useApp();
@@ -81,6 +84,12 @@ const AppRouter: React.FC = () => {
       return <SandSkimmer />;
     case '/pearl-diver':
       return <PearlDiver />;
+    case '/khilafa':
+      return <KhilafaChronicle />;
+    case '/scroll-guardian':
+      return <ScrollGuardian />;
+    case '/oasis-guardians':
+      return <OasisGuardians />;
     case '/':
     default:
       return <PortalHub />;
