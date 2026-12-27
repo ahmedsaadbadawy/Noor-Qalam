@@ -23,7 +23,13 @@ export type ComicArtKind =
   | 'proof_golden_printing'
   | 'proof_wood_craft'
   | 'proof_fruit_shells'
-  | 'proof_inner_pulse';
+  | 'proof_inner_pulse'
+  | 'sci_sky_ascent'
+  | 'sci_two_seas'
+  | 'sci_moving_mountains'
+  | 'sci_golden_fingerprint'
+  | 'sci_ant_colony'
+  | 'sci_cosmic_duality';
 
 export interface KhilafaBranchMeta {
   id: KhilafaBranchId;
@@ -2855,6 +2861,410 @@ export const KHILAFA_CHAPTERS: KhilafaChapter[] = [
       sourceEn: 'Material Proofs of Allah · Surah Fussilat 41:53',
     },
   },
+  {
+    id: 'shaarawi-quran-science',
+    branchId: 'material_proofs',
+    order: 15,
+    reignOrEraAr: 'سلسلة التأمل العقلي المصوّرة (3 / 3)',
+    reignOrEraEn: 'Illustrated Proof Series (3 / 3)',
+    titleAr: 'آيات قرآنية أثبتها العلم بعد قرون',
+    titleEn: 'Quranic Signs Confirmed Centuries Later',
+    epithetAr: 'من كتاب الأدلة المادية وخواطر الشيخ الشعراوي',
+    epithetEn: 'From Material Proofs & Al-Shaarawi’s Reflections',
+    lifespanAr: 'القرن السابع م ← العصر الحديث',
+    lifespanEn: '7th c. CE → Modern Era',
+    capitalAr: 'طبقات الجو · البحار · الجبال · البنان · الأجنة',
+    capitalEn: 'Atmosphere · Seas · Mountains · Fingertips · Embryology',
+    heroArt: 'sci_sky_ascent',
+    summaryAr:
+      'جولة مشوّقة في آيات قرآنية ذكرها الشيخ محمد متولي الشعراوي، وصفت حقائق كونية وطبية وبحرية بدقةٍ مذهلة قبل اكتشاف أدوات القياس الحديثة بمئات السنين.',
+    summaryEn:
+      'An exciting journey through Quranic verses highlighted by Sheikh al-Shaarawi that described atmospheric, marine, geological, and biological truths centuries before modern instruments.',
+    keyStatsAr: [
+      { label: 'الأمثلة العلمية', value: '7 آيات موثّقة' },
+      { label: 'الفاصل الزمني', value: 'مئات السنين' },
+      { label: 'المصدر', value: 'القرآن وخواطر الشعراوي' },
+    ],
+    keyStatsEn: [
+      { label: 'Verified Signs', value: '7 Verses' },
+      { label: 'Time Span', value: 'Centuries Later' },
+      { label: 'Source', value: 'Quran & Al-Shaarawi' },
+    ],
+    bioTabs: [
+      {
+        id: 'method-science',
+        labelAr: 'منهج الشعراوي في الآيات الكونية',
+        labelEn: 'Al-Shaarawi’s Approach',
+        headingAr: 'كل كشفٍ علمي يفتح نافذةً جديدةً في فهم الآية',
+        headingEn: 'Every Discovery Opens a Fresh Window on the Verse',
+        bodyAr:
+          'يؤكد الشيخ الشعراوي أن القرآن ليس كتاب فيزياء أو طب، بل كتاب هداية؛ غير أنه حين يشير إلى ظاهرةٍ كونية، يصفها بكلمةٍ دقيقةٍ صالحةٍ لكل عصر، فيزداد بها المؤمن يقيناً كلما تقدّم العلم واكتشف الإنسان ما أودعه الله في الكون.',
+        bodyEn:
+          'Al-Shaarawi emphasizes that the Quran is a book of guidance, not a lab manual—yet whenever it touches the physical cosmos, its exact phrasing harmonizes with discoveries uncovered centuries later.',
+        quoteAr: '﴿سَنُرِيهِمْ آيَاتِنَا فِي الْآفَاقِ وَفِي أَنفُسِهِمْ حَتَّىٰ يَتَبَيَّنَ لَهُمْ أَنَّهُ الْحَقُّ﴾ (فصلت: 53)',
+        quoteEn: '“We will show them Our signs in the horizons and within themselves until it becomes clear to them that it is the truth.” (41:53)',
+        pointsAr: [
+          'لم تكن هناك طائرات ولا غواصات ولا مجاهر وقت نزول القرآن الكريم.',
+          'تلتزم القصة بأمانة النقل: نذكر الآية، ووجه تأمل الشعراوي، والاكتشاف العلمي الموافق لها.',
+          'عند اختلاف أقوال المفسرين القدامى (مثل آية الجبال)، نذكر القولين بأمانةٍ علمية.',
+        ],
+        pointsEn: [
+          'There were no airplanes, submarines, or microscopes in 7th-century Arabia.',
+          'We distinguish carefully between the Quranic verse, al-Shaarawi’s reflection, and modern observation.',
+          'Where classical commentators offered differing views (such as the mountains verse), both are noted honestly.',
+        ],
+        sourceAr: 'الأدلة المادية على وجود الله · خواطر الشيخ الشعراوي',
+        sourceEn: 'Material Proofs of Allah · Reflections of al-Shaarawi',
+      },
+      {
+        id: 'sky-sea-mountain',
+        labelAr: 'السماء والبحر والجبال',
+        labelEn: 'Sky, Seas & Mountains',
+        headingAr: 'ظواهر كونية رُصدت بالطيران والغوص والأقمار الصناعية',
+        headingEn: 'Phenomena Observed by Flight, Oceanography & Space',
+        bodyAr:
+          'تناولت الآيات الكريمة انخفاض الأكسجين وضيق الصدر عند الصعود في السماء، وتمايز البحار عند التقائها بحاجزٍ يمنع طغيان أحدهما على الآخر، وسريان الجبال مع دوران الأرض.',
+        bodyEn:
+          'Quranic imagery captures chest constriction at high altitude, distinct sea bodies meeting across dynamic barriers, and mountains traveling smoothly with Earth’s motion.',
+        pointsAr: [
+          'سورة الأنعام (125): «ضيقاً حرجاً كأنما يصّعد في السماء».',
+          'سورة الرحمن (19–20): «مرج البحرين يلتقيان * بينهما برزخ لا يبغيان».',
+          'سورة النمل (88): «وترى الجبال تحسبها جامدة وهي تمر مر السحاب».',
+        ],
+        pointsEn: [
+          'Al-An’am (6:125): chest tightening as though ascending into the sky.',
+          'Ar-Rahman (55:19–20): two seas meeting with a barrier between them.',
+          'An-Naml (27:88): mountains seeming solid while passing like clouds.',
+        ],
+        sourceAr: 'القرآن الكريم · تفسير وخواطر الشيخ الشعراوي',
+        sourceEn: 'Holy Quran · Reflections of al-Shaarawi',
+      },
+      {
+        id: 'body-ant-cosmos',
+        labelAr: 'البنان والنمل والأجنة والكون',
+        labelEn: 'Fingertips, Ants & Cosmos',
+        headingAr: 'من أصغر بصمةٍ ونملة إلى اتساع المجرات',
+        headingEn: 'From Unique Ridges & Ants to Expanding Galaxies',
+        bodyAr:
+          'لا يتوقف الإعجاز عند السماء والبحر، بل يمتد إلى دقة البنان الفريد، وتنظيم عالم النمل وتواصله، وتكوين الجنين في حجبٍ متتابعة، وقانون الزوجية وتوسّع الكون.',
+        bodyEn:
+          'The signs extend from unique fingertip ridges and ant communication to layered embryonic protection, cosmic duality, and the expanding cosmos.',
+        pointsAr: [
+          'سورة القيامة (4): تسوية البنان وتفرّد بصمة كل إنسان.',
+          'سورة النمل (18): نظام الإنذار والتواصل داخل مملكة النمل.',
+          'سورة الزمر (6): أطوار الجنين في «ظلمات ثلاث» داخل البطن والرحم والأغشية.',
+          'سورة الذاريات (47 و49): اتساع السماء وقانون الزوجية الشامل.',
+        ],
+        pointsEn: [
+          'Al-Qiyamah (75:4): perfecting the fingertips—unique identity.',
+          'An-Naml (27:18): organized warning and communication among ants.',
+          'Az-Zumar (39:6): embryonic development inside three protective veils.',
+          'Adh-Dhariyat (51:47 & 49): vast cosmic expansion and paired creation.',
+        ],
+        sourceAr: 'الأدلة المادية على وجود الله · القرآن الكريم',
+        sourceEn: 'Material Proofs of Allah · Holy Quran',
+      },
+    ],
+    panels: [
+      {
+        id: 'sh3-1',
+        artKind: 'sci_sky_ascent',
+        eraLabelAr: 'آية 1 · طبقات الجو',
+        eraLabelEn: 'Sign 1 · Upper Atmosphere',
+        titleAr: 'ضيق الصدر عند الصعود في السماء!',
+        titleEn: 'Tightening Chest at High Altitude',
+        captionAr: 'قبل اختراع الطائرات بقرون… وصف القرآن بدقة ما يشعر به من يعلو في طبقات الجو!',
+        captionEn: 'Centuries before aviation, the Quran pictured what happens as air thins high above Earth.',
+        detailAr: 'قال تعالى: ﴿يَجْعَلْ صَدْرَهُ ضَيِّقًا حَرَجًا كَأَنَّمَا يَصَّعَّدُ فِي السَّمَاءِ﴾ (الأنعام: 125). لم يكن عرب الصحراء يعرفون أن الصعود للأعلى يقلّل الأكسجين والضغط الجوي ويسبّب الاختناق! وقد توقّف الشيخ الشعراوي عند هذا التشبيه الدقيق دليلاً على أن المتكلم بالقرآن هو خالق السماء والهواء.',
+        detailEn: '“Makes his chest tight and constricted as though he were ascending into the sky” (6:125). Seventh-century listeners had no planes or barometers to know oxygen and air pressure drop with altitude.',
+        sourceAr: 'سورة الأنعام: 125 · خواطر الشيخ الشعراوي',
+        sourceEn: 'Surah Al-An’am 6:125 · Reflections of al-Shaarawi',
+      },
+      {
+        id: 'sh3-2',
+        artKind: 'sci_two_seas',
+        eraLabelAr: 'آية 2 · علوم البحار',
+        eraLabelEn: 'Sign 2 · Oceanography',
+        titleAr: 'مرج البحرين: حاجزٌ لا يُرى بالعين المجرّدة',
+        titleEn: 'Two Seas Separated by an Unseen Barrier',
+        captionAr: 'يلتقي بحران جنباً إلى جنب… ومع ذلك يحتفظ كلٌّ منهما بكثافته وملوحته وخصائصه!',
+        captionEn: 'Two vast waters meet side by side—yet density, salinity, and temperature keep them distinct.',
+        detailAr: 'قال تعالى: ﴿مَرَجَ الْبَحْرَيْنِ يَلْتَقِيَانِ ۝ بَيْنَهُمَا بَرْزَخٌ لَّا يَبْغِيَانِ﴾ (الرحمن: 19–20). اكتشف علماء البحار حديثاً وجود مناطق التقاء تفصل بينها اختلافات واضحة في الكثافة والحرارة والملوحة تصنع برزخاً مائياً يمنع طغيان أحدهما الكامل على الآخر، وهو ما استشهد به الشيخ الشعراوي في تفسير سورة الرحمن.',
+        detailEn: '“He released the two seas, meeting side by side; between them is a barrier so neither transgresses” (55:19–20). Modern oceanography confirmed distinct density and salinity fronts keeping adjacent waters separated.',
+        sourceAr: 'سورة الرحمن: 19–20 · تفسير الشيخ الشعراوي',
+        sourceEn: 'Surah Ar-Rahman 55:19–20 · Al-Shaarawi Tafsir',
+      },
+      {
+        id: 'sh3-3',
+        artKind: 'sci_moving_mountains',
+        eraLabelAr: 'آية 3 · حركة الأرض',
+        eraLabelEn: 'Sign 3 · Earth in Motion',
+        titleAr: 'جبالٌ نحسبها جامدة… وهي تمرّ مرّ السحاب!',
+        titleEn: 'Mountains Passing Like Drifting Clouds',
+        captionAr: 'تنظر إلى الجبل فتظنّه واقفاً بلا حراك، بينما الأرض تحمله في الفضاء بسرعة مذهلة.',
+        captionEn: 'To our eyes a mountain stands frozen—yet the planet sweeps it silently through space.',
+        detailAr: 'قال تعالى: ﴿وَتَرَى الْجِبَالَ تَحْسَبُهَا جَامِدَةً وَهِيَ تَمُرُّ مَرَّ السَّحَابِ ۚ صُنْعَ اللَّهِ الَّذِي أَتْقَنَ كُلَّ شَيْءٍ﴾ (النمل: 88). حمل بعض المفسرين القدامى الآية على يوم القيامة، ورأى فيها الشيخ الشعراوي ومعاصرون إشارةً كونية بديعة لحركة الجبال تبعاً لدوران الأرض كالسحاب الذي تسوقه الريح دون جهد منه.',
+        detailEn: '“You see the mountains, thinking them rigid, while they pass as the passing of clouds” (27:88). While some classical scholars placed this on Judgment Day, al-Shaarawi highlighted its harmony with Earth’s silent rotation.',
+        sourceAr: 'سورة النمل: 88 · خواطر الشيخ الشعراوي',
+        sourceEn: 'Surah An-Naml 27:88 · Reflections of al-Shaarawi',
+      },
+      {
+        id: 'sh3-4',
+        artKind: 'sci_golden_fingerprint',
+        eraLabelAr: 'آية 4 · تفرّد الخلق',
+        eraLabelEn: 'Sign 4 · Unique Design',
+        titleAr: 'تسوية البنان: توقيعٌ خاص بكل إنسان!',
+        titleEn: 'Perfected Fingertips: A Unique Signature',
+        captionAr: 'مليارات البشر عبر التاريخ… ولا تتطابق بصمتان اثنتان!',
+        captionEn: 'Billions of human lives across history—yet each pattern of fingertip ridges remains uniquely crafted.',
+        detailAr: 'قال تعالى: ﴿بَلَىٰ قَادِرِينَ عَلَىٰ أَن نُّسَوِّيَ بَنَانَهُ﴾ (القيامة: 4). حين أُثيرت شبهة جمع العظام، خصّ الله أطراف الأصابع (البنان) بالذكر! ولم يكتشف العالم دقّة البصمات واعتمادها بصمةً لا تتكرر لتحديد الهوية إلا في أواخر القرن التاسع عشر الميلادي.',
+        detailEn: '“Yes, We are able to proportion his fingertips” (75:4). Uniquely patterned ridges on fingertips were not adopted as an identification science until the late 19th century.',
+        sourceAr: 'سورة القيامة: 4 · تأملات الإعجاز والهداية',
+        sourceEn: 'Surah Al-Qiyamah 75:4 · Quranic Reflections',
+      },
+      {
+        id: 'sh3-5',
+        artKind: 'sci_ant_colony',
+        eraLabelAr: 'آية 5 · عالم النمل',
+        eraLabelEn: 'Sign 5 · Colony Wisdom',
+        titleAr: 'وادِ النمل: نظام إنذار وتواصل وتخزين!',
+        titleEn: 'The Ant Kingdom: Alerts, Language & Storage',
+        captionAr: 'تحت أقدامنا مدينةٌ هندسيةٌ متقنةٌ لها إشارات إنذار وتخزين وتقسيمٌ للمهام.',
+        captionEn: 'Beneath our feet lies an engineered underground city with warning signals and stored grains.',
+        detailAr: 'قال تعالى: ﴿قَالَتْ نَمْلَةٌ يَا أَيُّهَا النَّمْلُ ادْخُلُوا مَسَاكِنَكُمْ لَا يَحْطِمَنَّكُمْ سُلَيْمَانُ وَجُنُودُهُ وَهُمْ لَا يَشْعُرُونَ﴾ (النمل: 18). توقّف الشيخ الشعراوي عند لغة النمل وإدراكه للخطر والتخطيط الجماعي، وهو ما أثبته علم سلوك الحيوان الحديث عبر دراسة التواصل الكيميائي والصوتي في المستعمرات.',
+        detailEn: 'An ant warns its colony to enter their dwellings (27:18). Modern behavioral science confirmed intricate chemical and acoustic signaling, division of labor, and underground granary engineering in ant colonies.',
+        sourceAr: 'سورة النمل: 18 · تفسير الشيخ الشعراوي',
+        sourceEn: 'Surah An-Naml 27:18 · Al-Shaarawi Tafsir',
+      },
+      {
+        id: 'sh3-6',
+        artKind: 'sci_cosmic_duality',
+        eraLabelAr: 'آية 6 · الزوجية وتوسّع الكون',
+        eraLabelEn: 'Sign 6 · Duality & Expansion',
+        titleAr: 'من أصغر ذرةٍ إلى سماءٍ دائمة التوسّع',
+        titleEn: 'From Paired Creation to an Expanding Sky',
+        captionAr: 'قانون الزوجية في المخلوقات… وفضاءٌ يتسع عبر مليارات السنين الضوئية!',
+        captionEn: 'Pairs woven through living and physical creation—within a cosmos expanding across vast distances.',
+        detailAr: 'قال تعالى: ﴿وَمِن كُلِّ شَيْءٍ خَلَقْنَا زَوْجَيْنِ لَعَلَّكُمْ تَذَكَّرُونَ﴾ (الذاريات: 49)، و﴿وَالسَّمَاءَ بَنَيْنَاهَا بِأَيْدٍ وَإِنَّا لَمُوسِعُونَ﴾ (الذاريات: 47). أظهر العلم الحديث ثنائية الذكر والأنثى والتكامل الفيزيائي، كما رصد الفلكيون بالمرصد الحديث توسّع الكون المستمر.',
+        detailEn: '“Of all things We created two mates” (51:49) and “We are indeed its expanders” (51:47). Modern biology, physics, and astronomy uncovered paired structures and ongoing cosmic expansion.',
+        sourceAr: 'سورة الذاريات: 47 و49 · الأدلة المادية على وجود الله',
+        sourceEn: 'Surah Adh-Dhariyat 51:47 & 49 · Material Proofs',
+      },
+    ],
+    timeline: [
+      { yearAr: 'الأنعام 125', yearEn: '6:125', titleAr: 'ضيق الصدر في السماء', titleEn: 'High-Altitude Breathing', descAr: 'تشبيه ضيق الصدر بحال الصاعد في السماء، وتفسيره بانخفاض الأكسجين والضغط الجوي.', descEn: 'Oxygen and pressure drop sharply with altitude.', sourceAr: 'خواطر الشعراوي', sourceEn: 'Al-Shaarawi' },
+      { yearAr: 'الرحمن 19–20', yearEn: '55:19–20', titleAr: 'برزخ التقاء البحرين', titleEn: 'Marine Barrier', descAr: 'التقاء البحار دون طغيان لاختلاف الكثافة والملوحة والحرارة.', descEn: 'Salinity and density keep meeting seas distinct.', sourceAr: 'تفسير الرحمن', sourceEn: 'Tafsir Ar-Rahman' },
+      { yearAr: 'النمل 88', yearEn: '27:88', titleAr: 'مرور الجبال كالسحاب', titleEn: 'Moving Mountains', descAr: 'دوران الأرض يحمل الجبال في الفضاء رغم أنها تبدو ساكنةً للعين.', descEn: 'Earth’s motion carries mountain ranges smoothly through space.', sourceAr: 'خواطر النمل', sourceEn: 'Al-Shaarawi' },
+      { yearAr: 'القيامة 4', yearEn: '75:4', titleAr: 'تسوية البنان', titleEn: 'Unique Fingertips', descAr: 'تفرّد بصمة كل إنسان بدقةٍ لا تتكرر.', descEn: 'Individually patterned fingertip ridges.', sourceAr: 'سورة القيامة', sourceEn: 'Al-Qiyamah' },
+      { yearAr: 'الزمر 6', yearEn: '39:6', titleAr: 'أطوار الجنين في الظلمات', titleEn: 'Three Veils of Embryo', descAr: 'نمو الجنين داخل البطن والرحم والأغشية الجنينية.', descEn: 'Development within abdominal wall, uterus, and amniotic membranes.', sourceAr: 'الأدلة المادية', sourceEn: 'Material Proofs' },
+      { yearAr: 'الذاريات 47–49', yearEn: '51:47–49', titleAr: 'الزوجية وتوسّع السماء', titleEn: 'Pairs & Expansion', descAr: 'الثنائية الشاملة في المخلوقات واتساع الفضاء الكوني.', descEn: 'Paired creation and ongoing cosmic expansion.', sourceAr: 'سورة الذاريات', sourceEn: 'Adh-Dhariyat' },
+    ],
+    quiz: {
+      questionAr: 'ما الحقيقة العلمية التي أشارت إليها الآية ﴿كَأَنَّمَا يَصَّعَّدُ فِي السَّمَاءِ﴾ (الأنعام: 125) والتي تحدّث عنها الشيخ الشعراوي؟',
+      questionEn: 'Which physical reality aligns with “as though ascending into the sky” (6:125) highlighted by al-Shaarawi?',
+      optionsAr: [
+        'انخفاض الأكسجين والضغط الجوي في طبقات الجو العليا فيضيق التنفس',
+        'زيادة كمية الأكسجين كلما ارتفعنا نحو الفضاء',
+        'اختفاء السحب تماماً عند سطح البحر',
+        'توقّف الأرض عن الدوران ليلاً',
+      ],
+      optionsEn: [
+        'Oxygen and atmospheric pressure fall at high altitude, constricting breathing',
+        'Oxygen increases continuously toward outer space',
+        'Clouds vanish completely at sea level',
+        'Earth stops rotating every night',
+      ],
+      answerIndex: 0,
+      explanationAr: 'أثبت علم الطيران والغلاف الجوي أن الارتفاع الشاهق في السماء يؤدي إلى نقص الضغط الجوي وقلة الأكسجين فيشعر الإنسان بضيق شديد في الصدر والتنفس.',
+      explanationEn: 'Modern atmospheric science confirms that ascending higher lowers air pressure and oxygen, making breathing difficult and constricted.',
+      sourceAr: 'سورة الأنعام: 125 · خواطر الشيخ الشعراوي',
+      sourceEn: 'Surah Al-An’am 6:125 · Al-Shaarawi',
+    },
+  },
+];
+
+export interface ScientificProofCard {
+  id: string;
+  artKind: ComicArtKind;
+  shortAr: string;
+  shortEn: string;
+  titleAr: string;
+  titleEn: string;
+  surahAr: string;
+  surahEn: string;
+  verseAr: string;
+  verseEn: string;
+  century7Ar: string;
+  century7En: string;
+  modernEraLabelAr: string;
+  modernEraLabelEn: string;
+  modernScienceAr: string;
+  modernScienceEn: string;
+  shaarawiAr: string;
+  shaarawiEn: string;
+  noteAr?: string;
+  noteEn?: string;
+  sourceAr: string;
+  sourceEn: string;
+}
+
+export const SCIENTIFIC_PROOF_CARDS: ScientificProofCard[] = [
+  {
+    id: 'sci-card-1',
+    artKind: 'sci_sky_ascent',
+    shortAr: 'طبقات الجو',
+    shortEn: 'High Altitude',
+    titleAr: 'ضيق الصدر عند الصعود في السماء',
+    titleEn: 'Chest Constriction High in the Sky',
+    surahAr: 'سورة الأنعام: 125',
+    surahEn: 'Surah Al-An’am 6:125',
+    verseAr: '﴿وَمَن يُرِدْ أَن يُضِلَّهُ يَجْعَلْ صَدْرَهُ ضَيِّقًا حَرَجًا كَأَنَّمَا يَصَّعَّدُ فِي السَّمَاءِ﴾',
+    verseEn: '“Makes his chest tight and constricted as though he were ascending into the sky.”',
+    century7Ar: 'لم تكن هناك طائرات أو مناطيد؛ كان الناس يظنون أن الهواء واحد في كل مكان، ولم يتصوّروا أن الصعود للأعلى يُضيّق النَّفَس.',
+    century7En: 'Without aircraft or balloons, people assumed air stayed identical everywhere upward.',
+    modernEraLabelAr: 'اكتشافات الطيران والغلاف الجوي (القرن 19–20)',
+    modernEraLabelEn: 'Aviation & Atmospheric Science (19th–20th c.)',
+    modernScienceAr: 'يقلّ الضغط الجوي وتنخفض نسبة الأكسجين مع الارتفاع في طبقات الجو، ما يسبّب انقباضاً شديداً وصعوبة في التنفّس دون أجهزة أوكسجين.',
+    modernScienceEn: 'Air pressure and available oxygen drop steadily with altitude, causing severe breathing distress without supplemental oxygen.',
+    shaarawiAr: 'يشرح الشيخ الشعراوي أن دقة التشبيه تُثبت أن القائل هو خالق السماء والإنسان، إذ وصف تجربة لم يمرّ بها إنسان في عصر النزول.',
+    shaarawiEn: 'Al-Shaarawi notes this exact description reflects knowledge of a physiological experience unavailable to 7th-century audiences.',
+    sourceAr: 'سورة الأنعام: 125 · خواطر الشيخ الشعراوي',
+    sourceEn: 'Surah Al-An’am 6:125 · Al-Shaarawi',
+  },
+  {
+    id: 'sci-card-2',
+    artKind: 'sci_two_seas',
+    shortAr: 'مرج البحرين',
+    shortEn: 'Two Seas',
+    titleAr: 'الحاجز المائي بين البحار المتجاورة',
+    titleEn: 'The Invisible Barrier Between Seas',
+    surahAr: 'سورة الرحمن: 19–20',
+    surahEn: 'Surah Ar-Rahman 55:19–20',
+    verseAr: '﴿مَرَجَ الْبَحْرَيْنِ يَلْتَقِيَانِ ۝ بَيْنَهُمَا بَرْزَخٌ لَّا يَبْغِيَانِ﴾',
+    verseEn: '“He released the two seas, meeting side by side; between them is a barrier so neither transgresses.”',
+    century7Ar: 'كان المعروف ظاهرياً أن أي ماءين يختلطان فوراً إذا التقيا، ولم يملك البشر أدوات قياس الملوحة أو الكثافة تحت السطح.',
+    century7En: 'Intuition suggested adjoining bodies of water would instantly blend uniformly.',
+    modernEraLabelAr: 'علوم البحار والأقمار الصناعية (القرن 20)',
+    modernEraLabelEn: 'Modern Oceanography (20th c.)',
+    modernScienceAr: 'كشفت مجسّات الملوحة والحرارة وصور الفضاء عن جبهاتٍ مائية ديناميكية تفصل بين بحار متجاورة تختلف كثافتها وحرارتها وملوحتها فلا يطغى أحدها كلياً على الآخر.',
+    modernScienceEn: 'Salinity sensors and satellite imagery reveal dynamic fronts where waters of differing density and temperature meet without abruptly obliterating their distinct properties.',
+    shaarawiAr: 'يبرز الشيخ الشعراوي أن كلمة «برزخ» تصوّر حاجزاً حقيقياً يحفظ لكل بحر خصائصه بأمر الله وقدرته، شاهداً على التدبير الإلهي.',
+    shaarawiEn: 'Al-Shaarawi emphasizes that “barzakh” reflects an orderly boundary maintaining each sea’s distinct nature by divine design.',
+    sourceAr: 'سورة الرحمن: 19–20 · تفسير الشيخ الشعراوي',
+    sourceEn: 'Surah Ar-Rahman 55:19–20 · Al-Shaarawi',
+  },
+  {
+    id: 'sci-card-3',
+    artKind: 'sci_moving_mountains',
+    shortAr: 'حركة الجبال',
+    shortEn: 'Moving Mountains',
+    titleAr: 'الجبال تمرّ مرّ السحاب',
+    titleEn: 'Mountains Passing Like Clouds',
+    surahAr: 'سورة النمل: 88',
+    surahEn: 'Surah An-Naml 27:88',
+    verseAr: '﴿وَتَرَى الْجِبَالَ تَحْسَبُهَا جَامِدَةً وَهِيَ تَمُرُّ مَرَّ السَّحَابِ ۚ صُنْعَ اللَّهِ الَّذِي أَتْقَنَ كُلَّ شَيْءٍ﴾',
+    verseEn: '“You see the mountains, thinking them rigid, while they pass as the passing of clouds—the work of Allah, who perfected all things.”',
+    century7Ar: 'كانت الأرض تُرى ثابتة في مركز السكون، ويرى الإنسان الجبل رمز الثبات التام الذي لا يتحرّك أبداً.',
+    century7En: 'Mountains appeared as the ultimate symbol of immobility on a seemingly stationary Earth.',
+    modernEraLabelAr: 'علم الفلك ودوران الأرض (القرن 16–20)',
+    modernEraLabelEn: 'Astronomy & Planetary Motion',
+    modernScienceAr: 'تدور الأرض حول محورها وحول الشمس فتتحرك معها القارات والجبال حركةً سلسةً تبعيةً لا يشعر بها الساكن عليها.',
+    modernScienceEn: 'Earth rotates on its axis and orbits the Sun, sweeping entire mountain ranges along seamlessly.',
+    shaarawiAr: 'يوضح الشيخ الشعراوي روعة تشبيهها بـ«مرّ السحاب» لأن السحاب تسوقه الريح ولا يتحرك بذاته، تماماً كما تحمل الأرض الجبال في مسارها.',
+    shaarawiEn: 'Al-Shaarawi highlights the cloud simile: just as clouds ride winds effortlessly, mountains ride Earth’s steady orbital motion.',
+    noteAr: 'أمانة علمية: حمل عدد من المفسرين القدامى الآية على أهوال يوم القيامة، بينما رأى الشعراوي ومعاصرون فيها إشارةً كونية موافقة لحركة الأرض.',
+    noteEn: 'Note: Several classical commentators read this verse as referring to Judgment Day, while al-Shaarawi and modern thinkers also note its harmony with Earth’s motion.',
+    sourceAr: 'سورة النمل: 88 · خواطر الشيخ الشعراوي',
+    sourceEn: 'Surah An-Naml 27:88 · Al-Shaarawi',
+  },
+  {
+    id: 'sci-card-4',
+    artKind: 'sci_golden_fingerprint',
+    shortAr: 'بصمة البنان',
+    shortEn: 'Fingertips',
+    titleAr: 'تسوية البنان وتفرّد الهوية',
+    titleEn: 'Individuality of Fingertip Ridges',
+    surahAr: 'سورة القيامة: 4',
+    surahEn: 'Surah Al-Qiyamah 75:4',
+    verseAr: '﴿بَلَىٰ قَادِرِينَ عَلَىٰ أَن نُّسَوِّيَ بَنَانَهُ﴾',
+    verseEn: '“Yes, [We are] able to proportion his fingertips.”',
+    century7Ar: 'كان المعنى الظاهر أن الله قادر على إعادة أدق أعضاء اليد؛ ولم تكن فكرة تفرّد البصمة بين البشر معروفة آنذاك.',
+    century7En: 'Listeners grasped divine power over the finest parts of the hand without knowing about biometric uniqueness.',
+    modernEraLabelAr: 'علم البصمات والأدلة (أواخر القرن 19)',
+    modernEraLabelEn: 'Forensic Science (Late 19th c.)',
+    modernScienceAr: 'ثبت أن خطوط البنان تتكوّن في المرحلة الجنينية وتظل متفرّدة لكل إنسان، ما جعلها أدق معيارٍ بيومتري عبر العالم.',
+    modernScienceEn: 'Fingertip ridge patterns form before birth and remain distinct across individuals, serving worldwide as a reliable identifier.',
+    shaarawiAr: 'يلفت الانتباه إلى اختيار كلمة «البنان» لا العظام الكبرى وحدها، إبرازاً لدقة الصنعة الإلهية التي لا تُخطئ أدق التفاصيل.',
+    shaarawiEn: 'Choosing the very fingertips underscores creative mastery down to the smallest distinctive contour.',
+    sourceAr: 'سورة القيامة: 4 · القرآن الكريم',
+    sourceEn: 'Surah Al-Qiyamah 75:4 · Holy Quran',
+  },
+  {
+    id: 'sci-card-5',
+    artKind: 'sci_ant_colony',
+    shortAr: 'عالم النمل',
+    shortEn: 'Ant Colony',
+    titleAr: 'لغة النمل ونظام المستعمرات',
+    titleEn: 'Ant Communication & Colony Order',
+    surahAr: 'سورة النمل: 18',
+    surahEn: 'Surah An-Naml 27:18',
+    verseAr: '﴿قَالَتْ نَمْلَةٌ يَا أَيُّهَا النَّمْلُ ادْخُلُوا مَسَاكِنَكُمْ لَا يَحْطِمَنَّكُمْ سُلَيْمَانُ وَجُنُودُهُ﴾',
+    verseEn: '“An ant said, ‘O ants, enter your dwellings that you not be crushed by Solomon and his soldiers.’”',
+    century7Ar: 'كان الناس يرون النمل حشرات ضعيفة متناثرة لا يتخيّلون وجود إشارات إنذار دقيقة أو مدنٍ هندسية منظّمة تحت التراب.',
+    century7En: 'Ants seemed merely tiny wandering insects without imagined signaling systems or engineered chambers.',
+    modernEraLabelAr: 'علم سلوك الحيوان (الإيثولوجيا — القرن 20)',
+    modernEraLabelEn: 'Modern Ethology (20th c.)',
+    modernScienceAr: 'تبيّن أن النمل يتواصل عبر إشاراتٍ كيميائية (الفيرومونات) واهتزازات صوتية، ويبني أنفاقاً مقسّمة للتهوية وتخزين الحبوب وتنبيه الجماعة للخطر.',
+    modernScienceEn: 'Studies confirmed pheromone and acoustic signaling, warning alerts, ventilation tunnels, and dedicated grain storage chambers.',
+    shaarawiAr: 'يرى الشيخ الشعراوي أن هذا السلوك المعقد في كائن بالغ الصغر يكشف عن إلهام وبرمجةٍ إلهية يستحيل تفسيرها بالصدفة العمياء.',
+    shaarawiEn: 'Al-Shaarawi shows how complex organization inside so tiny a creature points straight to deliberate divine guidance.',
+    sourceAr: 'سورة النمل: 18 · تفسير الشيخ الشعراوي',
+    sourceEn: 'Surah An-Naml 27:18 · Al-Shaarawi',
+  },
+  {
+    id: 'sci-card-6',
+    artKind: 'proof_inner_pulse',
+    shortAr: 'أطوار الجنين',
+    shortEn: 'Embryology',
+    titleAr: 'خلق الجنين في ظلمات ثلاث',
+    titleEn: 'Creation Within Three Protective Veils',
+    surahAr: 'سورة الزمر: 6',
+    surahEn: 'Surah Az-Zumar 39:6',
+    verseAr: '﴿يَخْلُقُكُمْ فِي بُطُونِ أُمَّهَاتِكُمْ خَلْقًا مِّن بَعْدِ خَلْقٍ فِي ظُلُمَاتٍ ثَلَاثٍ﴾',
+    verseEn: '“He creates you in the wombs of your mothers, creation after creation, within three darknesses.”',
+    century7Ar: 'لم تكن هناك أجهزة سونار أو مناظير لفحص ما يجري داخل الرحم، وكان تكوين الجنين عالماً غيبياً خفياً تماماً.',
+    century7En: 'Without ultrasound or endoscopy, inner embryonic stages and protective layers were completely hidden.',
+    modernEraLabelAr: 'علم الأجنة الحديث (القرن 19–20)',
+    modernEraLabelEn: 'Modern Embryology (19th–20th c.)',
+    modernScienceAr: 'يحيط بالجنين أثناء نموه المتدرّج ثلاثُ حُجب تشريحية رئيسية: جدار البطن الأمامي، وجدار الرحم، والأغشية الجنينية المحيطة بالسائل السلوي.',
+    modernScienceEn: 'Three distinct anatomical barriers shield the developing fetus: the abdominal wall, uterine wall, and amniotic/chorionic membranes.',
+    shaarawiAr: 'يتناول الشيخ الشعراوي في «وفي أنفسكم» عظمة الخلق المتدرّج في خفاء تام، بوصفه أعظم برهانٍ مادي قريب من كل إنسان.',
+    shaarawiEn: 'Al-Shaarawi treats hidden fetal development as one of the clearest tangible testimonies to the Creator.',
+    sourceAr: 'سورة الزمر: 6 · الأدلة المادية على وجود الله',
+    sourceEn: 'Surah Az-Zumar 39:6 · Material Proofs of Allah',
+  },
+  {
+    id: 'sci-card-7',
+    artKind: 'sci_cosmic_duality',
+    shortAr: 'الزوجية والكون',
+    shortEn: 'Cosmic Pairs',
+    titleAr: 'قانون الزوجية وتوسّع السماء',
+    titleEn: 'Universal Pairing & Expanding Sky',
+    surahAr: 'سورة الذاريات: 47 و49',
+    surahEn: 'Surah Adh-Dhariyat 51:47 & 49',
+    verseAr: '﴿وَالسَّمَاءَ بَنَيْنَاهَا بِأَيْدٍ وَإِنَّا لَمُوسِعُونَ ۝ ... وَمِن كُلِّ شَيْءٍ خَلَقْنَا زَوْجَيْنِ لَعَلَّكُمْ تَذَكَّرُونَ﴾',
+    verseEn: '“We built the heaven with strength, and indeed We are its expanders… And of all things We created two mates.”',
+    century7Ar: 'كانت السماء تُرى قبّةً ثابتةً لا تتسع، ولم يكن يُعرف مفهوم الشحنات الموجبة والسالبة أو الزوجية النباتية الدقيقة.',
+    century7En: 'The sky looked like a fixed static canopy, and microscopic pairing in plants or particles was unknown.',
+    modernEraLabelAr: 'الفيزياء الحديثة وعلم الفلك (القرن 20)',
+    modernEraLabelEn: 'Astrophysics & Modern Science (20th c.)',
+    modernScienceAr: 'أثبت الفلك الحديث توسّع الكون المستمر بتباعد المجرات، كما كشفت البيولوجيا والفيزياء عن الثنائيات المتكاملة في الكائنات والشحنات.',
+    modernScienceEn: 'Observational cosmology established the universe’s ongoing expansion, while biology and physics highlight pervasive complementary pairs.',
+    shaarawiAr: 'يشير الشعراوي في «الأدلة المادية» إلى قانون الزوجية الشامل بوصفه دليلاً على وحدة الصانع الذي فطر الكون كلّه على نظامٍ واحد.',
+    shaarawiEn: 'Al-Shaarawi cites universal pairing as evidence of One Creator designing all realms under unified laws.',
+    sourceAr: 'سورة الذاريات: 47 و49 · الأدلة المادية على وجود الله',
+    sourceEn: 'Surah Adh-Dhariyat 51:47 & 49 · Material Proofs',
+  },
 ];
 
 export const KHILAFA_ENCYCLOPEDIA: KhilafaEncyclopediaItem[] = [
@@ -3089,5 +3499,19 @@ export const KHILAFA_ENCYCLOPEDIA: KhilafaEncyclopediaItem[] = [
     sourceEn: 'Holy Quran (41:53 · 51:20–21 · 13:4)',
     relatedChapterId: 'shaarawi-cosmos-self',
     artKind: 'proof_cosmos_orbits',
+  },
+  {
+    id: 'enc-17',
+    category: 'milestone',
+    titleAr: 'آيات كونية وافقها العلم الحديث (مختبر الشعراوي)',
+    titleEn: 'Quranic Cosmic Signs & Modern Discovery',
+    eraAr: 'القرن السابع م ← العصر الحديث',
+    eraEn: '7th c. CE → Modern Era',
+    summaryAr: 'نماذج قرآنية تناولها الشيخ الشعراوي في كتابه وخواطره: ضيق الصدر عند الصعود في السماء، برزخ البحرين، حركة الجبال، تسوية البنان، عالم النمل، ظلمات الجنين، وقانون الزوجية.',
+    summaryEn: 'Quranic examples highlighted by Sheikh al-Shaarawi: high-altitude breathing, two-sea barriers, moving mountains, unique fingertips, ant communication, embryonic veils, and universal pairing.',
+    sourceAr: 'الأنعام: 125 · الرحمن: 19–20 · النمل: 18 و88 · القيامة: 4 · الزمر: 6 · الذاريات: 47–49',
+    sourceEn: 'Quran (6:125 · 55:19–20 · 27:18, 88 · 75:4 · 39:6 · 51:47–49)',
+    relatedChapterId: 'shaarawi-quran-science',
+    artKind: 'sci_two_seas',
   },
 ];

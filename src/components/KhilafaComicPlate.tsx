@@ -17,6 +17,12 @@ const GENERATED_PLATES: Partial<Record<ComicArtKind, string>> = {
   proof_wood_craft: '/src/assets/images/proof_wood_craft_1798397177080.jpg',
   proof_fruit_shells: '/src/assets/images/proof_fruit_shells_1798397177226.jpg',
   proof_inner_pulse: '/src/assets/images/proof_inner_pulse_1798397176887.jpg',
+  sci_sky_ascent: '/src/assets/images/sci_sky_ascent_1798397872193.jpg',
+  sci_two_seas: '/src/assets/images/sci_two_seas_1798397872394.jpg',
+  sci_moving_mountains: '/src/assets/images/sci_moving_mountains_1798397873184.jpg',
+  sci_golden_fingerprint: '/src/assets/images/sci_golden_fingerprint_1798397873935.jpg',
+  sci_ant_colony: '/src/assets/images/sci_ant_colony_1798397874320.jpg',
+  sci_cosmic_duality: '/src/assets/images/sci_cosmic_duality_1798397874828.jpg',
 };
 
 interface KhilafaComicPlateProps {
