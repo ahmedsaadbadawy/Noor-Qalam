@@ -153,3 +153,33 @@ npm run lint                                 # Run TypeScript check (tsc --noEmi
 npm run build                                # Build production bundle via Vite
 npx --yes tsx --test src/utils/*.test.ts     # Run pure game logic unit tests
 ```
+
+---
+
+## 9. Deploying to Vercel
+
+The app is a fully static Vite SPA with hash-based routing, so it needs **no backend and no environment variables**. `vercel.json` and `pnpm-lock.yaml` are committed, so Vercel builds it with zero dashboard configuration:
+
+- **Framework preset:** Vite
+- **Install command:** `pnpm install --frozen-lockfile`
+- **Build command:** `pnpm run build`
+- **Output directory:** `dist`
+- **Node.js:** `22.x` (pinned via `engines.node` in `package.json`)
+- **Rewrites:** all non-file routes fall back to `/index.html`
+
+The build copies `src/assets/` into `dist/src/assets/` (see `vite.config.ts`) because the pages reference images by root-relative URLs like `/src/assets/images/...`. Those files ship with the static output.
+
+### Option A — Git integration (recommended)
+
+1. Push the repository — including `pnpm-lock.yaml` and `vercel.json` — to GitHub, GitLab, or Bitbucket.
+2. Import the repository at [vercel.com/new](https://vercel.com/new). Vercel detects pnpm from `pnpm-lock.yaml` and applies `vercel.json` automatically.
+3. Every push to the production branch redeploys the site.
+
+### Option B — Vercel CLI
+
+```bash
+pnpm dlx vercel           # preview deployment
+pnpm dlx vercel --prod    # production deployment
+```
+
+Do not commit `.env*` files or the `.vercel/` project link directory (both are gitignored).
