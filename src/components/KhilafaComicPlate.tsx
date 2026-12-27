@@ -23,6 +23,12 @@ const GENERATED_PLATES: Partial<Record<ComicArtKind, string>> = {
   sci_golden_fingerprint: '/src/assets/images/sci_golden_fingerprint_1798397873935.jpg',
   sci_ant_colony: '/src/assets/images/sci_ant_colony_1798397874320.jpg',
   sci_cosmic_duality: '/src/assets/images/sci_cosmic_duality_1798397874828.jpg',
+  abu_bakr_minbar_sermon: '/src/assets/images/abu_bakr_minbar_sermon_1798398695367.jpg',
+  usama_banner_expedition: '/src/assets/images/usama_banner_expedition_1798398695916.jpg',
+  umar_abdulaziz_treasury: '/src/assets/images/umar_abdulaziz_treasury_1798398695880.jpg',
+  khwarizmi_astrolabe_geometry: '/src/assets/images/khwarizmi_astrolabe_geometry_1798398697586.jpg',
+  salman_trench_lantern: '/src/assets/images/salman_trench_lantern_1798398697937.jpg',
+  shaarawi_water_peg: '/src/assets/images/shaarawi_water_peg_1798398698214.jpg',
 };
 
 interface KhilafaComicPlateProps {

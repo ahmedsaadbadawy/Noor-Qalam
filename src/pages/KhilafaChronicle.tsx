@@ -960,22 +960,38 @@ export const KhilafaChronicle: React.FC = () => {
 
                           {/* Split-Mode Narrative & Interactive Notes Column */}
                           {captionMode === 'split' && (
-                            <div className="lg:col-span-4 p-5 sm:p-6 flex flex-col justify-between gap-4 bg-[#0a291e] border-t lg:border-t-0 lg:border-s border-white/10">
-                              <div className="space-y-3">
-                                <div className="text-xs font-semibold text-[#E8C87A]">
+                            <div className="lg:col-span-4 p-4 sm:p-5 flex flex-col justify-between gap-3 bg-[#0a291e] border-t lg:border-t-0 lg:border-s border-white/10 lg:max-h-[420px] lg:overflow-y-auto">
+                              <div className="space-y-2.5">
+                                <div className="text-[11px] font-semibold text-[#E8C87A]">
                                   {isAr ? activePanel.eraLabelAr : activePanel.eraLabelEn}
                                 </div>
-                                <h2 className="font-display text-xl sm:text-2xl font-bold text-white leading-snug text-balance">
+                                <h2 className="font-display text-lg sm:text-xl font-bold text-white leading-snug text-balance">
                                   {isAr ? activePanel.titleAr : activePanel.titleEn}
                                 </h2>
-                                <p className="text-sm font-semibold text-[#F6E2A9] leading-relaxed">
+                                <p className="text-xs sm:text-sm font-semibold text-[#F6E2A9] leading-relaxed">
                                   {isAr ? activePanel.captionAr : activePanel.captionEn}
                                 </p>
-                                <p className="text-sm text-stone-200/95 leading-7">
+                                {(isAr ? activePanel.quoteAr : activePanel.quoteEn) && (
+                                  <blockquote className="rounded-xl bg-[#061c15] border border-[#C99A3B]/35 p-3 font-display text-xs sm:text-sm text-[#FBF4DF] leading-7">
+                                    {isAr ? activePanel.quoteAr : activePanel.quoteEn}
+                                  </blockquote>
+                                )}
+                                <p className="text-xs sm:text-sm text-stone-200/95 leading-6">
                                   {isAr ? activePanel.detailAr : activePanel.detailEn}
                                 </p>
-                                <div className="pt-2 text-[11px] text-stone-300 flex items-center gap-1.5">
-                                  <Icon name="auto_stories" size={13} className="text-[#E8C87A]" />
+                                {(isAr ? activePanel.contextAr : activePanel.contextEn) && (
+                                  <div className="rounded-xl bg-white/8 border border-white/10 p-3 space-y-1">
+                                    <div className="text-[10.5px] font-bold text-[#E8C87A] flex items-center gap-1.5">
+                                      <Icon name="check_circle" size={12} />
+                                      <span>{isAr ? 'سياق تاريخي موثق' : 'Documented Historical Context'}</span>
+                                    </div>
+                                    <p className="text-xs text-stone-200 leading-relaxed">
+                                      {isAr ? activePanel.contextAr : activePanel.contextEn}
+                                    </p>
+                                  </div>
+                                )}
+                                <div className="pt-1 text-[11px] text-stone-300 flex items-center gap-1.5">
+                                  <Icon name="auto_stories" size={13} className="text-[#E8C87A] shrink-0" />
                                   <span>{isAr ? activePanel.sourceAr : activePanel.sourceEn}</span>
                                 </div>
                               </div>
@@ -1046,7 +1062,13 @@ export const KhilafaChronicle: React.FC = () => {
                       </div>
 
                       {/* Clickable Filmstrip Thumbnail Rail */}
-                      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+                      <div
+                        className={`grid gap-2 ${
+                          activeChapter.panels.length >= 8
+                            ? 'grid-cols-4 lg:grid-cols-8'
+                            : 'grid-cols-3 sm:grid-cols-6'
+                        }`}
+                      >
                         {activeChapter.panels.map((p, idx) => {
                           const isActive = idx === safePanelIdx;
                           const hasNote = Boolean(annotations[makeAnnotationKey(activeChapter.id, idx)]?.note);
@@ -1147,12 +1169,22 @@ export const KhilafaChronicle: React.FC = () => {
                               )}
                             </div>
                             <div className="p-4 flex-1 flex flex-col gap-1.5">
-                              <div className="text-[11px] font-semibold text-[#8A631A]">
-                                {isAr ? panel.eraLabelAr : panel.eraLabelEn}
+                              <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#8A631A]">
+                                <span>{isAr ? panel.eraLabelAr : panel.eraLabelEn}</span>
+                                {(panel.contextAr || panel.quoteAr) && (
+                                  <span className="text-[#0E3F2D] font-bold">
+                                    {isAr ? 'سياق موثّق' : 'Verified'}
+                                  </span>
+                                )}
                               </div>
                               <h3 className="font-display font-bold text-base text-[#08261B]">
                                 {isAr ? panel.titleAr : panel.titleEn}
                               </h3>
+                              {(isAr ? panel.quoteAr : panel.quoteEn) && (
+                                <p className="font-display text-xs text-[#3C2F16] bg-[#F5EFE2] rounded-lg px-2.5 py-2 leading-relaxed line-clamp-2">
+                                  {isAr ? panel.quoteAr : panel.quoteEn}
+                                </p>
+                              )}
                               <p className="text-xs text-stone-600 leading-relaxed flex-1">
                                 {isAr ? panel.captionAr : panel.captionEn}
                               </p>
@@ -1507,16 +1539,31 @@ export const KhilafaChronicle: React.FC = () => {
 
             <div className="p-5 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                <div className="space-y-1">
+                <div className="space-y-2 flex-1">
                   <div className="text-[11px] font-bold text-[#E8C87A]">
                     {isAr ? activePanel.eraLabelAr : activePanel.eraLabelEn}
                   </div>
                   <h3 className="font-display text-xl font-bold text-white">
                     {isAr ? activePanel.titleAr : activePanel.titleEn}
                   </h3>
+                  {(isAr ? activePanel.quoteAr : activePanel.quoteEn) && (
+                    <blockquote className="rounded-xl bg-white/8 border border-[#C99A3B]/40 p-3 font-display text-sm text-[#FBF4DF] leading-7">
+                      {isAr ? activePanel.quoteAr : activePanel.quoteEn}
+                    </blockquote>
+                  )}
                   <p className="text-sm text-stone-200 leading-relaxed">
                     {isAr ? activePanel.detailAr : activePanel.detailEn}
                   </p>
+                  {(isAr ? activePanel.contextAr : activePanel.contextEn) && (
+                    <div className="rounded-xl bg-[#0b2e22] border border-white/15 p-3 space-y-1">
+                      <div className="text-[11px] font-bold text-[#E8C87A]">
+                        {isAr ? 'سياق تاريخي موثق' : 'Documented Historical Context'}
+                      </div>
+                      <p className="text-xs sm:text-sm text-stone-200 leading-relaxed">
+                        {isAr ? activePanel.contextAr : activePanel.contextEn}
+                      </p>
+                    </div>
+                  )}
                   <div className="text-xs text-stone-400 pt-1">
                     {isAr ? activePanel.sourceAr : activePanel.sourceEn}
                   </div>

@@ -41,12 +41,12 @@ const HUB_CARDS: HubCard[] = [
     titleEn: 'Khilafa & Golden Age Chronicle',
     subtitleAr: 'قصص مصوّرة وموسوعة موثّقة',
     subtitleEn: 'Illustrated Comic Chronicle',
-    descAr: 'رحلة تفاعلية عبر 6 فروع و15 فصلاً و90 لوحة مصوّرة، مع مختبر الأدلة العلمية للشيخ الشعراوي والسحب والملاحظات.',
-    descEn: 'Interactive studio with 6 branches, 15 chapters, 90 comic panels, and Sheikh al-Shaarawi’s scientific proofs lab.',
+    descAr: 'رحلة تفاعلية عبر 6 فروع و20 فصلاً و122 لوحة مصوّرة، مع خطب وسياقات موثّقة ومختبر الأدلة العلمية للشيخ الشعراوي.',
+    descEn: 'Interactive studio with 6 branches, 20 chapters, 122 comic panels, verified speeches, and Sheikh al-Shaarawi’s science lab.',
     tagAr: 'جديد · قصص مصوّرة',
     tagEn: 'New · Illustrated Chronicle',
-    metaAr: '6 فروع · 15 فصلاً · 90 لوحة',
-    metaEn: '6 Branches · 15 Chapters · 90 Panels',
+    metaAr: '6 فروع · 20 فصلاً · 122 لوحة',
+    metaEn: '6 Branches · 20 Chapters · 122 Panels',
     ctaAr: 'تصفّح السجل',
     ctaEn: 'Read Chronicle',
     accentColor: '#C99A3B',
@@ -934,8 +934,8 @@ export const PortalHub: React.FC = () => {
 
                 <p className="text-stone-200 text-sm sm:text-base leading-relaxed max-w-xl">
                   {isAr
-                    ? 'اكتشف سيرة الخلفاء والصحابة وحواضر العلم، وقصص «الأدلة المادية على وجود الله» والآيات القرآنية التي وافقها العلم للشيخ الشعراوي، عبر 6 فروع و15 فصلاً و90 لوحة تفاعلية.'
-                    : 'Explore the Rightly Guided Caliphs, Golden Age centers, and Sheikh al-Shaarawi’s “Material Proofs of Allah” across 6 branches, 15 chapters, and 90 interactive panels.'}
+                    ? 'اكتشف سيرة الخلفاء والصحابة وحواضر العلم، وقصص «الأدلة المادية على وجود الله» والآيات القرآنية التي وافقها العلم للشيخ الشعراوي، عبر 6 فروع و20 فصلاً و122 لوحة تفاعلية.'
+                    : 'Explore the Rightly Guided Caliphs, Companions, Golden Age centers, and Sheikh al-Shaarawi’s “Material Proofs of Allah” across 6 branches, 20 chapters, and 122 interactive panels.'}
                 </p>
               </div>
 
@@ -958,7 +958,7 @@ export const PortalHub: React.FC = () => {
                       {isAr ? 'التقدّم في الفصول' : 'Chapters Progress'}
                     </div>
                     <div dir="ltr" className="font-mono font-bold text-base tabular-nums">
-                      {khilafaDoneCount} / 15
+                      {khilafaDoneCount} / 20
                     </div>
                   </div>
                 </div>
@@ -975,7 +975,7 @@ export const PortalHub: React.FC = () => {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
               <div className="absolute bottom-4 start-4 end-4 flex items-center justify-between gap-2 text-white text-xs font-semibold">
-                <span>{isAr ? '6 فروع · 90 لوحة تفاعلية · مختبر الأدلة العلمية' : '6 Branches · 90 Interactive Panels · Science Lab'}</span>
+                <span>{isAr ? '6 فروع · 122 لوحة تفاعلية · مختبر الأدلة العلمية' : '6 Branches · 122 Interactive Panels · Science Lab'}</span>
                 <span dir="ltr" className="font-mono text-[#E8C87A] tabular-nums">{totalCount} / {totalCount}</span>
               </div>
             </div>
