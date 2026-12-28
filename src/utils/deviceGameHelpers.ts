@@ -37,7 +37,7 @@ export function useTouchDevice(): boolean {
 }
 
 export function getCanvas2D(canvas: HTMLCanvasElement): CanvasRenderingContext2D | null {
-  return canvas.getContext('2d', { willReadFrequently: true }) || canvas.getContext('2d');
+  return canvas.getContext('2d');
 }
 
 export function observeElementResize(el: HTMLElement, onResize: () => void): () => void {

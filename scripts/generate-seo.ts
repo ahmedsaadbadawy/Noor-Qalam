@@ -58,6 +58,30 @@ function jsonForScript(data: unknown): string {
   return JSON.stringify(data).replace(/</g, '\\u003c');
 }
 
+function readJpegSize(filePath: string): { width: number; height: number } | null {
+  try {
+    if (!fs.existsSync(filePath)) return null;
+    const buf = fs.readFileSync(filePath);
+    if (buf.length < 4 || buf[0] !== 0xff || buf[1] !== 0xd8) return null;
+    let i = 2;
+    while (i + 9 < buf.length) {
+      if (buf[i] !== 0xff) {
+        i++;
+        continue;
+      }
+      const marker = buf.readUInt16BE(i);
+      const len = buf.readUInt16BE(i + 2);
+      if (marker === 0xffc0 || marker === 0xffc1 || marker === 0xffc2) {
+        return { height: buf.readUInt16BE(i + 5), width: buf.readUInt16BE(i + 7) };
+      }
+      i += 2 + len;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 function buildJsonLd(seo: RouteSeo, siteUrl: string): unknown {
   const canonical = absoluteUrl(siteUrl, seo.path);
   const imageUrl = absoluteImageUrl(siteUrl, seo.image);
@@ -105,25 +129,37 @@ function buildJsonLd(seo: RouteSeo, siteUrl: string): unknown {
 
   if (seo.kind === 'game' || seo.kind === 'studio') {
     const appId = `${canonical}#app`;
-    const application = {
-      '@type': 'WebApplication',
+    const isGame = seo.kind === 'game';
+    const application: Record<string, unknown> = {
+      '@type': isGame ? ['WebApplication', 'VideoGame'] : 'WebApplication',
       '@id': appId,
       name: `${displayNameAr} — ${displayNameEn}`,
       alternateName: [displayNameAr, displayNameEn],
       url: canonical,
       description: seo.descriptionEn,
       image: imageUrl,
-      applicationCategory: seo.kind === 'studio' ? 'EducationalApplication' : 'GameApplication',
+      screenshot: imageUrl,
+      applicationCategory: isGame ? 'GameApplication' : 'EducationalApplication',
       operatingSystem: 'Any (web browser)',
       browserRequirements: 'Requires JavaScript',
       inLanguage: ['ar', 'en'],
+      isAccessibleForFree: true,
       isPartOf: { '@id': websiteId },
+      publisher: {
+        '@type': 'Organization',
+        name: `${SITE_NAME_AR} — ${SITE_NAME_EN}`,
+        url: `${siteUrl}/`,
+      },
       offers: {
         '@type': 'Offer',
         price: '0',
         priceCurrency: 'USD',
       },
     };
+    if (isGame) {
+      application.gamePlatform = 'Web Browser';
+      application.playMode = 'SinglePlayer';
+    }
     webpage.mainEntity = { '@id': appId };
     graph.push(application);
   }
@@ -171,6 +207,15 @@ function buildSeoBlock(seo: RouteSeo, siteUrl: string): string {
   const canonical = absoluteUrl(siteUrl, seo.path);
   const image = absoluteImageUrl(siteUrl, seo.image);
   const isDefaultImage = seo.image === DEFAULT_OG_IMAGE;
+  const imageAlt =
+    seo.kind === 'home'
+      ? `${SITE_NAME_AR} — ${SITE_NAME_EN}`
+      : `${seo.nameAr ?? seo.titleAr} — ${seo.nameEn ?? seo.titleEn}`;
+  const imageDims = isDefaultImage
+    ? { width: 1200, height: 630 }
+    : /^https?:\/\//i.test(seo.image)
+      ? null
+      : readJpegSize(path.join(DIST_DIR, seo.image.replace(/^\//, '')));
   const robots = seo.index ? 'index, follow' : 'noindex, follow';
 
   const lines = [
@@ -184,19 +229,20 @@ function buildSeoBlock(seo: RouteSeo, siteUrl: string): string {
     `    <meta property="og:description" content="${escapeHtml(description)}" />`,
     `    <meta property="og:url" content="${escapeHtml(canonical)}" />`,
     `    <meta property="og:image" content="${escapeHtml(image)}" />`,
-    ...(isDefaultImage
+    ...(imageDims
       ? [
-          `    <meta property="og:image:width" content="1200" />`,
-          `    <meta property="og:image:height" content="630" />`,
-          `    <meta property="og:image:alt" content="${escapeHtml(`${SITE_NAME_AR} — ${SITE_NAME_EN}`)}" />`,
+          `    <meta property="og:image:width" content="${imageDims.width}" />`,
+          `    <meta property="og:image:height" content="${imageDims.height}" />`,
         ]
       : []),
+    `    <meta property="og:image:alt" content="${escapeHtml(imageAlt)}" />`,
     `    <meta property="og:locale" content="ar_AR" />`,
     `    <meta property="og:locale:alternate" content="en_US" />`,
     `    <meta name="twitter:card" content="summary_large_image" />`,
     `    <meta name="twitter:title" content="${escapeHtml(title)}" />`,
     `    <meta name="twitter:description" content="${escapeHtml(description)}" />`,
     `    <meta name="twitter:image" content="${escapeHtml(image)}" />`,
+    `    <meta name="twitter:image:alt" content="${escapeHtml(imageAlt)}" />`,
     `    <script type="application/ld+json">${jsonForScript(buildJsonLd(seo, siteUrl))}</script>`,
   ];
   return `<!-- SEO_START -->\n${lines.join('\n')}\n    <!-- SEO_END -->`;
@@ -256,7 +302,18 @@ function writeRouteShells(siteUrl: string): number {
     const block = buildSeoBlock(seo, siteUrl);
     let html = `${before}${block}${after}`;
     if (html.includes('<!-- SEO_PRELOAD -->')) {
-      html = html.replace('<!-- SEO_PRELOAD -->', seo.kind === 'home' ? homePreload : '');
+      let preload = '';
+      if (seo.kind === 'home') {
+        preload = homePreload;
+      } else if (seo.kind === 'game' || seo.kind === 'studio') {
+        const coverSrcSet = optimizedWebpSrcSet(seo.image, CARD_OPTIMIZED_WIDTHS);
+        const coverFallback =
+          coverSrcSet?.split(', ').find((candidate) => candidate.endsWith(' 768w'))?.split(' ')[0] ?? '';
+        if (coverSrcSet && coverFallback) {
+          preload = `<link rel="preload" as="image" type="image/webp" href="${coverFallback}" imagesrcset="${coverSrcSet}" imagesizes="100vw" fetchpriority="high" />`;
+        }
+      }
+      html = html.replace('<!-- SEO_PRELOAD -->', preload);
     }
     html = html.replace('<!-- SEO_NOSCRIPT -->', buildNoscript(seo));
     if (seo.path === '/') {

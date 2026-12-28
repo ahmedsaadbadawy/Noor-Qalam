@@ -1266,7 +1266,7 @@ export const SunshieldMirror: React.FC = () => {
       ctx.restore();
 
       hudAccum += dt;
-      if (hudAccum >= 0.08) {
+      if (hudAccum >= 0.11) {
         hudAccum = 0;
         const litCount = s.lanterns.filter((l) => l.lit).length;
         const monstersDefeated = s.fogOrbs.filter((o) => o.melted).length;
@@ -1355,6 +1355,8 @@ export const SunshieldMirror: React.FC = () => {
             <img
               src={COVER_ART}
               alt={isAr ? 'حامل الدرع العاكس' : 'Sunshield Mirror'}
+              width={1376}
+              height={768}
               loading="eager"
               decoding="async"
               fetchPriority="high"

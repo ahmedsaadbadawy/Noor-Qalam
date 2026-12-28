@@ -55,6 +55,10 @@ export function applyRouteMeta(route: string, lang: Lang): void {
   const imageUrl = /^https?:\/\//i.test(seo.image) ? seo.image : `${origin}${seo.image}`;
   const locale = lang === 'en' ? 'en_US' : 'ar_AR';
 
+  const imageAlt =
+    lang === 'en'
+      ? `${seo.nameEn ?? SITE_NAME_EN} — ${SITE_NAME_EN}`
+      : `${seo.nameAr ?? SITE_NAME_AR} — ${SITE_NAME_AR}`;
   document.title = title;
   upsertCanonical(canonicalUrl);
   upsertMeta('name', 'description', description);
@@ -63,6 +67,7 @@ export function applyRouteMeta(route: string, lang: Lang): void {
   upsertMeta('property', 'og:description', description);
   upsertMeta('property', 'og:url', canonicalUrl);
   upsertMeta('property', 'og:image', imageUrl);
+  upsertMeta('property', 'og:image:alt', imageAlt);
   upsertMeta('property', 'og:site_name', `${SITE_NAME_AR} — ${SITE_NAME_EN}`);
   upsertMeta('property', 'og:locale', locale);
   upsertMeta('property', 'og:locale:alternate', lang === 'en' ? 'ar_AR' : 'en_US');
@@ -70,4 +75,5 @@ export function applyRouteMeta(route: string, lang: Lang): void {
   upsertMeta('name', 'twitter:title', title);
   upsertMeta('name', 'twitter:description', description);
   upsertMeta('name', 'twitter:image', imageUrl);
+  upsertMeta('name', 'twitter:image:alt', imageAlt);
 }

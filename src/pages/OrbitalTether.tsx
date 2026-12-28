@@ -1313,6 +1313,8 @@ export const OrbitalTether: React.FC = () => {
             <img
               src={COVER_ART}
               alt={isAr ? 'صيّاد الخطاف المداري' : 'Orbital Tether Hunter'}
+              width={1376}
+              height={768}
               loading="eager"
               decoding="async"
               fetchPriority="high"
