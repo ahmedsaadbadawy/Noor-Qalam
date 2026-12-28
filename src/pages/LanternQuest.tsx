@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
+import { usePhoneLandscape } from '../utils/deviceGameHelpers';
 import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
 import { useIslamicFactPopup } from '../components/IslamicFactPopup';
@@ -723,6 +724,7 @@ function loadProgress(): QuestProgress {
 
 export const LanternQuest: React.FC = () => {
   const { lang, toggleLang, soundEnabled, toggleSound, navigate, addXp } = useApp();
+  const isPhoneLandscape = usePhoneLandscape();
   const { triggerFact, factModal } = useIslamicFactPopup(lang);
   const triggerFactRef = useRef(triggerFact);
   triggerFactRef.current = triggerFact;
@@ -1749,12 +1751,12 @@ export const LanternQuest: React.FC = () => {
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-br from-[#081d22] via-[#102d38] to-[#0a1628] text-[#f8f3e6] flex flex-col"
+      className="action-game-shell min-h-screen bg-gradient-to-br from-[#081d22] via-[#102d38] to-[#0a1628] text-[#f8f3e6] flex flex-col"
       dir={isAr ? 'rtl' : 'ltr'}
     >
       {/* Header */}
-      <header className="relative z-30 border-b border-[#fcca66]/25 bg-black/30 backdrop-blur-md">
-        <div className="max-w-5xl mx-auto px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-2">
+      <header className="action-game-header relative z-30 border-b border-[#fcca66]/25 bg-black/30 backdrop-blur-md shrink-0">
+        <div className={`max-w-5xl mx-auto px-3 sm:px-4 ${isPhoneLandscape ? 'py-1' : 'py-2 sm:py-3'} flex items-center justify-between gap-2`}>
           <div className="flex items-center gap-2 min-w-0">
             <button
               onClick={() => { playSound('click'); navigate('/'); }}
@@ -1873,9 +1875,9 @@ export const LanternQuest: React.FC = () => {
         </div>
       </header>
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-2.5 sm:px-4 py-2.5 sm:py-4 flex flex-col items-center gap-2.5 sm:gap-3">
+      <main className="action-game-main flex-1 max-w-5xl w-full mx-auto px-2.5 sm:px-4 py-2.5 sm:py-4 flex flex-col items-center gap-2.5 sm:gap-3 min-h-0">
         {/* Live HUD */}
-        <div className="w-full rounded-2xl bg-black/35 border border-[#fcca66]/25 px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <div className="action-game-hud-compact w-full rounded-2xl bg-black/35 border border-[#fcca66]/25 px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm shrink-0">
           <div className="font-extrabold text-white flex items-center gap-2">
             <span className="text-[#fcca66]">
               {isOpenWorld ? (isAr ? 'العالم المفتوح' : 'Open World') : isAr ? lvl.titleAr : lvl.titleEn}
@@ -1914,19 +1916,24 @@ export const LanternQuest: React.FC = () => {
         </div>
 
         {/* Game Canvas */}
-        <div className="w-full rounded-3xl overflow-hidden border-2 border-[#fcca66]/45 shadow-2xl bg-black relative">
-          <canvas ref={canvasRef} width={CW} height={CH} className="w-full h-auto block select-none" />
-          {worldBanner && (
-            <div className="pointer-events-none absolute top-4 inset-x-0 flex justify-center z-20 px-3">
-              <div className="px-4 py-1.5 rounded-full bg-black/75 border border-[#fcca66]/65 text-[#fde047] font-extrabold text-xs sm:text-sm shadow-xl backdrop-blur-sm animate-fade-up text-center">
-                {worldBanner}
+        <div className="action-game-stage">
+          <div className="action-game-canvas-16-9 w-full rounded-3xl overflow-hidden border-2 border-[#fcca66]/45 shadow-2xl bg-black relative">
+            <canvas ref={canvasRef} width={CW} height={CH} className="w-full h-full block select-none" />
+            {worldBanner && (
+              <div className="pointer-events-none absolute top-4 inset-x-0 flex justify-center z-20 px-3">
+                <div className="px-4 py-1.5 rounded-full bg-black/75 border border-[#fcca66]/65 text-[#fde047] font-extrabold text-xs sm:text-sm shadow-xl backdrop-blur-sm animate-fade-up text-center">
+                  {worldBanner}
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
         {/* Controls Bar (single horizontal row on mobile, always LTR) */}
-        <div className="w-full flex items-center justify-between gap-2 pt-1" dir="ltr">
+        <div
+          className={`${isPhoneLandscape ? 'action-game-dock-float' : 'w-full pt-1 shrink-0'} flex items-center justify-between gap-2`}
+          dir="ltr"
+        >
           <div className="flex items-center gap-2">
             <button
               onPointerDown={() => { inputRef.current.left = true; }}
@@ -1950,7 +1957,7 @@ export const LanternQuest: React.FC = () => {
             </button>
           </div>
 
-          <p className="hidden md:block text-xs text-white/65" dir={isAr ? 'rtl' : 'ltr'}>
+          <p className={isPhoneLandscape ? 'hidden' : 'hidden md:block text-xs text-white/65'} dir={isAr ? 'rtl' : 'ltr'}>
             {isAr
               ? 'الأسهم أو A/D للحركة · المسافة للقفز المزدوج · Shift للاندفاع الضوئي وسحق الأعداء!'
               : 'Arrows / A-D to move · Space to double-jump · Shift to Light Dash & smash enemies!'}
@@ -1977,7 +1984,7 @@ export const LanternQuest: React.FC = () => {
             </button>
             <button
               onClick={() => (isOpenWorld ? startOpenWorld(false) : resetLevel(levelIdx))}
-              className="hidden md:flex w-12 h-12 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 items-center justify-center cursor-pointer"
+              className={isPhoneLandscape ? 'hidden' : 'hidden md:flex w-12 h-12 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 items-center justify-center cursor-pointer'}
               title="Restart"
             >
               <Icon name="restart_alt" size={19} />

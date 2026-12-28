@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
+import { useCompactLandscape, usePhoneLandscape } from '../utils/deviceGameHelpers';
 import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
 import { useIslamicFactPopup } from '../components/IslamicFactPopup';
@@ -601,6 +602,8 @@ function drawGliderHero(
 
 export const SkyGlider: React.FC = () => {
   const { lang, toggleLang, soundEnabled, toggleSound, navigate, addXp } = useApp();
+  const isCompactLandscape = useCompactLandscape();
+  const isPhoneLandscape = usePhoneLandscape();
   const isAr = lang === 'ar';
   const { triggerFact, factModal } = useIslamicFactPopup(lang);
 
@@ -1343,9 +1346,9 @@ export const SkyGlider: React.FC = () => {
   const isOW = mode === 'openworld';
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#081b2e] via-[#102c46] to-[#1e1b4b] text-[#f8f3e6] flex flex-col" dir={isAr ? 'rtl' : 'ltr'}>
-      <header className="relative z-30 border-b border-[#fde047]/25 bg-black/30 backdrop-blur-md">
-        <div className="max-w-5xl mx-auto px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-2">
+    <div className="action-game-shell min-h-screen bg-gradient-to-br from-[#081b2e] via-[#102c46] to-[#1e1b4b] text-[#f8f3e6] flex flex-col" dir={isAr ? 'rtl' : 'ltr'}>
+      <header className="action-game-header relative z-30 border-b border-[#fde047]/25 bg-black/30 backdrop-blur-md shrink-0">
+        <div className={`max-w-5xl mx-auto px-3 sm:px-4 ${isPhoneLandscape ? 'py-1' : 'py-2 sm:py-3'} flex items-center justify-between gap-2`}>
           <div className="flex items-center gap-2 min-w-0">
             <button onClick={() => { playSound('click'); navigate('/'); }} className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold cursor-pointer shrink-0">
               <Icon name={isAr ? 'arrow_forward' : 'arrow_back'} size={15} />
@@ -1445,8 +1448,8 @@ export const SkyGlider: React.FC = () => {
         </div>
       </header>
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-2.5 sm:px-4 py-2.5 sm:py-4 flex flex-col items-center gap-2.5 sm:gap-3">
-        <div className="w-full rounded-2xl bg-black/35 border border-[#fde047]/25 px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+      <main className="action-game-main flex-1 max-w-5xl w-full mx-auto px-2.5 sm:px-4 py-2.5 sm:py-4 flex flex-col items-center gap-2.5 sm:gap-3 min-h-0">
+        <div className={`action-game-hud-compact w-full rounded-2xl bg-black/35 border border-[#fde047]/25 px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm shrink-0`}>
           <div className="font-extrabold text-white flex items-center gap-2">
             <span className="text-[#fde047]">{isOW ? (isAr ? 'بحر السماء المفتوح' : 'Open Sky Sea') : (isAr ? lvl.titleAr : lvl.titleEn)}</span>
             <span className="text-white/45">·</span>
@@ -1472,36 +1475,41 @@ export const SkyGlider: React.FC = () => {
           </div>
         </div>
 
-        <div className="w-full rounded-3xl overflow-hidden border-2 border-[#fde047]/45 shadow-2xl bg-black relative">
-          <canvas ref={canvasRef} width={CW} height={CH} className="w-full h-auto block select-none" />
-          {worldBanner && (
-            <div className="absolute top-5 inset-x-0 flex justify-center pointer-events-none px-4">
-              <div className="px-5 py-2 rounded-2xl bg-[#071f36]/90 border border-[#fde047]/70 text-[#fde047] font-extrabold text-sm shadow-xl animate-modal-pop">
-                {worldBanner}
+        <div className="action-game-stage">
+          <div className="action-game-canvas-16-9 w-full rounded-3xl overflow-hidden border-2 border-[#fde047]/45 shadow-2xl bg-black relative">
+            <canvas ref={canvasRef} width={CW} height={CH} className="w-full h-full block select-none" />
+            {worldBanner && (
+              <div className="absolute top-5 inset-x-0 flex justify-center pointer-events-none px-4">
+                <div className="px-5 py-2 rounded-2xl bg-[#071f36]/90 border border-[#fde047]/70 text-[#fde047] font-extrabold text-sm shadow-xl animate-modal-pop">
+                  {worldBanner}
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
         {/* Phone & Tablet Joystick + Pulse Row */}
-        <div className="flex lg:hidden w-full items-center justify-between gap-4 pt-1 px-2" dir="ltr">
+        <div
+          className={`flex lg:hidden ${isPhoneLandscape ? 'action-game-dock-float' : 'w-full pt-1 px-2 shrink-0'} items-center justify-between gap-4`}
+          dir="ltr"
+        >
           <VirtualJoystick
             onChange={handleJoystick}
             accent="amber"
-            size={112}
+            size={isPhoneLandscape ? 82 : isCompactLandscape ? 92 : 112}
             ariaLabel={isAr ? 'عصا التحكم بالتحليق' : 'Flight Joystick'}
           />
           <button
             onPointerDown={() => { inputRef.current.fireQueued = true; }}
-            className="w-24 h-24 rounded-full bg-gradient-to-br from-[#fde047] to-[#f59e0b] text-[#1c1404] border-2 border-[#fef9c3] font-extrabold text-sm flex flex-col items-center justify-center gap-1 shadow-[0_0_24px_rgba(253,224,71,0.4)] active:scale-95 cursor-pointer touch-none select-none shrink-0"
+            className={`${isPhoneLandscape ? 'w-16 h-16 text-xs opacity-90' : 'w-24 h-24 text-sm'} rounded-full bg-gradient-to-br from-[#fde047] to-[#f59e0b] text-[#1c1404] border-2 border-[#fef9c3] font-extrabold flex flex-col items-center justify-center gap-0.5 shadow-[0_0_24px_rgba(253,224,71,0.4)] active:scale-95 cursor-pointer touch-none select-none shrink-0`}
           >
-            <Icon name="bolt" size={26} />
+            <Icon name="bolt" size={isPhoneLandscape ? 20 : 26} />
             <span>{isAr ? 'نبضة' : 'Pulse'}</span>
           </button>
         </div>
 
         {/* Desktop Keyboard & Buttons Row */}
-        <div className="hidden lg:flex w-full items-center justify-between gap-3 pt-1">
+        <div className="hidden lg:flex w-full items-center justify-between gap-3 pt-1 shrink-0">
           <div className="flex items-center gap-1.5" dir="ltr">
             <button onPointerDown={() => { inputRef.current.left = true; }} onPointerUp={() => { inputRef.current.left = false; }} onPointerLeave={() => { inputRef.current.left = false; }} onPointerCancel={() => { inputRef.current.left = false; }} className="w-12 h-11 rounded-xl bg-white/15 active:bg-[#fde047] active:text-[#1c1404] border border-white/20 flex items-center justify-center cursor-pointer touch-none"><Icon name="arrow_back" size={20} /></button>
             <button onPointerDown={() => { inputRef.current.up = true; }} onPointerUp={() => { inputRef.current.up = false; }} onPointerLeave={() => { inputRef.current.up = false; }} onPointerCancel={() => { inputRef.current.up = false; }} className="w-12 h-11 rounded-xl bg-white/15 active:bg-[#fde047] active:text-[#1c1404] border border-white/20 flex items-center justify-center cursor-pointer touch-none"><Icon name="arrow_upward" size={20} /></button>

@@ -19,6 +19,8 @@ import {
   observeElementResize,
   spreadLogicalY,
   unspreadLogicalY,
+  useCompactLandscape,
+  usePhoneLandscape,
   useTouchDevice,
 } from '../utils/deviceGameHelpers';
 import {
@@ -91,6 +93,8 @@ export const OrbitalTether: React.FC = () => {
   triggerFactRef.current = triggerFact;
   const autostart = routeParams.get('autostart') === '1';
   const isTouch = useTouchDevice();
+  const isCompactLandscape = useCompactLandscape();
+  const isPhoneLandscape = usePhoneLandscape();
 
   const audioRef = useRef(createProceduralAudio());
   const isMutedRef = useRef(!soundEnabled);
@@ -1394,12 +1398,12 @@ export const OrbitalTether: React.FC = () => {
       {/* ACTIVE HUD + CANVAS */}
       {phase !== 'title' && (
         <div className="flex flex-col flex-1 min-h-0">
-          <header className="w-full max-w-6xl mx-auto px-3 pt-2 pb-1 flex items-center justify-between gap-2 z-20 shrink-0">
+          <header className="action-game-header w-full max-w-6xl mx-auto px-3 pt-2 pb-1 flex items-center justify-between gap-2 z-20 shrink-0">
             <button
               type="button"
               onClick={() => navigate('/')}
               aria-label={isAr ? 'العودة إلى البوابة' : 'Go Back'}
-              className="shrink-0 min-w-[48px] min-h-[48px] rounded-xl bg-[#0d1a3d] hover:bg-[#16295c] border border-white/15 text-white flex items-center justify-center cursor-pointer shadow-sm"
+              className={`shrink-0 ${isPhoneLandscape ? 'min-w-[40px] min-h-[40px]' : 'min-w-[48px] min-h-[48px]'} rounded-xl bg-[#0d1a3d] hover:bg-[#16295c] border border-white/15 text-white flex items-center justify-center cursor-pointer shadow-sm`}
             >
               <Icon name={isAr ? 'arrow_forward' : 'arrow_back'} size={20} />
             </button>
@@ -1437,22 +1441,22 @@ export const OrbitalTether: React.FC = () => {
               type="button"
               onClick={() => setPhase((p) => (p === 'paused' ? 'playing' : 'paused'))}
               aria-label={isAr ? 'القائمة والإعدادات' : 'Game Menu'}
-              className="shrink-0 min-w-[48px] min-h-[48px] rounded-xl bg-[#0d1a3d] hover:bg-[#16295c] border border-[#38bdf8]/40 text-[#38bdf8] flex items-center justify-center cursor-pointer shadow-sm"
+              className={`shrink-0 ${isPhoneLandscape ? 'min-w-[40px] min-h-[40px]' : 'min-w-[48px] min-h-[48px]'} rounded-xl bg-[#0d1a3d] hover:bg-[#16295c] border border-[#38bdf8]/40 text-[#38bdf8] flex items-center justify-center cursor-pointer shadow-sm`}
             >
               <Icon name={phase === 'paused' ? 'close' : 'menu'} size={22} />
             </button>
           </header>
 
-          {bannerText && (
+          {bannerText && !isPhoneLandscape && (
             <div className="w-full max-w-6xl mx-auto px-3 pb-1 text-xs text-[#bae6fd] truncate shrink-0">
               {bannerText}
             </div>
           )}
 
-          <main className="flex-1 w-full max-w-6xl mx-auto px-3 pb-2 flex flex-col gap-1.5 min-h-0">
+          <main className="action-game-main flex-1 w-full max-w-6xl mx-auto px-3 pb-2 flex flex-col gap-1.5 min-h-0">
             <div
               ref={canvasWrapRef}
-              className="flex-1 min-h-[200px] rounded-2xl overflow-hidden border border-[#38bdf8]/25 bg-[#030716] shadow-2xl relative"
+              className="flex-1 min-h-0 rounded-2xl overflow-hidden border border-[#38bdf8]/25 bg-[#030716] shadow-2xl relative"
             >
               <canvas
                 ref={canvasRef}
@@ -1467,13 +1471,13 @@ export const OrbitalTether: React.FC = () => {
             </div>
 
             <div
-              className={`${isTouch ? 'flex' : 'flex xl:hidden'} shrink-0 items-center justify-between gap-2 pt-1 px-1`}
+              className={`${isTouch ? 'flex' : 'flex xl:hidden'} ${isPhoneLandscape ? 'action-game-dock-float' : 'shrink-0 pt-1 px-1'} items-center justify-between gap-2`}
               dir="ltr"
             >
               <VirtualJoystick
                 onChange={onMoveJoy}
                 accent="teal"
-                size={108}
+                size={isPhoneLandscape ? 82 : isCompactLandscape ? 92 : 108}
                 ariaLabel={isAr ? 'حركة المركبة' : 'Move Ship'}
               />
               <div className="flex items-center gap-2">
@@ -1492,7 +1496,7 @@ export const OrbitalTether: React.FC = () => {
                   onPointerCancel={() => {
                     simRef.current.reeling = false;
                   }}
-                  className="min-w-[68px] min-h-[64px] px-3 rounded-2xl bg-[#0ea5e9] border-2 border-[#bae6fd] text-[#041022] font-extrabold text-xs shadow-lg active:scale-95 touch-none cursor-pointer"
+                  className={`${isPhoneLandscape ? 'min-w-[60px] min-h-[50px] px-2.5 opacity-90' : 'min-w-[68px] min-h-[64px] px-3'} rounded-2xl bg-[#0ea5e9] border-2 border-[#bae6fd] text-[#041022] font-extrabold text-xs shadow-lg active:scale-95 touch-none cursor-pointer`}
                 >
                   {isAr ? 'خطاف' : 'HOOK'}
                 </button>
@@ -1502,7 +1506,7 @@ export const OrbitalTether: React.FC = () => {
                     e.stopPropagation();
                     triggerSlingshot();
                   }}
-                  className="min-w-[68px] min-h-[64px] px-3 rounded-2xl bg-[#f59e0b] border-2 border-[#fde047] text-[#1c1102] font-extrabold text-xs shadow-lg active:scale-95 touch-none cursor-pointer"
+                  className={`${isPhoneLandscape ? 'min-w-[60px] min-h-[50px] px-2.5 opacity-90' : 'min-w-[68px] min-h-[64px] px-3'} rounded-2xl bg-[#f59e0b] border-2 border-[#fde047] text-[#1c1102] font-extrabold text-xs shadow-lg active:scale-95 touch-none cursor-pointer`}
                 >
                   {isAr ? 'قذف' : 'FLING'}
                 </button>
@@ -1510,7 +1514,7 @@ export const OrbitalTether: React.FC = () => {
               <VirtualJoystick
                 onChange={onAimJoy}
                 accent="amber"
-                size={108}
+                size={isPhoneLandscape ? 82 : isCompactLandscape ? 92 : 108}
                 ariaLabel={isAr ? 'تصويب الخطاف' : 'Aim Hook'}
               />
             </div>

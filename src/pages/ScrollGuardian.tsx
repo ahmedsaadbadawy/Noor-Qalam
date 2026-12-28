@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useApp } from '../context/AppContext';
+import { useCompactLandscape, usePhoneLandscape } from '../utils/deviceGameHelpers';
 import { Icon } from '../components/Icon';
 import { VirtualJoystick } from '../components/VirtualJoystick';
 import { MobileMenuDropdown } from '../components/MobileMenuDropdown';
@@ -75,6 +76,8 @@ function readBestScore(): number {
 
 export const ScrollGuardian: React.FC = () => {
   const { lang, toggleLang, soundEnabled, toggleSound, navigate, addXp } = useApp();
+  const isCompactLandscape = useCompactLandscape();
+  const isPhoneLandscape = usePhoneLandscape();
   const isAr = lang === 'ar';
   const langRef = useRef(lang);
   langRef.current = lang;
@@ -914,9 +917,9 @@ export const ScrollGuardian: React.FC = () => {
   }, []);
 
   return (
-    <div dir={isAr ? 'rtl' : 'ltr'} className="min-h-screen bg-light-surface text-light-on-surface flex flex-col">
+    <div dir={isAr ? 'rtl' : 'ltr'} className="action-game-shell min-h-screen bg-light-surface text-light-on-surface flex flex-col">
       {/* Top Action Game Header */}
-      <header className="sticky top-0 z-40 bg-light-surface-container-lowest border-b border-light-outline-variant px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4 shrink-0">
+      <header className="action-game-header sticky top-0 z-40 bg-light-surface-container-lowest border-b border-light-outline-variant px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4 shrink-0">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             onClick={() => {
@@ -1030,53 +1033,53 @@ export const ScrollGuardian: React.FC = () => {
       </header>
 
       {/* Main Arena Workspace — mobile vertical top-aligned */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-3 sm:py-5 flex flex-col justify-start md:justify-center gap-3 sm:gap-4">
+      <main className="action-game-main flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-3 sm:py-5 flex flex-col justify-start md:justify-center gap-3 sm:gap-4 min-h-0">
         {/* Live Tactical HUD */}
-        <section className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4 items-stretch">
-          <div className="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant px-3.5 py-2.5 sm:p-3.5 flex items-center justify-between shadow-sm">
+        <section className={`action-game-hud-compact grid ${isPhoneLandscape ? 'grid-cols-4 gap-1.5' : 'grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4'} items-stretch shrink-0`}>
+          <div className={`rounded-xl bg-light-surface-container-lowest border border-light-outline-variant ${isPhoneLandscape ? 'px-2 py-1' : 'px-3.5 py-2.5 sm:p-3.5'} flex items-center justify-between shadow-sm`}>
             <div className="flex flex-col leading-tight">
               <span className="text-[11px] font-semibold text-light-on-surface-variant">
                 {isAr ? 'النقاط' : 'Score'}
               </span>
-              <span className="font-mono text-xl sm:text-2xl text-light-primary font-bold tabular-nums">
+              <span className={`font-mono ${isPhoneLandscape ? 'text-sm' : 'text-xl sm:text-2xl'} text-light-primary font-bold tabular-nums`}>
                 {hud.score.toLocaleString()}
               </span>
             </div>
-            <span className="px-2 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-mono text-xs font-bold tabular-nums">
+            <span className="px-1.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-mono text-[10px] sm:text-xs font-bold tabular-nums">
               x{hud.combo}
             </span>
           </div>
 
-          <div className="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant px-3.5 py-2.5 sm:p-3.5 flex items-center justify-between shadow-sm">
+          <div className={`rounded-xl bg-light-surface-container-lowest border border-light-outline-variant ${isPhoneLandscape ? 'px-2 py-1' : 'px-3.5 py-2.5 sm:p-3.5'} flex items-center justify-between shadow-sm`}>
             <div className="flex flex-col gap-0.5">
-              <span className="text-[11px] font-semibold text-light-on-surface-variant">
+              <span className={`${isPhoneLandscape ? 'hidden' : ''} text-[11px] font-semibold text-light-on-surface-variant`}>
                 {isAr ? 'سلامة القرية' : 'Village Integrity'}
               </span>
-              <div className="flex items-center gap-0.5 pt-0.5">
+              <div className="flex items-center gap-0.5">
                 {Array.from({ length: hud.maxLives }).map((_, i) => (
                   <Icon
                     key={i}
                     name="shield"
-                    size={17}
+                    size={isPhoneLandscape ? 14 : 17}
                     className={i < hud.lives ? 'text-light-error' : 'text-light-outline-variant'}
                     filled={i < hud.lives}
                   />
                 ))}
               </div>
             </div>
-            <span className="px-2 py-0.5 rounded-full bg-light-primary/10 text-light-primary text-[11px] font-bold whitespace-nowrap">
-              {isAr ? `الموجة ${hud.wave}` : `Wave ${hud.wave}`}
+            <span className="px-1.5 py-0.5 rounded-full bg-light-primary/10 text-light-primary text-[10px] sm:text-[11px] font-bold whitespace-nowrap">
+              {isAr ? `موجة ${hud.wave}` : `W${hud.wave}`}
             </span>
           </div>
 
-          <div className="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant px-3.5 py-2.5 sm:p-3.5 flex flex-col justify-center gap-1.5 shadow-sm">
-            <div className="flex items-center justify-between text-[11px]">
-              <span className="font-semibold text-light-on-surface-variant">
-                {isAr ? 'طاقة الأسطرلاب' : 'Astrolabe Energy'}
+          <div className={`rounded-xl bg-light-surface-container-lowest border border-light-outline-variant ${isPhoneLandscape ? 'px-2 py-1' : 'px-3.5 py-2.5 sm:p-3.5'} flex flex-col justify-center gap-1 shadow-sm`}>
+            <div className="flex items-center justify-between text-[10px] sm:text-[11px]">
+              <span className="font-semibold text-light-on-surface-variant truncate">
+                {isAr ? 'الطاقة' : 'Energy'}
               </span>
               <span className="font-mono text-light-primary font-bold tabular-nums">{hud.mana}%</span>
             </div>
-            <div className="h-2 rounded-full bg-light-surface-container overflow-hidden">
+            <div className="h-1.5 sm:h-2 rounded-full bg-light-surface-container overflow-hidden">
               <div
                 className="h-full bg-accent transition-all duration-150"
                 style={{ width: `${hud.mana}%` }}
@@ -1084,23 +1087,25 @@ export const ScrollGuardian: React.FC = () => {
             </div>
           </div>
 
-          <div className="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant px-3.5 py-2.5 sm:p-3.5 flex items-center justify-between shadow-sm">
+          <div className={`rounded-xl bg-light-surface-container-lowest border border-light-outline-variant ${isPhoneLandscape ? 'px-2 py-1' : 'px-3.5 py-2.5 sm:p-3.5'} flex items-center justify-between shadow-sm`}>
             <div className="flex flex-col leading-tight">
-              <span className="text-[11px] font-semibold text-light-on-surface-variant">
-                {isAr ? 'المهاجمون المصدودون' : 'Attackers Repelled'}
+              <span className="text-[11px] font-semibold text-light-on-surface-variant truncate">
+                {isAr ? 'المصدودون' : 'Repelled'}
               </span>
-              <span className="font-mono text-xl sm:text-2xl text-light-secondary font-bold tabular-nums">
+              <span className={`font-mono ${isPhoneLandscape ? 'text-sm' : 'text-xl sm:text-2xl'} text-light-secondary font-bold tabular-nums`}>
                 {hud.defeated}
               </span>
             </div>
-            <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-light-secondary-container/50 text-light-secondary flex items-center justify-center shrink-0">
-              <Icon name="auto_awesome" size={18} />
-            </span>
+            {!isPhoneLandscape && (
+              <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-light-secondary-container/50 text-light-secondary flex items-center justify-center shrink-0">
+                <Icon name="auto_awesome" size={18} />
+              </span>
+            )}
           </div>
         </section>
 
         {/* 360° Arena Canvas */}
-        <section className="relative rounded-2xl border-2 border-light-on-surface bg-light-primary overflow-hidden shadow-lg">
+        <section className={`${isCompactLandscape ? 'flex-1 min-h-0' : ''} relative rounded-2xl border-2 border-light-on-surface bg-light-primary overflow-hidden shadow-lg`}>
           <canvas
             ref={canvasRef}
             width={LOGICAL_W}
@@ -1120,7 +1125,7 @@ export const ScrollGuardian: React.FC = () => {
             onPointerLeave={() => {
               pointerDownRef.current = false;
             }}
-            className="w-full h-[290px] sm:h-[360px] lg:h-[440px] block bg-light-primary cursor-crosshair touch-none"
+            className={`w-full ${isCompactLandscape ? 'h-full' : 'h-[290px] sm:h-[360px] lg:h-[440px]'} block bg-light-primary cursor-crosshair touch-none`}
           />
 
           {/* Start / Game Over Overlay */}
@@ -1192,7 +1197,7 @@ export const ScrollGuardian: React.FC = () => {
         </section>
 
         {/* Desktop Special Abilities Bar */}
-        <section className="hidden lg:grid grid-cols-12 gap-4 items-center">
+        <section className="hidden lg:grid grid-cols-12 gap-4 items-center shrink-0">
           <div className="col-span-8 grid grid-cols-4 gap-3">
             <button
               onClick={fireBolt}
@@ -1238,58 +1243,63 @@ export const ScrollGuardian: React.FC = () => {
         </section>
 
         {/* Mobile & Tablet Touch Controls with VirtualJoystick */}
-        <section className="lg:hidden flex items-center justify-between gap-3 px-1 pt-2" dir="ltr">
-          <VirtualJoystick
-            onChange={handleJoystick}
-            accent="amber"
-            size={96}
-            ariaLabel={isAr ? 'عصا التحكم بحركة الحارس' : 'Guardian movement joystick'}
-          />
+        {!(isPhoneLandscape && (phase === 'idle' || phase === 'gameover')) && (
+          <section
+            className={`lg:hidden ${isPhoneLandscape ? 'action-game-dock-float items-end' : 'px-1 pt-2 shrink-0 items-center'} flex justify-between gap-3`}
+            dir="ltr"
+          >
+            <VirtualJoystick
+              onChange={handleJoystick}
+              accent="amber"
+              size={isPhoneLandscape ? 78 : isCompactLandscape ? 88 : 96}
+              ariaLabel={isAr ? 'عصا التحكم بحركة الحارس' : 'Guardian movement joystick'}
+            />
 
-          <div className="flex-1 grid grid-cols-2 gap-2" dir={isAr ? 'rtl' : 'ltr'}>
-            <button
-              onPointerDown={() => {
-                touchFireHeldRef.current = true;
-                autoAimNearestIfTouch();
-                fireBolt();
-              }}
-              onPointerUp={() => {
-                touchFireHeldRef.current = false;
-              }}
-              onPointerCancel={() => {
-                touchFireHeldRef.current = false;
-              }}
-              className="h-12 rounded-xl bg-light-primary text-white text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 touch-none select-none cursor-pointer"
-            >
-              <Icon name="flare" size={16} />
-              <span>{isAr ? 'إطلاق' : 'Fire'}</span>
-            </button>
-            <button
-              onClick={castSolarPulse}
-              disabled={hud.mana < 25 || phase !== 'playing'}
-              className="h-12 rounded-xl bg-light-secondary-container text-light-on-secondary-container border border-accent text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-45 active:scale-95 cursor-pointer"
-            >
-              <Icon name="auto_awesome" size={15} />
-              <span>{isAr ? 'موجة (25)' : 'Pulse (25)'}</span>
-            </button>
-            <button
-              onClick={castTimeFreeze}
-              disabled={hud.mana < 35 || phase !== 'playing'}
-              className="h-12 rounded-xl bg-light-tertiary text-white text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-45 active:scale-95 cursor-pointer"
-            >
-              <Icon name="schedule" size={15} />
-              <span>{isAr ? 'تجميد (35)' : 'Freeze (35)'}</span>
-            </button>
-            <button
-              onClick={castDomeHeal}
-              disabled={hud.mana < 45 || hud.lives >= hud.maxLives || phase !== 'playing'}
-              className="h-12 rounded-xl bg-white border-2 border-light-outline-variant text-light-on-surface text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-45 active:scale-95 cursor-pointer"
-            >
-              <Icon name="shield" size={15} />
-              <span>{isAr ? 'ترميم (45)' : 'Repair (45)'}</span>
-            </button>
-          </div>
-        </section>
+            <div className={`${isPhoneLandscape ? 'max-w-[230px] gap-1.5' : 'flex-1 gap-2'} grid grid-cols-2`} dir={isAr ? 'rtl' : 'ltr'}>
+              <button
+                onPointerDown={() => {
+                  touchFireHeldRef.current = true;
+                  autoAimNearestIfTouch();
+                  fireBolt();
+                }}
+                onPointerUp={() => {
+                  touchFireHeldRef.current = false;
+                }}
+                onPointerCancel={() => {
+                  touchFireHeldRef.current = false;
+                }}
+                className={`${isPhoneLandscape ? 'h-10 px-2.5 text-[11px] opacity-92' : 'h-12 text-xs'} rounded-xl bg-light-primary text-white font-bold flex items-center justify-center gap-1 active:scale-95 touch-none select-none cursor-pointer`}
+              >
+                <Icon name="flare" size={isPhoneLandscape ? 14 : 16} />
+                <span>{isAr ? 'إطلاق' : 'Fire'}</span>
+              </button>
+              <button
+                onClick={castSolarPulse}
+                disabled={hud.mana < 25 || phase !== 'playing'}
+                className={`${isPhoneLandscape ? 'h-10 px-2.5 text-[11px] opacity-92' : 'h-12 text-xs'} rounded-xl bg-light-secondary-container text-light-on-secondary-container border border-accent font-bold flex items-center justify-center gap-1 disabled:opacity-45 active:scale-95 cursor-pointer`}
+              >
+                <Icon name="auto_awesome" size={isPhoneLandscape ? 14 : 15} />
+                <span>{isAr ? 'موجة' : 'Pulse'}</span>
+              </button>
+              <button
+                onClick={castTimeFreeze}
+                disabled={hud.mana < 35 || phase !== 'playing'}
+                className={`${isPhoneLandscape ? 'h-10 px-2.5 text-[11px] opacity-92' : 'h-12 text-xs'} rounded-xl bg-light-tertiary text-white font-bold flex items-center justify-center gap-1 disabled:opacity-45 active:scale-95 cursor-pointer`}
+              >
+                <Icon name="schedule" size={isPhoneLandscape ? 14 : 15} />
+                <span>{isAr ? 'تجميد' : 'Freeze'}</span>
+              </button>
+              <button
+                onClick={castDomeHeal}
+                disabled={hud.mana < 45 || hud.lives >= hud.maxLives || phase !== 'playing'}
+                className={`${isPhoneLandscape ? 'h-10 px-2.5 text-[11px] opacity-92' : 'h-12 text-xs'} rounded-xl bg-white border-2 border-light-outline-variant text-light-on-surface font-bold flex items-center justify-center gap-1 disabled:opacity-45 active:scale-95 cursor-pointer`}
+              >
+                <Icon name="shield" size={isPhoneLandscape ? 14 : 15} />
+                <span>{isAr ? 'ترميم' : 'Repair'}</span>
+              </button>
+            </div>
+          </section>
+        )}
       </main>
     </div>
   );

@@ -410,6 +410,94 @@
   animation: cmDropIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Landscape fit utilities for action games (phones & tablets rotated to landscape) */
+@media (orientation: landscape) and (max-height: 820px) {
+  .action-game-shell {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+
+  .action-game-main {
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .action-game-stage {
+    flex: 1 1 0%;
+    min-height: 0;
+    min-width: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .action-game-canvas-16-9 {
+    height: 100% !important;
+    width: auto !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    aspect-ratio: 16 / 9;
+  }
+
+  .action-game-canvas-frame {
+    height: 100% !important;
+    width: auto !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .action-game-header {
+    padding-top: 0.25rem !important;
+    padding-bottom: 0.25rem !important;
+    min-height: 2.5rem !important;
+  }
+
+  .action-game-hud-compact {
+    padding-top: 0.2rem !important;
+    padding-bottom: 0.2rem !important;
+    gap: 0.25rem !important;
+  }
+
+  .action-game-main {
+    padding-top: 0.25rem !important;
+    padding-bottom: 0.25rem !important;
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+    gap: 0.25rem !important;
+  }
+
+  /* Float touch dock at the bottom edges of the viewport over the game area margins on short landscape phones */
+  .action-game-dock-float {
+    position: fixed !important;
+    left: 0.5rem !important;
+    right: 0.5rem !important;
+    bottom: 0.375rem !important;
+    z-index: 30 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    pointer-events: none !important;
+  }
+
+  .action-game-dock-float > :not(.pointer-events-none) {
+    pointer-events: auto;
+  }
+
+  .action-game-dock-float .pointer-events-none-passthrough {
+    pointer-events: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

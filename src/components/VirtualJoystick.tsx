@@ -97,7 +97,7 @@ export const VirtualJoystick: React.FC<VirtualJoystickProps> = ({
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       style={{ width: size, height: size }}
-      className={`relative rounded-full border-2 shadow-inner backdrop-blur-md flex items-center justify-center touch-none select-none cursor-grab active:cursor-grabbing shrink-0 ${ringClass}`}
+      className={`pointer-events-auto relative rounded-full border-2 shadow-inner backdrop-blur-md flex items-center justify-center touch-none select-none cursor-grab active:cursor-grabbing shrink-0 ${ringClass}`}
     >
       {/* Crosshair tick hints */}
       <span className="absolute top-1.5 w-1.5 h-1.5 rounded-full bg-white/35 pointer-events-none" />

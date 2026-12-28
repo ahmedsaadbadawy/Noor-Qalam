@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
+import { usePhoneLandscape } from '../utils/deviceGameHelpers';
 import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
 import { useIslamicFactPopup } from '../components/IslamicFactPopup';
@@ -562,6 +563,7 @@ function drawSandSled(
 
 export const SandSkimmer: React.FC = () => {
   const { lang, toggleLang, soundEnabled, toggleSound, navigate, addXp } = useApp();
+  const isPhoneLandscape = usePhoneLandscape();
   const { triggerFact, factModal } = useIslamicFactPopup(lang);
   const triggerFactRef = useRef(triggerFact);
   triggerFactRef.current = triggerFact;
@@ -1233,9 +1235,9 @@ export const SandSkimmer: React.FC = () => {
   const clearedCount = Object.keys(progress.stars).length;
 
   return (
-    <div className="min-h-screen bg-[#0b1929] text-white flex flex-col" dir={isAr ? 'rtl' : 'ltr'}>
-      <header className="relative z-30 border-b border-[#fcca66]/20 bg-[#081320]/90 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between gap-2">
+    <div className="action-game-shell min-h-screen bg-[#0b1929] text-white flex flex-col" dir={isAr ? 'rtl' : 'ltr'}>
+      <header className="action-game-header relative z-30 border-b border-[#fcca66]/20 bg-[#081320]/90 backdrop-blur-md shrink-0">
+        <div className={`max-w-6xl mx-auto px-3 sm:px-4 ${isPhoneLandscape ? 'py-1' : 'py-2 sm:py-2.5'} flex items-center justify-between gap-2`}>
           <div className="flex items-center gap-2 min-w-0">
             <button
               onClick={() => { playSound('click'); navigate('/'); }}
@@ -1334,8 +1336,8 @@ export const SandSkimmer: React.FC = () => {
         </div>
       </header>
 
-      <main className="flex-1 flex flex-col items-center justify-start md:justify-center p-2.5 sm:p-5 gap-2.5 sm:gap-3">
-        <div className="w-full max-w-[960px] flex items-center justify-between gap-2 text-xs font-bold flex-wrap">
+      <main className="action-game-main flex-1 flex flex-col items-center justify-start md:justify-center p-2.5 sm:p-5 gap-2.5 sm:gap-3 min-h-0">
+        <div className="action-game-hud-compact w-full max-w-[960px] flex items-center justify-between gap-2 text-xs font-bold flex-wrap shrink-0">
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1 text-rose-400">
               {Array.from({ length: 3 }, (_, i) => (
@@ -1359,8 +1361,9 @@ export const SandSkimmer: React.FC = () => {
           </div>
         </div>
 
-        <div className="relative w-full max-w-[960px] aspect-[16/9] rounded-2xl overflow-hidden border-2 border-[#fcca66]/35 shadow-2xl bg-[#071429]">
-          <canvas ref={canvasRef} width={CW} height={CH} className="w-full h-full block" />
+        <div className="action-game-stage">
+          <div className="action-game-canvas-16-9 relative w-full max-w-[960px] aspect-[16/9] rounded-2xl overflow-hidden border-2 border-[#fcca66]/35 shadow-2xl bg-[#071429]">
+            <canvas ref={canvasRef} width={CW} height={CH} className="w-full h-full block" />
           {worldBanner && (
             <div className="pointer-events-none absolute top-4 inset-x-0 flex justify-center z-20 px-4">
               <div className="px-4 py-1.5 rounded-xl bg-[#081320]/85 border border-[#fcca66]/55 text-[#fde047] text-xs sm:text-sm font-extrabold shadow-lg backdrop-blur-sm">
@@ -1413,10 +1416,14 @@ export const SandSkimmer: React.FC = () => {
               </div>
             </div>
           )}
+          </div>
         </div>
 
         {/* Touch controls (single horizontal row, always LTR) */}
-        <div className="w-full max-w-[960px] flex items-center justify-between gap-2" dir="ltr">
+        <div
+          className={`${isPhoneLandscape ? 'action-game-dock-float' : 'w-full max-w-[960px] shrink-0'} flex items-center justify-between gap-2`}
+          dir="ltr"
+        >
           <div className="flex items-center gap-2">
             <button
               onPointerDown={() => { inputRef.current.left = true; }}
@@ -1437,7 +1444,7 @@ export const SandSkimmer: React.FC = () => {
               <Icon name="arrow_forward" size={22} />
             </button>
           </div>
-          <p className="hidden md:block text-xs text-white/60" dir={isAr ? 'rtl' : 'ltr'}>
+          <p className={isPhoneLandscape ? 'hidden' : 'hidden md:block text-xs text-white/60'} dir={isAr ? 'rtl' : 'ltr'}>
             {isAr ? '← / → للحركة · Space قفز مزدوج · Shift اندفاع وتحطيم الصناديق' : '← / → Move · Space Double Jump · Shift Whirl-Dash & Smash'}
           </p>
           <div className="flex items-center gap-1.5 sm:gap-2">

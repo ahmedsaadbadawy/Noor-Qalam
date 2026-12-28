@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
+import { useCompactLandscape, usePhoneLandscape } from '../utils/deviceGameHelpers';
 import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
 import { useIslamicFactPopup } from '../components/IslamicFactPopup';
@@ -506,6 +507,8 @@ function drawEmeraldHero(
 
 export const OasisBouncer: React.FC = () => {
   const { lang, toggleLang, soundEnabled, toggleSound, navigate, addXp } = useApp();
+  const isCompactLandscape = useCompactLandscape();
+  const isPhoneLandscape = usePhoneLandscape();
   const isAr = lang === 'ar';
   const { triggerFact, factModal } = useIslamicFactPopup(lang);
 
@@ -1242,9 +1245,9 @@ export const OasisBouncer: React.FC = () => {
   const isOW = mode === 'openworld';
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#06241d] via-[#0b3838] to-[#081d22] text-[#f8f3e6] flex flex-col" dir={isAr ? 'rtl' : 'ltr'}>
-      <header className="relative z-30 border-b border-[#5eead4]/25 bg-black/30 backdrop-blur-md">
-        <div className="max-w-5xl mx-auto px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-2">
+    <div className="action-game-shell min-h-screen bg-gradient-to-br from-[#06241d] via-[#0b3838] to-[#081d22] text-[#f8f3e6] flex flex-col" dir={isAr ? 'rtl' : 'ltr'}>
+      <header className="action-game-header relative z-30 border-b border-[#5eead4]/25 bg-black/30 backdrop-blur-md shrink-0">
+        <div className={`max-w-5xl mx-auto px-3 sm:px-4 ${isPhoneLandscape ? 'py-1' : 'py-2 sm:py-3'} flex items-center justify-between gap-2`}>
           <div className="flex items-center gap-2 min-w-0">
             <button onClick={() => { playSound('click'); navigate('/'); }} className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold cursor-pointer shrink-0">
               <Icon name={isAr ? 'arrow_forward' : 'arrow_back'} size={15} />
@@ -1343,8 +1346,8 @@ export const OasisBouncer: React.FC = () => {
         </div>
       </header>
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-2.5 sm:px-4 py-2.5 sm:py-4 flex flex-col items-center gap-2.5 sm:gap-3">
-        <div className="w-full rounded-2xl bg-black/35 border border-[#5eead4]/25 px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+      <main className="action-game-main flex-1 max-w-5xl w-full mx-auto px-2.5 sm:px-4 py-2.5 sm:py-4 flex flex-col items-center gap-2.5 sm:gap-3 min-h-0">
+        <div className="action-game-hud-compact w-full rounded-2xl bg-black/35 border border-[#5eead4]/25 px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm shrink-0">
           <div className="font-extrabold text-white flex items-center gap-2">
             <span className="text-[#5eead4]">{isOW ? (isAr ? 'أرض الواحات المفتوحة' : 'Open Oasis Realm') : (isAr ? lvl.titleAr : lvl.titleEn)}</span>
             <span className="text-white/45">·</span>
@@ -1366,19 +1369,24 @@ export const OasisBouncer: React.FC = () => {
           </div>
         </div>
 
-        <div className="w-full rounded-3xl overflow-hidden border-2 border-[#5eead4]/45 shadow-2xl bg-black relative">
-          <canvas ref={canvasRef} width={CW} height={CH} className="w-full h-auto block select-none" />
-          {worldBanner && (
-            <div className="absolute top-5 inset-x-0 flex justify-center pointer-events-none px-4">
-              <div className="px-5 py-2 rounded-2xl bg-[#052420]/90 border border-[#5eead4]/70 text-[#fde047] font-extrabold text-sm shadow-xl animate-modal-pop">
-                {worldBanner}
+        <div className="action-game-stage">
+          <div className="action-game-canvas-16-9 w-full rounded-3xl overflow-hidden border-2 border-[#5eead4]/45 shadow-2xl bg-black relative">
+            <canvas ref={canvasRef} width={CW} height={CH} className="w-full h-full block select-none" />
+            {worldBanner && (
+              <div className="absolute top-5 inset-x-0 flex justify-center pointer-events-none px-4">
+                <div className="px-5 py-2 rounded-2xl bg-[#052420]/90 border border-[#5eead4]/70 text-[#fde047] font-extrabold text-sm shadow-xl animate-modal-pop">
+                  {worldBanner}
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
         {/* Phone & Tablet Joystick + Action Buttons */}
-        <div className="flex lg:hidden w-full items-center justify-between gap-3 pt-1 px-1" dir="ltr">
+        <div
+          className={`flex lg:hidden ${isPhoneLandscape ? 'action-game-dock-float' : 'w-full pt-1 px-1 shrink-0'} items-center justify-between gap-3`}
+          dir="ltr"
+        >
           <VirtualJoystick
             onChange={(st: JoystickOutput) => {
               inputRef.current.left = st.left;
@@ -1391,24 +1399,26 @@ export const OasisBouncer: React.FC = () => {
               }
             }}
             accent="teal"
-            size={108}
+            size={isPhoneLandscape ? 82 : isCompactLandscape ? 92 : 108}
             ariaLabel={isAr ? 'عصا التحكم بالقفز والحركة' : 'Movement Joystick'}
           />
-          <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-end">
-            <button onPointerDown={() => { inputRef.current.jumpQueued = true; }} className="px-3 sm:px-4 h-12 rounded-2xl bg-[#5eead4]/25 border border-[#5eead4]/60 text-[#99f6e4] font-extrabold text-xs sm:text-sm flex items-center gap-1 cursor-pointer touch-none select-none active:scale-95">
-              <Icon name="arrow_upward" size={17} /><span>{isAr ? 'قفز' : 'Jump'}</span>
+          <div className={`flex items-center ${isPhoneLandscape ? 'flex-col gap-1 items-end' : 'gap-1.5 sm:gap-2 flex-wrap justify-end'}`}>
+            <button onPointerDown={() => { inputRef.current.jumpQueued = true; }} className={`${isPhoneLandscape ? 'px-3 h-10 text-xs opacity-90' : 'px-3 sm:px-4 h-12 text-xs sm:text-sm'} rounded-2xl bg-[#5eead4]/25 border border-[#5eead4]/60 text-[#99f6e4] font-extrabold flex items-center gap-1 cursor-pointer touch-none select-none active:scale-95`}>
+              <Icon name="arrow_upward" size={isPhoneLandscape ? 15 : 17} /><span>{isAr ? 'قفز' : 'Jump'}</span>
             </button>
-            <button onPointerDown={() => { inputRef.current.slamQueued = true; }} className="px-3 sm:px-4 h-12 rounded-2xl bg-[#fde047]/25 border border-[#fde047]/60 text-[#fef08a] font-extrabold text-xs sm:text-sm flex items-center gap-1 cursor-pointer touch-none select-none active:scale-95">
-              <Icon name="arrow_downward" size={17} /><span>{isAr ? 'ضربة' : 'Slam'}</span>
-            </button>
-            <button onPointerDown={() => { inputRef.current.dashQueued = true; }} className={`px-3 sm:px-4 h-12 rounded-2xl font-extrabold text-xs sm:text-sm flex items-center gap-1 border cursor-pointer touch-none select-none active:scale-95 ${hud.dashReady >= 1 ? 'bg-[#5eead4] text-[#042f2e] border-white shadow-lg' : 'bg-white/10 text-white/40 border-white/15'}`}>
-              <Icon name="bolt" size={17} /><span>{isAr ? 'اندفاع' : 'Dash'}</span>
-            </button>
+            <div className="flex items-center gap-1.5">
+              <button onPointerDown={() => { inputRef.current.slamQueued = true; }} className={`${isPhoneLandscape ? 'px-2.5 h-10 text-xs opacity-90' : 'px-3 sm:px-4 h-12 text-xs sm:text-sm'} rounded-2xl bg-[#fde047]/25 border border-[#fde047]/60 text-[#fef08a] font-extrabold flex items-center gap-1 cursor-pointer touch-none select-none active:scale-95`}>
+                <Icon name="arrow_downward" size={isPhoneLandscape ? 15 : 17} /><span>{isAr ? 'ضربة' : 'Slam'}</span>
+              </button>
+              <button onPointerDown={() => { inputRef.current.dashQueued = true; }} className={`${isPhoneLandscape ? 'px-2.5 h-10 text-xs opacity-90' : 'px-3 sm:px-4 h-12 text-xs sm:text-sm'} rounded-2xl font-extrabold flex items-center gap-1 border cursor-pointer touch-none select-none active:scale-95 ${hud.dashReady >= 1 ? 'bg-[#5eead4] text-[#042f2e] border-white shadow-lg' : 'bg-white/10 text-white/40 border-white/15'}`}>
+                <Icon name="bolt" size={isPhoneLandscape ? 15 : 17} /><span>{isAr ? 'اندفاع' : 'Dash'}</span>
+              </button>
+            </div>
           </div>
         </div>
 
         {/* Desktop Buttons & Keyboard Hint */}
-        <div className="hidden lg:flex w-full items-center justify-between gap-1.5 pt-1" dir="ltr">
+        <div className="hidden lg:flex w-full items-center justify-between gap-1.5 pt-1 shrink-0" dir="ltr">
           <div className="flex items-center gap-1.5 sm:gap-2">
             <button onPointerDown={() => { inputRef.current.left = true; }} onPointerUp={() => { inputRef.current.left = false; }} onPointerLeave={() => { inputRef.current.left = false; }} onPointerCancel={() => { inputRef.current.left = false; }} className="w-12 h-12 sm:w-14 rounded-2xl bg-white/15 active:bg-[#5eead4] active:text-[#042f2e] border border-white/20 flex items-center justify-center cursor-pointer touch-none select-none"><Icon name="arrow_back" size={20} /></button>
             <button onPointerDown={() => { inputRef.current.right = true; }} onPointerUp={() => { inputRef.current.right = false; }} onPointerLeave={() => { inputRef.current.right = false; }} onPointerCancel={() => { inputRef.current.right = false; }} className="w-12 h-12 sm:w-14 rounded-2xl bg-white/15 active:bg-[#5eead4] active:text-[#042f2e] border border-white/20 flex items-center justify-center cursor-pointer touch-none select-none"><Icon name="arrow_forward" size={20} /></button>

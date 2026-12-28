@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useApp } from '../context/AppContext';
+import { usePhoneLandscape } from '../utils/deviceGameHelpers';
 import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
 import { IslamicFactPopup } from '../components/IslamicFactPopup';
@@ -214,6 +215,7 @@ export const DesertRun: React.FC = () => {
     setDesertAutoRamp,
     addXp,
   } = useApp();
+  const isPhoneLandscape = usePhoneLandscape();
   const isAr = lang === 'ar';
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -1263,9 +1265,9 @@ export const DesertRun: React.FC = () => {
   const palette = getSkyPalette(getEffectiveHour(skyMode), activeBiome);
 
   return (
-    <div className="min-h-screen bg-[#0c141d] text-white flex flex-col">
+    <div className="action-game-shell min-h-screen bg-[#0c141d] text-white flex flex-col">
       {/* Top Bar */}
-      <header className="relative z-30 bg-[#0e1a24]/95 border-b border-accent/30 px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+      <header className="action-game-header relative z-30 bg-[#0e1a24]/95 border-b border-accent/30 px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3 shrink-0">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             onClick={() => {
@@ -1456,9 +1458,10 @@ export const DesertRun: React.FC = () => {
       </header>
 
       {/* Main Stage */}
-      <main className="flex-1 flex flex-col items-center justify-start md:justify-center p-2.5 sm:p-5 gap-3 sm:gap-3.5">
-        <div className="relative w-full max-w-[1280px] aspect-[16/9] rounded-2xl overflow-hidden border border-accent/40 shadow-2xl bg-black animate-fade-up">
-          <canvas ref={canvasRef} width={W} height={H} className="w-full h-full block" />
+      <main className="action-game-main flex-1 flex flex-col items-center justify-start md:justify-center p-2.5 sm:p-5 gap-3 sm:gap-3.5 min-h-0">
+        <div className="action-game-stage">
+          <div className="action-game-canvas-16-9 relative w-full max-w-[1280px] aspect-[16/9] rounded-2xl overflow-hidden border border-accent/40 shadow-2xl bg-black animate-fade-up">
+            <canvas ref={canvasRef} width={W} height={H} className="w-full h-full block" />
 
           {/* Unobtrusive Top Telemetry */}
           <div className="absolute top-3 start-3 flex flex-wrap items-center gap-2.5 px-3 py-1.5 rounded-lg bg-black/55 backdrop-blur-sm border border-white/15 text-xs font-mono tabular-nums pointer-events-none">
@@ -1526,12 +1529,13 @@ export const DesertRun: React.FC = () => {
               </div>
             </div>
           )}
+          </div>
         </div>
 
         {/* Touch & Action Controls — single row (direction left, Jump & Dash right) */}
         <div
           dir="ltr"
-          className="w-full max-w-[1280px] flex items-center justify-between gap-2 sm:gap-3"
+          className={`${isPhoneLandscape ? 'action-game-dock-float' : 'w-full max-w-[1280px] shrink-0'} flex items-center justify-between gap-2 sm:gap-3`}
         >
           <div className="flex items-center gap-2">
             <button
@@ -1583,7 +1587,7 @@ export const DesertRun: React.FC = () => {
             </button>
           </div>
 
-          <div className="hidden md:flex items-center gap-2">
+          <div className={isPhoneLandscape ? 'hidden' : 'hidden md:flex items-center gap-2'}>
             <button
               onClick={() => {
                 playSound('click');

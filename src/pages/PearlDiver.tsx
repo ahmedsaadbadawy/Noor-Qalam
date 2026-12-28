@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
+import { useCompactLandscape, usePhoneLandscape } from '../utils/deviceGameHelpers';
 import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
 import { useIslamicFactPopup } from '../components/IslamicFactPopup';
@@ -284,6 +285,8 @@ function drawBathysphere(
 
 export const PearlDiver: React.FC = () => {
   const { lang, toggleLang, soundEnabled, toggleSound, navigate, addXp } = useApp();
+  const isCompactLandscape = useCompactLandscape();
+  const isPhoneLandscape = usePhoneLandscape();
   const { triggerFact, factModal } = useIslamicFactPopup(lang);
   const triggerFactRef = useRef(triggerFact);
   triggerFactRef.current = triggerFact;
@@ -813,9 +816,9 @@ export const PearlDiver: React.FC = () => {
   const clearedCount = Object.keys(progress.stars).length;
 
   return (
-    <div className="min-h-screen bg-[#061826] text-white flex flex-col" dir={isAr ? 'rtl' : 'ltr'}>
-      <header className="relative z-30 border-b border-[#5eead4]/25 bg-[#04111d]/90 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between gap-2">
+    <div className="action-game-shell min-h-screen bg-[#061826] text-white flex flex-col" dir={isAr ? 'rtl' : 'ltr'}>
+      <header className="action-game-header relative z-30 border-b border-[#5eead4]/25 bg-[#04111d]/90 backdrop-blur-md shrink-0">
+        <div className={`max-w-6xl mx-auto px-3 sm:px-4 ${isPhoneLandscape ? 'py-1' : 'py-2 sm:py-2.5'} flex items-center justify-between gap-2`}>
           <div className="flex items-center gap-2 min-w-0">
             <button
               onClick={() => { playSound('click'); navigate('/'); }}
@@ -914,8 +917,8 @@ export const PearlDiver: React.FC = () => {
         </div>
       </header>
 
-      <main className="flex-1 flex flex-col items-center justify-start md:justify-center p-2.5 sm:p-5 gap-2.5 sm:gap-3">
-        <div className="w-full max-w-[960px] flex items-center justify-between gap-2 text-xs font-bold flex-wrap">
+      <main className="action-game-main flex-1 flex flex-col items-center justify-start md:justify-center p-2.5 sm:p-5 gap-2.5 sm:gap-3 min-h-0">
+        <div className="action-game-hud-compact w-full max-w-[960px] flex items-center justify-between gap-2 text-xs font-bold flex-wrap shrink-0">
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1">
               {Array.from({ length: 3 }, (_, i) => (
@@ -939,8 +942,9 @@ export const PearlDiver: React.FC = () => {
           </div>
         </div>
 
-        <div className="relative w-full max-w-[960px] aspect-[16/9] rounded-2xl overflow-hidden border-2 border-[#5eead4]/35 shadow-2xl bg-[#05101e]">
-          <canvas ref={canvasRef} width={CW} height={CH} className="w-full h-full block" />
+        <div className="action-game-stage">
+          <div className="action-game-canvas-16-9 relative w-full max-w-[960px] aspect-[16/9] rounded-2xl overflow-hidden border-2 border-[#5eead4]/35 shadow-2xl bg-[#05101e]">
+            <canvas ref={canvasRef} width={CW} height={CH} className="w-full h-full block" />
           {worldBanner && (
             <div className="pointer-events-none absolute top-4 inset-x-0 flex justify-center z-20 px-4">
               <div className="px-4 py-1.5 rounded-xl bg-[#04111d]/85 border border-[#5eead4]/55 text-[#5eead4] text-xs sm:text-sm font-extrabold shadow-lg backdrop-blur-sm">
@@ -993,27 +997,31 @@ export const PearlDiver: React.FC = () => {
               </div>
             </div>
           )}
+          </div>
         </div>
 
         {/* Phone & Tablet Joystick + Sonar Row */}
-        <div className="flex lg:hidden w-full max-w-[960px] items-center justify-between gap-4 pt-1 px-2" dir="ltr">
+        <div
+          className={`flex lg:hidden ${isPhoneLandscape ? 'action-game-dock-float' : 'w-full max-w-[960px] pt-1 px-2 shrink-0'} items-center justify-between gap-4`}
+          dir="ltr"
+        >
           <VirtualJoystick
             onChange={handleJoystick}
             accent="teal"
-            size={112}
+            size={isPhoneLandscape ? 82 : isCompactLandscape ? 92 : 112}
             ariaLabel={isAr ? 'عصا التحكم بالغوص' : 'Dive Joystick'}
           />
           <button
             onPointerDown={() => { inputRef.current.sonar = true; }}
-            className="w-24 h-24 rounded-full bg-gradient-to-br from-[#5eead4]/35 to-[#0d9488]/60 border-2 border-[#5eead4] text-[#ccfbf1] font-extrabold text-sm flex flex-col items-center justify-center gap-1 shadow-[0_0_24px_rgba(94,234,212,0.35)] active:scale-95 cursor-pointer touch-none select-none shrink-0"
+            className={`${isPhoneLandscape ? 'w-16 h-16 text-xs opacity-90' : 'w-24 h-24 text-sm'} rounded-full bg-gradient-to-br from-[#5eead4]/35 to-[#0d9488]/60 border-2 border-[#5eead4] text-[#ccfbf1] font-extrabold flex flex-col items-center justify-center gap-0.5 shadow-[0_0_24px_rgba(94,234,212,0.35)] active:scale-95 cursor-pointer touch-none select-none shrink-0`}
           >
-            <Icon name="explore" size={26} />
+            <Icon name="explore" size={isPhoneLandscape ? 20 : 26} />
             <span>{isAr ? 'سونار' : 'Sonar'}</span>
           </button>
         </div>
 
         {/* Desktop controls (always LTR) */}
-        <div className="hidden lg:flex w-full max-w-[960px] items-center justify-between gap-2" dir="ltr">
+        <div className="hidden lg:flex w-full max-w-[960px] items-center justify-between gap-2 shrink-0" dir="ltr">
           <div className="flex items-center gap-1.5">
             <button onPointerDown={() => { inputRef.current.left = true; }} onPointerUp={() => { inputRef.current.left = false; }} onPointerLeave={() => { inputRef.current.left = false; }} onPointerCancel={() => { inputRef.current.left = false; }} className="w-11 h-11 rounded-xl bg-white/10 active:bg-white/25 border border-white/15 flex items-center justify-center cursor-pointer">
               <Icon name="arrow_back" size={20} />

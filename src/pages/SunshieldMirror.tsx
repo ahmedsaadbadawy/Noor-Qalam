@@ -13,6 +13,8 @@ import {
   observeElementResize,
   spreadLogicalY,
   unspreadLogicalY,
+  useCompactLandscape,
+  usePhoneLandscape,
   useTouchDevice,
 } from '../utils/deviceGameHelpers';
 import {
@@ -72,6 +74,8 @@ export const SunshieldMirror: React.FC = () => {
   triggerFactRef.current = triggerFact;
   const autostart = routeParams.get('autostart') === '1';
   const isTouch = useTouchDevice();
+  const isCompactLandscape = useCompactLandscape();
+  const isPhoneLandscape = usePhoneLandscape();
 
   const audioRef = useRef(createProceduralAudio());
   const isMutedRef = useRef(!soundEnabled);
@@ -1439,12 +1443,12 @@ export const SunshieldMirror: React.FC = () => {
       {/* GAMEPLAY SHELL */}
       {phase !== 'title' && (
         <>
-          <header className="w-full max-w-6xl mx-auto px-3 pt-2 pb-1 flex items-center justify-between gap-2 z-20 shrink-0">
+          <header className="action-game-header w-full max-w-6xl mx-auto px-3 pt-2 pb-1 flex items-center justify-between gap-2 z-20 shrink-0">
             <button
               type="button"
               onClick={() => navigate('/')}
               aria-label={isAr ? 'العودة إلى البوابة' : 'Go Back'}
-              className="shrink-0 min-w-[48px] min-h-[48px] rounded-xl bg-[#0d2d30] hover:bg-[#14474d] border border-white/15 text-white flex items-center justify-center cursor-pointer shadow-sm"
+              className={`shrink-0 ${isPhoneLandscape ? 'min-w-[40px] min-h-[40px]' : 'min-w-[48px] min-h-[48px]'} rounded-xl bg-[#0d2d30] hover:bg-[#14474d] border border-white/15 text-white flex items-center justify-center cursor-pointer shadow-sm`}
             >
               <Icon name={isAr ? 'arrow_forward' : 'arrow_back'} size={20} />
             </button>
@@ -1485,20 +1489,22 @@ export const SunshieldMirror: React.FC = () => {
               type="button"
               onClick={() => setPhase((p) => (p === 'paused' ? 'playing' : 'paused'))}
               aria-label={isAr ? 'القائمة والإعدادات' : 'Game Menu'}
-              className="shrink-0 min-w-[48px] min-h-[48px] rounded-xl bg-[#0d2d30] hover:bg-[#14474d] border border-[#fbbf24]/45 text-[#fde047] flex items-center justify-center cursor-pointer shadow-sm"
+              className={`shrink-0 ${isPhoneLandscape ? 'min-w-[40px] min-h-[40px]' : 'min-w-[48px] min-h-[48px]'} rounded-xl bg-[#0d2d30] hover:bg-[#14474d] border border-[#fbbf24]/45 text-[#fde047] flex items-center justify-center cursor-pointer shadow-sm`}
             >
               <Icon name={phase === 'paused' ? 'close' : 'menu'} size={22} />
             </button>
           </header>
 
-          <div className="w-full max-w-6xl mx-auto px-3 pb-1 text-xs text-[#99f6e4] truncate shrink-0">
-            {banner}
-          </div>
+          {!isPhoneLandscape && (
+            <div className="w-full max-w-6xl mx-auto px-3 pb-1 text-xs text-[#99f6e4] truncate shrink-0">
+              {banner}
+            </div>
+          )}
 
-          <main className="flex-1 w-full max-w-6xl mx-auto px-3 pb-2 flex flex-col gap-1.5 min-h-0">
+          <main className="action-game-main flex-1 w-full max-w-6xl mx-auto px-3 pb-2 flex flex-col gap-1.5 min-h-0">
             <div
               ref={canvasWrapRef}
-              className="flex-1 min-h-[200px] rounded-2xl border border-white/15 bg-[#071b1c] overflow-hidden relative shadow-xl"
+              className="flex-1 min-h-0 rounded-2xl border border-white/15 bg-[#071b1c] overflow-hidden relative shadow-xl"
             >
               <canvas
                 ref={canvasRef}
@@ -1513,13 +1519,13 @@ export const SunshieldMirror: React.FC = () => {
             </div>
 
             <div
-              className={`${isTouch ? 'flex' : 'flex xl:hidden'} shrink-0 items-center justify-between gap-3 pt-1 px-1`}
+              className={`${isTouch ? 'flex' : 'flex xl:hidden'} ${isPhoneLandscape ? 'action-game-dock-float' : 'shrink-0 pt-1 px-1'} items-center justify-between gap-3`}
               dir="ltr"
             >
               <VirtualJoystick
                 onChange={onMoveJoy}
                 accent="teal"
-                size={108}
+                size={isPhoneLandscape ? 82 : isCompactLandscape ? 92 : 108}
                 ariaLabel={isAr ? 'عصا الطيران' : 'Flight Joystick'}
               />
               <button
@@ -1528,14 +1534,14 @@ export const SunshieldMirror: React.FC = () => {
                 onPointerUp={() => { simRef.current.focusHeld = false; }}
                 onPointerLeave={() => { simRef.current.focusHeld = false; }}
                 onPointerCancel={() => { simRef.current.focusHeld = false; }}
-                className="min-w-[78px] min-h-[68px] px-4 rounded-2xl bg-[#b45309] border-2 border-[#fde047] text-white font-extrabold text-xs shadow-lg active:scale-95 touch-none cursor-pointer"
+                className={`${isPhoneLandscape ? 'min-w-[68px] min-h-[52px] px-3 opacity-90' : 'min-w-[78px] min-h-[68px] px-4'} rounded-2xl bg-[#b45309] border-2 border-[#fde047] text-white font-extrabold text-xs shadow-lg active:scale-95 touch-none cursor-pointer`}
               >
                 {isAr ? 'ليزر' : 'Focus'}
               </button>
               <VirtualJoystick
                 onChange={onAimJoy}
                 accent="amber"
-                size={108}
+                size={isPhoneLandscape ? 82 : isCompactLandscape ? 92 : 108}
                 ariaLabel={isAr ? 'عصا تدوير الدرع' : 'Shield Aim Joystick'}
               />
             </div>

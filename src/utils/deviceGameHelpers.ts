@@ -36,6 +36,57 @@ export function useTouchDevice(): boolean {
   return isTouch;
 }
 
+function readMediaMatch(query: string): boolean {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  return window.matchMedia(query).matches;
+}
+
+/** True on phones rotated to landscape (landscape and height <= 540px). */
+export function usePhoneLandscape(): boolean {
+  const query = '(orientation: landscape) and (max-height: 540px)';
+  const [matches, setMatches] = useState<boolean>(() => readMediaMatch(query));
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia(query);
+    const update = () => setMatches(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    window.addEventListener('resize', update, { passive: true });
+    window.addEventListener('orientationchange', update, { passive: true });
+    return () => {
+      mq.removeEventListener('change', update);
+      window.removeEventListener('resize', update);
+      window.removeEventListener('orientationchange', update);
+    };
+  }, []);
+
+  return matches;
+}
+
+/** True on landscape phones and short landscape tablets (height <= 640px). */
+export function useCompactLandscape(): boolean {
+  const query = '(orientation: landscape) and (max-height: 640px)';
+  const [matches, setMatches] = useState<boolean>(() => readMediaMatch(query));
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia(query);
+    const update = () => setMatches(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    window.addEventListener('resize', update, { passive: true });
+    window.addEventListener('orientationchange', update, { passive: true });
+    return () => {
+      mq.removeEventListener('change', update);
+      window.removeEventListener('resize', update);
+      window.removeEventListener('orientationchange', update);
+    };
+  }, []);
+
+  return matches;
+}
+
 export function getCanvas2D(canvas: HTMLCanvasElement): CanvasRenderingContext2D | null {
   return canvas.getContext('2d');
 }

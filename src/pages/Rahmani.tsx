@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useApp } from '../context/AppContext';
+import { useCompactLandscape, usePhoneLandscape } from '../utils/deviceGameHelpers';
 import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
 import { useIslamicFactPopup } from '../components/IslamicFactPopup';
@@ -472,6 +473,8 @@ export const Rahmani: React.FC = () => {
     lang, toggleLang, soundEnabled, toggleSound, navigate, addXp,
     rahmaniProgress, updateRahmaniProgress,
   } = useApp();
+  const isCompactLandscape = useCompactLandscape();
+  const isPhoneLandscape = usePhoneLandscape();
   const isAr = lang === 'ar';
   const { triggerFact, factModal } = useIslamicFactPopup(lang);
 
@@ -1210,8 +1213,8 @@ export const Rahmani: React.FC = () => {
   }, [tab, isAr, addXp, syncGold, applyVitals, updateRahmaniProgress, startOpenWorld]);
 
   return (
-    <div className="min-h-screen bg-[#0c2430] text-white flex flex-col">
-      <header className="bg-[#0e2e3d] border-b border-accent/40 px-2.5 sm:px-6 h-12 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+    <div className={`${tab === 'voyage' ? 'action-game-shell' : ''} min-h-screen bg-[#0c2430] text-white flex flex-col`}>
+      <header className="action-game-header bg-[#0e2e3d] border-b border-accent/40 px-2.5 sm:px-6 h-12 sm:h-16 flex items-center justify-between gap-2 sm:gap-3 shrink-0">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button onClick={() => navigate('/')} className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold cursor-pointer shrink-0">
             <Icon name={isAr ? 'arrow_forward' : 'arrow_back'} size={15} />
@@ -1390,9 +1393,9 @@ export const Rahmani: React.FC = () => {
           {hasCrewUpgrade && <div className="text-xs text-emerald-300">{isAr ? 'طاقمك المجهز يمنحك انطلاقة كاملة!' : 'Outfitted crew active.'}</div>}
         </main>
       ) : (
-        <main className="flex-1 flex flex-col items-center justify-start md:justify-center p-1.5 sm:p-5 gap-2 sm:gap-3 relative">
-          <div className="relative w-full max-w-[1280px] flex flex-col lg:block gap-2 sm:gap-3">
-            <div className={`relative w-full ${isMobilePortrait ? 'aspect-[600/760] max-h-[60vh]' : 'aspect-[1280/760]'} rounded-xl sm:rounded-2xl overflow-hidden border border-accent/40 shadow-2xl bg-[#0c2330]`}>
+        <main className="action-game-main flex-1 flex flex-col items-center justify-start md:justify-center p-1.5 sm:p-5 gap-2 sm:gap-3 relative min-h-0">
+          <div className={`${isCompactLandscape ? 'flex-1 min-h-0 flex items-center justify-center' : ''} relative w-full max-w-[1280px] flex flex-col lg:block gap-2 sm:gap-3`}>
+            <div className={`relative w-full ${isMobilePortrait ? 'aspect-[600/760] max-h-[60vh]' : isCompactLandscape ? 'action-game-canvas-frame aspect-[1280/760]' : 'aspect-[1280/760]'} rounded-xl sm:rounded-2xl overflow-hidden border border-accent/40 shadow-2xl bg-[#0c2330]`}>
               <canvas
                 ref={canvasRef}
                 width={isMobilePortrait ? MOBILE_VIEW_W : W}
@@ -1409,7 +1412,7 @@ export const Rahmani: React.FC = () => {
               )}
             </div>
 
-            <aside className="w-full lg:w-60 lg:absolute lg:top-3 lg:start-3 bg-[#0c2330]/95 backdrop-blur-md border border-accent/50 rounded-xl p-2 sm:p-3.5 space-y-2 sm:space-y-3 shadow-xl">
+            <aside className={`${isPhoneLandscape && !modal ? 'action-game-dock-float lg:!static lg:!w-60 lg:!bg-[#0c2330]/95 lg:!border lg:!border-accent/50 lg:!p-3.5 lg:!pointer-events-auto' : isPhoneLandscape && modal ? 'hidden lg:block lg:w-60 lg:absolute lg:top-3 lg:start-3 bg-[#0c2330]/95 border border-accent/50 p-3.5' : 'w-full shrink-0 lg:w-60 lg:absolute lg:top-3 lg:start-3 bg-[#0c2330]/95 backdrop-blur-md border border-accent/50 rounded-xl p-2 sm:p-3.5'} space-y-2 sm:space-y-3 shadow-xl`}>
               <div className="hidden lg:flex items-center justify-between text-xs font-bold text-accent">
                 <span className="flex items-center gap-1.5"><Icon name="explore" size={14} />{isAr ? 'سجل الرحّماني' : 'Voyage Log'}</span>
                 <button onClick={() => { playSound('click'); setPlotting((p) => !p); }} className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${plotting ? 'bg-accent text-[#241a00]' : 'bg-white/10 text-white'}`}>
@@ -1419,26 +1422,39 @@ export const Rahmani: React.FC = () => {
               <p className="hidden lg:block text-[11px] text-white/85 leading-relaxed">{logMsg}</p>
 
               {/* Phone & Tablet compact controls: VirtualJoystick + action stack */}
-              <div className="flex lg:hidden items-center gap-3">
-                <div className="flex-1 flex flex-col gap-1.5 min-w-0">
-                  <button onClick={() => { playSound('click'); setSailing((s) => !s); }} className="w-full min-h-[42px] py-2 rounded-lg bg-accent hover:bg-[#c39535] text-[#241a00] font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
-                    <Icon name={sailing ? 'pause' : 'play_arrow'} size={16} />
-                    <span>{sailing ? (isAr ? 'إيقاف' : 'Stop') : (isAr ? 'أبحر' : 'Sail')}</span>
-                  </button>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    <button onClick={() => { playSound('click'); setPlotting((p) => !p); }} className={`min-h-[38px] px-2 rounded-lg text-[11px] font-bold cursor-pointer border flex items-center justify-center gap-1 ${plotting ? 'bg-accent text-[#241a00] border-accent' : 'bg-white/10 text-white border-white/15'}`}>
-                      <Icon name="route" size={14} />
-                      <span>{plotting ? (isAr ? 'تم' : 'Done') : (isAr ? 'مسار' : 'Route')}</span>
+              <div className={`flex lg:hidden ${isPhoneLandscape ? 'items-end justify-between w-full gap-2 pointer-events-none' : 'items-center gap-3'}`}>
+                <div className={`${isPhoneLandscape ? 'pointer-events-auto bg-[#0c2330]/90 backdrop-blur-md border border-accent/45 rounded-xl p-1.5 max-w-[230px]' : 'flex-1 min-w-0'} flex flex-col gap-1.5`}>
+                  <div className="flex items-center gap-1.5">
+                    <button onClick={() => { playSound('click'); setSailing((s) => !s); }} className={`flex-1 ${isPhoneLandscape ? 'min-h-[36px] px-2.5 py-1' : 'min-h-[42px] py-2'} rounded-lg bg-accent hover:bg-[#c39535] text-[#241a00] font-bold text-xs flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap`}>
+                      <Icon name={sailing ? 'pause' : 'play_arrow'} size={15} />
+                      <span>{sailing ? (isAr ? 'إيقاف' : 'Stop') : (isAr ? 'أبحر' : 'Sail')}</span>
                     </button>
-                    <button onClick={handleAnchorRest} className="min-h-[38px] px-2 rounded-lg bg-emerald-700/85 active:bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer touch-none">
-                      <Icon name="anchor" size={14} />
-                      <span>{isAr ? 'مرساة' : 'Anchor'}</span>
-                    </button>
+                    {isPhoneLandscape && (
+                      <button onClick={() => { playSound('click'); setPlotting((p) => !p); }} className={`min-h-[36px] px-2 rounded-lg text-[11px] font-bold cursor-pointer border flex items-center justify-center gap-1 whitespace-nowrap ${plotting ? 'bg-accent text-[#241a00] border-accent' : 'bg-white/10 text-white border-white/15'}`}>
+                        <Icon name="route" size={14} />
+                        <span>{plotting ? (isAr ? 'تم' : 'Done') : (isAr ? 'مسار' : 'Route')}</span>
+                      </button>
+                    )}
                   </div>
-                  <div className="grid grid-cols-3 gap-1.5">
-                    <button onClick={handleUndo} aria-label={isAr ? 'تراجع' : 'Undo'} className="h-9 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"><Icon name="undo" size={16} /></button>
-                    <button onClick={() => { playSound('click'); setShowHint((h) => !h); }} aria-label={isAr ? 'تلميح' : 'Hint'} className="h-9 rounded-lg bg-accent/25 hover:bg-accent/40 text-accent flex items-center justify-center cursor-pointer"><Icon name="lightbulb" size={16} /></button>
-                    <button onClick={() => { playSound('click'); if (openWorld) startOpenWorld(false); else loadChapter(chapterIdx, false); }} aria-label={isAr ? 'إعادة' : 'Reset'} className="h-9 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"><Icon name="restart_alt" size={16} /></button>
+                  {!isPhoneLandscape && (
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <button onClick={() => { playSound('click'); setPlotting((p) => !p); }} className={`min-h-[38px] px-2 rounded-lg text-[11px] font-bold cursor-pointer border flex items-center justify-center gap-1 ${plotting ? 'bg-accent text-[#241a00] border-accent' : 'bg-white/10 text-white border-white/15'}`}>
+                        <Icon name="route" size={14} />
+                        <span>{plotting ? (isAr ? 'تم' : 'Done') : (isAr ? 'مسار' : 'Route')}</span>
+                      </button>
+                      <button onClick={handleAnchorRest} className="min-h-[38px] px-2 rounded-lg bg-emerald-700/85 active:bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer touch-none">
+                        <Icon name="anchor" size={14} />
+                        <span>{isAr ? 'مرساة' : 'Anchor'}</span>
+                      </button>
+                    </div>
+                  )}
+                  <div className={`grid ${isPhoneLandscape ? 'grid-cols-4' : 'grid-cols-3'} gap-1`}>
+                    {isPhoneLandscape && (
+                      <button onClick={handleAnchorRest} aria-label={isAr ? 'مرساة' : 'Anchor'} className="h-8 rounded-lg bg-emerald-700/90 active:bg-emerald-600 text-white flex items-center justify-center cursor-pointer touch-none"><Icon name="anchor" size={15} /></button>
+                    )}
+                    <button onClick={handleUndo} aria-label={isAr ? 'تراجع' : 'Undo'} className={`${isPhoneLandscape ? 'h-8' : 'h-9'} rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer`}><Icon name="undo" size={15} /></button>
+                    <button onClick={() => { playSound('click'); setShowHint((h) => !h); }} aria-label={isAr ? 'تلميح' : 'Hint'} className={`${isPhoneLandscape ? 'h-8' : 'h-9'} rounded-lg bg-accent/25 hover:bg-accent/40 text-accent flex items-center justify-center cursor-pointer`}><Icon name="lightbulb" size={15} /></button>
+                    <button onClick={() => { playSound('click'); if (openWorld) startOpenWorld(false); else loadChapter(chapterIdx, false); }} aria-label={isAr ? 'إعادة' : 'Reset'} className={`${isPhoneLandscape ? 'h-8' : 'h-9'} rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer`}><Icon name="restart_alt" size={15} /></button>
                   </div>
                 </div>
 
@@ -1446,7 +1462,7 @@ export const Rahmani: React.FC = () => {
                 <VirtualJoystick
                   onChange={handleJoystick}
                   accent="amber"
-                  size={112}
+                  size={isPhoneLandscape ? 82 : isCompactLandscape ? 92 : 112}
                   ariaLabel={isAr ? 'عصا توجيه السفينة' : 'Ship Steering Joystick'}
                 />
               </div>
