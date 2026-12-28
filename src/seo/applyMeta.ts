@@ -56,9 +56,11 @@ export function applyRouteMeta(route: string, lang: Lang): void {
   const locale = lang === 'en' ? 'en_US' : 'ar_AR';
 
   const imageAlt =
-    lang === 'en'
-      ? `${seo.nameEn ?? SITE_NAME_EN} — ${SITE_NAME_EN}`
-      : `${seo.nameAr ?? SITE_NAME_AR} — ${SITE_NAME_AR}`;
+    seo.kind === 'home'
+      ? `${SITE_NAME_AR} — ${SITE_NAME_EN}`
+      : lang === 'en'
+        ? `${seo.nameEn ?? SITE_NAME_EN} — ${SITE_NAME_EN}`
+        : `${seo.nameAr ?? SITE_NAME_AR} — ${SITE_NAME_AR}`;
   document.title = title;
   upsertCanonical(canonicalUrl);
   upsertMeta('name', 'description', description);

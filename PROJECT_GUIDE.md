@@ -2,7 +2,7 @@
 
 ## 1. Project Concept
 
-**Noor & Qalam (`نور وقلم`)** is a bilingual (**Arabic RTL** / **English LTR**) web portal featuring **16 interactive experiences**—14 games (7 of which are also tagged as **Action Games**) and 2 Arabic calligraphy learning & design studios—inspired by Islamic Golden Age science, navigation, architecture, and calligraphy.
+**Noor & Qalam (`نور وقلم`)** is a bilingual (**Arabic RTL** / **English LTR**) web portal featuring **22 interactive experiences**—19 games (12 of which are also tagged as **Action Games**), the Khilafa Golden Age chronicle, and 2 Arabic calligraphy learning & design studios—inspired by Islamic Golden Age science, navigation, architecture, and calligraphy.
 
 - **Audience**: Arabic and English learners, kids, and casual players.
 - **Core Stack**: React 19, TypeScript, Vite 8, Tailwind CSS v4 (`@import "tailwindcss";`).
@@ -44,6 +44,11 @@ scripts/optimize-images.py             (regenerates public/optimized/ WebP varia
 | **Oasis Bouncer** (`وثبة الجوهرة`) | `/oasis-bouncer` | Game | Yes | 15 action stages, Astrolabe Orb slam, **Open World** (6 beacons) after Stage 15 |
 | **Sand Skimmer** (`متزلّج الكثبان`) | `/sand-skimmer` | Game | Yes | 12 dune-sled stages, dash smash, **Open World** (6 towers) after Stage 12 |
 | **Pearl Diver** (`غوّاص اللؤلؤ`) | `/pearl-diver` | Game | Yes | 12 underwater stages, sonar pulse, **Open World** (6 shrines) after Stage 12 |
+| **Orbital Tether Hunter** (`صيّاد الخطاف المداري`) | `/orbital-tether` | Game | Yes | 20 stages across 4 chapters, 4 bosses, pendulum rope physics & slingshot throws, **Open World** (6 landmarks) after Stage 20 (`src/utils/orbitalTetherRules.ts`) |
+| **Oasis Guardians** (`حراس الواحة`) | `/oasis-guardians` | Game | Yes | 3-front tactical campaign (Baghdad, Samarkand, Sahara), 6×6 grid, 3 fortresses, raids & moral choices (`src/utils/oasisGuardiansRules.ts`) |
+| **Dawn Bee: Orchard Loop** (`نحلة الفجر: تطويق البستان`) | `/dawn-bee` | Game | Yes | 20 loop-tracing stages across 4 chapters, 4 Storm Bosses (5/10/15/20), **Open World** (6-sanctuary orchard) after Stage 20 (`src/utils/dawnBeeRules.ts`) |
+| **Sunshield Mirror** (`حامل الدرع العاكس`) | `/sunshield-mirror` | Game | Yes | 20 optical reflection valleys across 4 chapters, 4 Eclipse Bosses (5/10/15/20), **Open World** (6 pillars) after Stage 20 (`src/utils/sunshieldMirrorRules.ts`) |
+| **Village Guardian** (`حارس القرية`) | `/scroll-guardian` | Game | Yes | 360° astrolabe beam village defense, triple-beam/haste/mana/heal relics |
 | **Noor Light** (`نور الضياء`) | `/noor-light` | Game | No | **60 optical mirror chambers** (`src/data/noorLightData.ts`) |
 | **Noor Words** (`كلمات النور`) | `/noor-words` | Game | No | **80 word-search levels**, **24 medallions** (`src/data/noorWordsData.ts`) |
 | **Al-Mizan** (`الميزان`) | `/al-mizan` | Game | No | **32 timeline chapters**, **62 scholar entries** (`src/data/alMizanData.ts`) |
@@ -51,6 +56,7 @@ scripts/optimize-images.py             (regenerates public/optimized/ WebP varia
 | **Star Quiz** (`تحدي النجوم`) | `/astrolabe-quiz` | Game | No | 12 stages, 60 bilingual trivia questions |
 | **Oasis Memory** (`ذاكرة الواحة`) | `/oasis-memory` | Game | No | 15 levels, 4 themed decks, inline SVG card art |
 | **Caravan Match** (`دروب القافلة`) | `/caravan-match` | Game | No | 20 Match-3 levels + **Open Play mode** (`∞` moves, XP every 2,000 pts) unlocked on completing Level 20 |
+| **Khilafa & Golden Age Chronicle** (`سجل الخلافة والعصور الذهبية`) | `/khilafa` | Studio | No | 6 branches, 20 chapters, 122 comic panels, verified speeches, and Sheikh al-Shaarawi’s science lab (`src/data/khilafaData.ts`) |
 | **Qalam Studio** (`استوديو قلم`) | `/qalam-studio` | Studio | No | Arabic calligraphy poster composer with layers & PNG export |
 | **Qalam Learn & Trace** (`تعلّم وتتبّع قلم`) | `/qalam-learn` | Studio | No | 28 Arabic letter guides + 45° reed-nib tracing lab (`/qalam-trace` supported) |
 
@@ -60,10 +66,10 @@ scripts/optimize-images.py             (regenerates public/optimized/ WebP varia
 - Wired into all games **except** `AlMizan` and `AstrolabeQuiz` (which already carry rich educational content).
 
 **Hub Library Filter Tabs (`src/pages/PortalHub.tsx`)**
-- `all` → All (16)
-- `games` → Games (14)
-- `action` → Action Games (7) — overlapping filter using `isAction: true` on `HubCard` (those 7 games appear in **both** Games and Action Games)
-- `studio` → Learning & Studio (2)
+- `all` → All (22)
+- `games` → Games (19)
+- `action` → Action Games (12) — overlapping filter using `isAction: true` on `HubCard` (those 12 games appear in **both** Games and Action Games)
+- `studio` → Learning & Studio (7) — the 3 `category: 'studio'` cards plus 4 games marked `inStudio: true`
 - Counts are computed dynamically from `HUB_CARDS`.
 
 ---
@@ -84,6 +90,10 @@ Keep keys versioned and always wrap reads/writes in `try / catch`:
 - `noor_oasis_bouncer_v1` — Oasis Bouncer progress & Open World state
 - `noor_sand_skimmer_v1` — Sand Skimmer progress & Open World state
 - `noor_pearl_diver_v1` — Pearl Diver progress & Open World state
+- `noor_orbital_tether_progress_v2` — Orbital Tether Hunter progress & Open World state
+- `noor_dawn_bee_progress_v2` — Dawn Bee: Orchard Loop progress & Open World state
+- `noor_sunshield_mirror_progress_v2` — Sunshield Mirror progress & Open World state
+- `oasis_guardians_progress` — Oasis Guardians campaign progress
 - Additional shared keys (`globalXp`, `desertBest`, `alMizanProgress`, `rahmaniProgress`, `noorWordsProgress`) live in `src/context/AppContext.tsx`.
 
 ---
@@ -105,7 +115,7 @@ Keep keys versioned and always wrap reads/writes in `try / catch`:
    - Use `npx --yes tsx -e "..."` scripts to inspect counts, check duplicate IDs, or validate bounds without burning context tokens.
 6. **Decouple pure game rules for unit testing.**
    - Put reusable math/balance rules in `src/utils/<game>Rules.ts` with matching `src/utils/<game>Rules.test.ts` using `node:test`.
-   - Existing tested helpers: `desertSpacing.ts`, `rahmaniRules.ts`, `caravanRules.ts`.
+   - Existing tested helpers (`src/utils/*.test.ts`, 50 tests): `alMizanRules`, `caravanRules`, `dawnBeeRules`, `desertSpacing`, `factDeck`, `khilafaRules`, `mobileControls`, `oasisGuardiansRules`, `orbitalTetherRules`, `rahmaniRules`, `sandSkimmerRules`, `sunshieldMirrorRules`.
 7. **Card artwork.**
    - Local generated images live under `src/assets/images/`. Note that some older cards use external `lh3.googleusercontent.com` URLs that fall back gracefully to gradient + icon placeholders if unavailable; `oasis-memory` uses inline SVG art (`OasisMemoryArt`).
    - Hub cards and the hero render through `<picture>` with responsive WebP variants from `public/optimized/<stem>-<width>.webp` (widths in `src/utils/responsiveImages.ts`) and the original JPEG as fallback. The original JPEGs stay untouched for social share images (`ROUTE_SEO.image`).
@@ -122,7 +132,7 @@ Keep keys versioned and always wrap reads/writes in `try / catch`:
    - Add `src/pages/<GameName>.tsx` (defaulting to bilingual Arabic/English via `const { lang, toggleLang, soundEnabled, toggleSound, navigate, addXp } = useApp()`).
    - Store progress in `localStorage` under `noor_<game_slug>_v1`.
    - Wire `const { triggerFact, factModal } = useIslamicFactPopup(lang);` after stage completions and render `{factModal}` at the bottom of the page.
-   - If the game has levels, consider unlocking an **Open World** or **Open Play** mode automatically upon beating the final level (matching Rahmani, Lantern Quest, Sky Glider, Oasis Bouncer, Sand Skimmer, Pearl Diver, and Caravan Match).
+   - If the game has levels, consider unlocking an **Open World** or **Open Play** mode automatically upon beating the final level (matching Rahmani, Lantern Quest, Sky Glider, Oasis Bouncer, Sand Skimmer, Pearl Diver, Orbital Tether, Dawn Bee, Sunshield Mirror, and Caravan Match).
    - Play audio cues via `playSound('click' | 'coin' | 'match' | 'hit' | 'chime' | 'success' | 'error')`.
 3. **Register the route**:
    - Add `'/<game-slug>'` to `RoutePath` and the valid routes array in `src/context/AppContext.tsx`.
@@ -131,12 +141,13 @@ Keep keys versioned and always wrap reads/writes in `try / catch`:
    - Add an entry to `HUB_CARDS` in `src/data/hubCards.ts` with `category: 'games'` (or `'studio'`).
    - Set `isAction: true` if it belongs in **Action Games** (it will automatically stay inside **Games** too).
    - Add the matching entry (via `cardSeo('<id>')`) to `ROUTE_SEO` in `src/seo/routes.ts` — TypeScript enforces every `RoutePath` has metadata, and the build generates its static HTML shell and sitemap entry automatically.
+   - If the card/title-screen artwork is new or changed, save the JPEG under `src/assets/images/`, run `python scripts/optimize-images.py`, and keep `public/optimized/` in sync. Game title screens should render the cover via `<picture>` with `optimizedWebpSrcSet(COVER_ART, CARD_OPTIMIZED_WIDTHS)`, `sizes="100vw"`, `loading="eager"`, `fetchPriority="high"`, and explicit `width`/`height`.
    - Filter tab counts update automatically.
 5. **Verify before finishing**:
    - Unit tests: `npx --yes tsx --test src/utils/*.test.ts`
-   - Type-check: `npm run lint` (`tsc --noEmit`)
-   - Production build: `npm run build`
-   - Browser smoke test on the new route confirming **0 console errors and 0 warnings**.
+   - Type-check: `pnpm run lint` (`tsc --noEmit`)
+   - Production build: `pnpm run build`
+   - Browser smoke test on the new route confirming **0 console errors and 0 warnings**, plus the direct-link shell, canonical, WebP cover/preload, and sitemap entry.
 
 ---
 
@@ -192,11 +203,11 @@ No environment variables are required for the first deploy — Vercel's producti
 ## 10. SEO & Search Engine Setup
 
 - **Metadata source of truth:** `src/seo/routes.ts` (`ROUTE_SEO`) defines title, description, share image, `noindex`, and breadcrumb parent for every route. Arabic + English titles/descriptions are generated for each page.
-- **Static HTML shells:** `scripts/generate-seo.ts` runs after `vite build` and writes each route's shell as `dist/<route>.html` (served at `/route` by Vercel `cleanUrls`) and `dist/<route>/index.html` (generic static-host directory index), using the same hashed Vite JS/CSS tags. Every shell gets a per-route `<title>`, description, canonical, Open Graph/Twitter tags, JSON-LD (`WebSite` + `ItemList` on home, `WebApplication` + `WebPage` + `BreadcrumbList` on game/studio pages), a `<noscript>` fallback with crawlable links to every indexable route, and a home-only responsive WebP hero preload (`type="image/webp"`, `imagesrcset`, `imagesizes`, `fetchpriority="high"`). The base head (including the Google Search Console `google-site-verification` meta tag) is copied into all shells.
+- **Static HTML shells:** `scripts/generate-seo.ts` runs after `vite build` and writes each route's shell as `dist/<route>.html` (served at `/route` by Vercel `cleanUrls`) and `dist/<route>/index.html` (generic static-host directory index), using the same hashed Vite JS/CSS tags. Every shell gets a per-route `<title>`, description, canonical, Open Graph/Twitter tags (including `og:image:width`/`height`/`alt` and `twitter:image:alt`), JSON-LD (`WebSite` + `ItemList` on home; `WebPage` + `WebApplication` + `VideoGame` + `BreadcrumbList` on games; `WebApplication` on studios; `WebPage` + `BreadcrumbList` on content pages), and a `<noscript>` fallback with crawlable links to every indexable route. Home preloads the responsive WebP hero (`imagesizes` matches `HERO_IMAGE_SIZES`); game/studio shells with a local JPEG cover preload their responsive WebP cover at `imagesizes="100vw"` (480/768/1200) — on the Dawn Bee, Orbital Tether, and Sunshield Mirror title screens this matches their `<picture>`. (Oasis Memory uses inline SVG and the default banner, so its shell has no cover preload.) The base head (including the Google Search Console `google-site-verification` meta tag) is copied into all shells.
 - **Client-side updates:** `src/seo/applyMeta.ts` keeps `document.title`, description, canonical, and social tags in sync when navigating or toggling Arabic/English.
 - **Crawler files:** `dist/robots.txt` and `dist/sitemap.xml` (28 indexable URLs; utility leaderboards are `noindex, follow` and excluded from the sitemap).
 - **Social assets:** `public/og-image.jpg` (1200×630 default banner, sourced from `scripts/og-image.html` via headless Chrome), `public/favicon.svg`, and `public/apple-touch-icon.png` (180×180). Game/studio shells use their own cover art as `og:image`.
-- **Performance:** routes are lazy-loaded in `src/App.tsx`; hub cards and the hero use responsive WebP `<picture>` sources (`src/utils/responsiveImages.ts`, generated by `scripts/optimize-images.py`) with JPEG fallback; below-the-fold images use `loading="lazy" decoding="async"`, LCP cover/hero images use `fetchPriority="high"` and are preloaded on home; offscreen hub cards use `content-visibility: auto`; the mobile drawer mounts only while open to keep initial DOM/layout small.
+- **Performance:** routes are lazy-loaded in `src/App.tsx`; hub cards, the hero, and the Dawn Bee / Orbital Tether / Sunshield Mirror title screens use responsive WebP `<picture>` sources (`src/utils/responsiveImages.ts`, generated by `scripts/optimize-images.py`) with JPEG fallback; below-the-fold images use `loading="lazy" decoding="async"`, LCP cover/hero images use `fetchPriority="high"` and are preloaded on home and game/studio title screens; offscreen hub cards use `content-visibility: auto`; the mobile drawer mounts only while open to keep initial DOM/layout small.
 - **Google Search Console verification:** the URL-prefix property `https://noor-qalam.vercel.app/` uses the HTML tag method; the `<meta name="google-site-verification" ...>` tag lives in `index.html` and is preserved in every generated route shell.
 
 ### After deploying
@@ -204,7 +215,7 @@ No environment variables are required for the first deploy — Vercel's producti
 1. Add the production URL as a property in [Google Search Console](https://search.google.com/search-console) (URL-prefix + HTML tag is already prepared in the head; domain property via DNS also works) and [Bing Webmaster Tools](https://www.bing.com/webmasters).
 2. Submit `https://<your-domain>/sitemap.xml` in both consoles.
 3. Validate rich results with Google's Rich Results Test and preview social cards with Facebook Sharing Debugger / X Card Validator.
-4. When adding a new page route, add its metadata to `ROUTE_SEO` — the sitemap and static shell update on the next build automatically.
+4. When adding a new page route, register it in `AppContext.tsx`/`App.tsx`, add its hub card to `src/data/hubCards.ts`, and add metadata to `ROUTE_SEO` in `src/seo/routes.ts` — the sitemap and static shell update on the next build automatically. Regenerate WebP variants with `python scripts/optimize-images.py` if the artwork is new.
 
 ### Option A — Git integration (recommended)
 
