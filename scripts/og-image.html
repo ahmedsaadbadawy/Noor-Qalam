@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Noor &amp; Qalam — Open Graph banner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { width: 1200px; height: 630px; overflow: hidden; }
+      body {
+        position: relative;
+        font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+        color: #fff;
+        background: #082419;
+      }
+      .bg {
+        position: absolute;
+        inset: 0;
+        background: url('../src/assets/images/khilafa_golden_observatory_1798394264206.jpg') center / cover no-repeat;
+        filter: saturate(1.05);
+      }
+      .veil {
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(90deg, rgba(8, 36, 25, 0.97) 0%, rgba(10, 48, 35, 0.9) 42%, rgba(10, 48, 35, 0.35) 72%, rgba(8, 36, 25, 0.55) 100%),
+          radial-gradient(circle at 82% 30%, rgba(210, 164, 68, 0.32), transparent 55%);
+      }
+      .pattern {
+        position: absolute;
+        inset: 0;
+        opacity: 0.12;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'><path d='M32 0l9.4 22.6L64 32l-22.6 9.4L32 64l-9.4-22.6L0 32l22.6-9.4z' fill='none' stroke='%23D2A444' stroke-width='1.2'/></svg>");
+      }
+      .frame {
+        position: absolute;
+        inset: 22px;
+        border: 2px solid rgba(210, 164, 68, 0.65);
+        border-radius: 22px;
+      }
+      .frame::after {
+        content: '';
+        position: absolute;
+        inset: 8px;
+        border: 1px solid rgba(210, 164, 68, 0.3);
+        border-radius: 16px;
+      }
+      .content {
+        position: absolute;
+        inset: 0;
+        padding: 70px 88px 70px 88px;
+        display: flex;
+        align-items: center;
+        gap: 44px;
+      }
+      .text { flex: 1; min-width: 0; }
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        color: #fcca66;
+        font-size: 23px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        background: rgba(210, 164, 68, 0.13);
+        border: 1px solid rgba(210, 164, 68, 0.45);
+        padding: 9px 20px;
+        border-radius: 999px;
+      }
+      .dot { width: 9px; height: 9px; border-radius: 50%; background: #fcca66; }
+      h1 {
+        font-family: 'Amiri', 'Cairo', serif;
+        font-weight: 700;
+        font-size: 128px;
+        line-height: 1.06;
+        color: #fcca66;
+        margin-top: 18px;
+        text-shadow: 0 6px 30px rgba(0, 0, 0, 0.45);
+      }
+      .latin {
+        direction: ltr;
+        text-align: right;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 46px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        color: #fff7e0;
+        margin-top: 4px;
+      }
+      .tagline {
+        margin-top: 24px;
+        font-size: 25px;
+        font-weight: 600;
+        line-height: 1.75;
+        color: #e8e2d0;
+        max-width: 640px;
+      }
+      .chips {
+        margin-top: 26px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .chip {
+        font-size: 20px;
+        font-weight: 700;
+        color: #0e3f2d;
+        background: linear-gradient(135deg, #fde68a, #d2a444);
+        padding: 8px 18px;
+        border-radius: 12px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      }
+      .medallion {
+        position: relative;
+        width: 250px;
+        height: 250px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .medallion svg { width: 100%; height: 100%; filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.45)); }
+      .footer-line {
+        position: absolute;
+        left: 88px;
+        right: 88px;
+        bottom: 44px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        direction: ltr;
+        color: rgba(255, 247, 224, 0.78);
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: 0.4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg"></div>
+    <div class="veil"></div>
+    <div class="pattern"></div>
+    <div class="frame"></div>
+    <div class="content">
+      <div class="text">
+        <div class="eyebrow"><span class="dot"></span> 22 تجربة تفاعلية · ألعاب وتعليم وخط عربي</div>
+        <h1>نور وقلم</h1>
+        <div class="latin">Noor &amp; Qalam</div>
+        <p class="tagline">ألعاب حركية وألغاز تعليمية، سجل الخلافة والعصور الذهبية، واستوديو الخط العربي.</p>
+        <div class="chips">
+          <span class="chip">ألعاب تعليمية</span>
+          <span class="chip">الخط العربي</span>
+          <span class="chip">العصور الذهبية</span>
+        </div>
+      </div>
+      <div class="medallion" aria-hidden="true">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fef3c7" />
+              <stop offset="45%" stop-color="#fcca66" />
+              <stop offset="100%" stop-color="#b88b2f" />
+            </linearGradient>
+          </defs>
+          <circle cx="100" cy="100" r="94" fill="rgba(8,36,25,0.78)" stroke="url(#gold)" stroke-width="4" />
+          <circle cx="100" cy="100" r="80" fill="none" stroke="url(#gold)" stroke-width="1.6" stroke-dasharray="4 5" opacity="0.85" />
+          <g transform="translate(100 100)">
+            <path d="M0-66L15-15L66 0L15 15L0 66L-15 15L-66 0L-15-15Z" fill="none" stroke="url(#gold)" stroke-width="2.4" />
+            <path d="M0-46L10-10L46 0L10 10L0 46L-10 10L-46 0L-10-10Z" fill="none" stroke="url(#gold)" stroke-width="1.6" opacity="0.8" />
+          </g>
+          <path d="M114 52a44 44 0 1 0 28 78 36 36 0 0 1-28-78Z" fill="url(#gold)" />
+          <path d="M128 58l5 12 12 5-12 5-5 12-5-12-12-5 12-5Z" fill="#fff7e0" />
+        </svg>
+      </div>
+    </div>
+    <div class="footer-line">
+      <span>بغداد · دمشق · القاهرة · غرناطة</span>
+      <span>Arabic Educational Games &amp; Calligraphy Studio</span>
+    </div>
+  </body>
+</html>

@@ -3,106 +3,182 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { PortalHub } from './pages/PortalHub';
-import { DesertRun } from './pages/DesertRun';
-import { NoorLight } from './pages/NoorLight';
-import { NoorWords } from './pages/NoorWords';
-import { NoorWordsGallery } from './pages/NoorWordsGallery';
-import { NoorWordsLevels } from './pages/NoorWordsLevels';
-import { NoorWordsLeaderboard } from './pages/NoorWordsLeaderboard';
-import { QalamStudio } from './pages/QalamStudio';
-import { QalamLearn } from './pages/QalamLearn';
-import { QalamTrace } from './pages/QalamTrace';
-import { Rahmani } from './pages/Rahmani';
-import { AlMizan } from './pages/AlMizan';
-import { AlMizanChapters } from './pages/AlMizanChapters';
-import { AlMizanEncyclopedia } from './pages/AlMizanEncyclopedia';
-import { AlMizanLeaderboard } from './pages/AlMizanLeaderboard';
-import { MosaicTiles } from './pages/MosaicTiles';
-import { AstrolabeQuiz } from './pages/AstrolabeQuiz';
-import { OasisMemory } from './pages/OasisMemory';
-import { CaravanMatch } from './pages/CaravanMatch';
-import { LanternQuest } from './pages/LanternQuest';
-import { SkyGlider } from './pages/SkyGlider';
-import { OasisBouncer } from './pages/OasisBouncer';
-import { SandSkimmer } from './pages/SandSkimmer';
-import { PearlDiver } from './pages/PearlDiver';
-import { KhilafaChronicle } from './pages/KhilafaChronicle';
-import { ScrollGuardian } from './pages/ScrollGuardian';
-import { OasisGuardians } from './pages/OasisGuardians';
-import { OrbitalTether } from './pages/OrbitalTether';
-import { DawnBee } from './pages/DawnBee';
-import { SunshieldMirror } from './pages/SunshieldMirror';
+
+const DesertRun = lazy(() => import('./pages/DesertRun').then((m) => ({ default: m.DesertRun })));
+const NoorLight = lazy(() => import('./pages/NoorLight').then((m) => ({ default: m.NoorLight })));
+const NoorWords = lazy(() => import('./pages/NoorWords').then((m) => ({ default: m.NoorWords })));
+const NoorWordsGallery = lazy(() =>
+  import('./pages/NoorWordsGallery').then((m) => ({ default: m.NoorWordsGallery }))
+);
+const NoorWordsLevels = lazy(() =>
+  import('./pages/NoorWordsLevels').then((m) => ({ default: m.NoorWordsLevels }))
+);
+const NoorWordsLeaderboard = lazy(() =>
+  import('./pages/NoorWordsLeaderboard').then((m) => ({ default: m.NoorWordsLeaderboard }))
+);
+const QalamStudio = lazy(() => import('./pages/QalamStudio').then((m) => ({ default: m.QalamStudio })));
+const QalamLearn = lazy(() => import('./pages/QalamLearn').then((m) => ({ default: m.QalamLearn })));
+const QalamTrace = lazy(() => import('./pages/QalamTrace').then((m) => ({ default: m.QalamTrace })));
+const Rahmani = lazy(() => import('./pages/Rahmani').then((m) => ({ default: m.Rahmani })));
+const AlMizan = lazy(() => import('./pages/AlMizan').then((m) => ({ default: m.AlMizan })));
+const AlMizanChapters = lazy(() =>
+  import('./pages/AlMizanChapters').then((m) => ({ default: m.AlMizanChapters }))
+);
+const AlMizanEncyclopedia = lazy(() =>
+  import('./pages/AlMizanEncyclopedia').then((m) => ({ default: m.AlMizanEncyclopedia }))
+);
+const AlMizanLeaderboard = lazy(() =>
+  import('./pages/AlMizanLeaderboard').then((m) => ({ default: m.AlMizanLeaderboard }))
+);
+const MosaicTiles = lazy(() => import('./pages/MosaicTiles').then((m) => ({ default: m.MosaicTiles })));
+const AstrolabeQuiz = lazy(() =>
+  import('./pages/AstrolabeQuiz').then((m) => ({ default: m.AstrolabeQuiz }))
+);
+const OasisMemory = lazy(() => import('./pages/OasisMemory').then((m) => ({ default: m.OasisMemory })));
+const CaravanMatch = lazy(() =>
+  import('./pages/CaravanMatch').then((m) => ({ default: m.CaravanMatch }))
+);
+const LanternQuest = lazy(() =>
+  import('./pages/LanternQuest').then((m) => ({ default: m.LanternQuest }))
+);
+const SkyGlider = lazy(() => import('./pages/SkyGlider').then((m) => ({ default: m.SkyGlider })));
+const OasisBouncer = lazy(() =>
+  import('./pages/OasisBouncer').then((m) => ({ default: m.OasisBouncer }))
+);
+const SandSkimmer = lazy(() => import('./pages/SandSkimmer').then((m) => ({ default: m.SandSkimmer })));
+const PearlDiver = lazy(() => import('./pages/PearlDiver').then((m) => ({ default: m.PearlDiver })));
+const KhilafaChronicle = lazy(() =>
+  import('./pages/KhilafaChronicle').then((m) => ({ default: m.KhilafaChronicle }))
+);
+const ScrollGuardian = lazy(() =>
+  import('./pages/ScrollGuardian').then((m) => ({ default: m.ScrollGuardian }))
+);
+const OasisGuardians = lazy(() =>
+  import('./pages/OasisGuardians').then((m) => ({ default: m.OasisGuardians }))
+);
+const OrbitalTether = lazy(() =>
+  import('./pages/OrbitalTether').then((m) => ({ default: m.OrbitalTether }))
+);
+const DawnBee = lazy(() => import('./pages/DawnBee').then((m) => ({ default: m.DawnBee })));
+const SunshieldMirror = lazy(() =>
+  import('./pages/SunshieldMirror').then((m) => ({ default: m.SunshieldMirror }))
+);
+
+const RouteFallback: React.FC = () => (
+  <div className="min-h-screen bg-light-background text-light-on-background flex flex-col items-center justify-center gap-4">
+    <div
+      className="w-11 h-11 rounded-full border-4 border-accent border-t-light-primary animate-spin"
+      aria-hidden="true"
+    />
+    <p className="text-sm font-semibold text-light-primary" role="status">
+      جارٍ التحميل… / Loading…
+    </p>
+  </div>
+);
 
 const AppRouter: React.FC = () => {
   const { route } = useApp();
 
+  let page: React.ReactNode;
   switch (route) {
     case '/desert-run':
-      return <DesertRun />;
+      page = <DesertRun />;
+      break;
     case '/noor-light':
-      return <NoorLight />;
+      page = <NoorLight />;
+      break;
     case '/noor-words':
-      return <NoorWords />;
+      page = <NoorWords />;
+      break;
     case '/noor-words/gallery':
-      return <NoorWordsGallery />;
+      page = <NoorWordsGallery />;
+      break;
     case '/noor-words/levels':
-      return <NoorWordsLevels />;
+      page = <NoorWordsLevels />;
+      break;
     case '/noor-words/leaderboard':
-      return <NoorWordsLeaderboard />;
+      page = <NoorWordsLeaderboard />;
+      break;
     case '/qalam-studio':
-      return <QalamStudio />;
+      page = <QalamStudio />;
+      break;
     case '/qalam-learn':
-      return <QalamLearn />;
+      page = <QalamLearn />;
+      break;
     case '/qalam-trace':
-      return <QalamTrace />;
+      page = <QalamTrace />;
+      break;
     case '/rahmani':
-      return <Rahmani />;
+      page = <Rahmani />;
+      break;
     case '/al-mizan':
-      return <AlMizan />;
+      page = <AlMizan />;
+      break;
     case '/al-mizan/chapters':
-      return <AlMizanChapters />;
+      page = <AlMizanChapters />;
+      break;
     case '/al-mizan/encyclopedia':
-      return <AlMizanEncyclopedia />;
+      page = <AlMizanEncyclopedia />;
+      break;
     case '/al-mizan/leaderboard':
-      return <AlMizanLeaderboard />;
+      page = <AlMizanLeaderboard />;
+      break;
     case '/mosaic-tiles':
-      return <MosaicTiles />;
+      page = <MosaicTiles />;
+      break;
     case '/astrolabe-quiz':
-      return <AstrolabeQuiz />;
+      page = <AstrolabeQuiz />;
+      break;
     case '/oasis-memory':
-      return <OasisMemory />;
+      page = <OasisMemory />;
+      break;
     case '/caravan-match':
-      return <CaravanMatch />;
+      page = <CaravanMatch />;
+      break;
     case '/lantern-quest':
-      return <LanternQuest />;
+      page = <LanternQuest />;
+      break;
     case '/sky-glider':
-      return <SkyGlider />;
+      page = <SkyGlider />;
+      break;
     case '/oasis-bouncer':
-      return <OasisBouncer />;
+      page = <OasisBouncer />;
+      break;
     case '/sand-skimmer':
-      return <SandSkimmer />;
+      page = <SandSkimmer />;
+      break;
     case '/pearl-diver':
-      return <PearlDiver />;
+      page = <PearlDiver />;
+      break;
     case '/khilafa':
-      return <KhilafaChronicle />;
+      page = <KhilafaChronicle />;
+      break;
     case '/scroll-guardian':
-      return <ScrollGuardian />;
+      page = <ScrollGuardian />;
+      break;
     case '/oasis-guardians':
-      return <OasisGuardians />;
+      page = <OasisGuardians />;
+      break;
     case '/orbital-tether':
-      return <OrbitalTether />;
+      page = <OrbitalTether />;
+      break;
     case '/dawn-bee':
-      return <DawnBee />;
+      page = <DawnBee />;
+      break;
     case '/sunshield-mirror':
-      return <SunshieldMirror />;
+      page = <SunshieldMirror />;
+      break;
     case '/':
     default:
-      return <PortalHub />;
+      page = <PortalHub />;
+      break;
   }
+
+  return <Suspense fallback={<RouteFallback />}>{page}</Suspense>;
 };
 
 export default function App() {
