@@ -57,6 +57,7 @@ export const AlMizanArt: React.FC<{ kind: MizanArtKind; compact?: boolean; class
           alt={photo.alt}
           referrerPolicy="no-referrer"
           loading="lazy"
+          decoding="async"
           onError={() => setImgFailed(true)}
           className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
         />

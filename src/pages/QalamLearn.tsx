@@ -777,7 +777,13 @@ export const QalamLearn: React.FC<QalamLearnProps> = ({ initialView = 'learn' })
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {qalamTraces.map((item, i) => (
                   <div key={i} className="rounded-2xl bg-white border border-accent/40 overflow-hidden shadow-sm">
-                    <img src={item.dataUrl} alt={item.glyph} className="w-full h-auto block" />
+                    <img
+                      src={item.dataUrl}
+                      alt={item.glyph}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-auto block"
+                    />
                     <div className="px-4 py-2 flex items-center justify-between text-xs border-t border-light-outline-variant/60">
                       <span className="font-display font-bold text-lg">{item.glyph} · {item.script}</span>
                       <span className="font-mono text-light-outline tabular-nums">{item.date}</span>

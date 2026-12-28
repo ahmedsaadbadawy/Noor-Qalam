@@ -36,7 +36,7 @@
   --color-light-on-surface: #1C1C17;
   --color-light-surface-variant: #DBE4E4;
   --color-light-on-surface-variant: #3F4849;
-  --color-light-outline: #6F7979;
+  --color-light-outline: #5F6969;
   --color-light-outline-variant: #BFC8C8;
   --color-light-inverse-surface: #31302B;
   --color-light-inverse-on-surface: #F4F0E8;
@@ -249,6 +249,39 @@
 
 .animate-fade-up {
   animation: fadeUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Skip layout/paint for offscreen hub cards until they approach the viewport. */
+.hub-card-cv {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+
+@keyframes drawerOverlayIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes drawerPanelInRtl {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes drawerPanelInLtr {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+.mobile-drawer-overlay {
+  animation: drawerOverlayIn 0.2s ease-out both;
+}
+
+.mobile-drawer-panel-rtl {
+  animation: drawerPanelInRtl 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.mobile-drawer-panel-ltr {
+  animation: drawerPanelInLtr 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-modal-pop {

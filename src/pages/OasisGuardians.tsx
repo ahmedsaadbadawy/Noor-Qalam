@@ -2127,6 +2127,8 @@ export const OasisGuardians: React.FC = () => {
               <img
                 src={getBattleHeroImage(battleModal.enemy)}
                 alt={isAr ? battleModal.enemy.nameAr : battleModal.enemy.nameEn}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -2235,7 +2237,13 @@ export const OasisGuardians: React.FC = () => {
         <div className="fixed inset-0 z-50 bg-light-primary/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6">
           <div className="max-w-lg w-full max-h-[90vh] overflow-y-auto rounded-2xl bg-light-surface border-2 border-accent flex flex-col shadow-2xl">
             <div className="w-full h-36 sm:h-44 bg-light-surface-container-low border-b border-accent/50 overflow-hidden shrink-0">
-              <img src={encounterModal.img} alt={encounterModal.title} className="w-full h-full object-cover" />
+              <img
+                src={encounterModal.img}
+                alt={encounterModal.title}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover"
+              />
             </div>
             <div className="p-4 sm:p-5 flex flex-col gap-3">
               <div className="flex items-center justify-between gap-2.5 flex-wrap">

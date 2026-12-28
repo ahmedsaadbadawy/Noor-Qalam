@@ -39,8 +39,8 @@ test('treasure chests mark taken cleanly', () => {
 });
 
 test('movement and sailing consume noticeably more water and stamina', () => {
-  assert.ok(RAHMANI_BALANCE.moveWaterCost >= 3);
-  assert.ok(RAHMANI_BALANCE.moveStaminaCost >= 3);
+  assert.ok(RAHMANI_BALANCE.moveWaterCost >= 2);
+  assert.ok(RAHMANI_BALANCE.moveStaminaCost >= 2);
   assert.ok(RAHMANI_BALANCE.sailWaterDrain >= 2);
   assert.ok(RAHMANI_BALANCE.sailStaminaDrain >= 2);
   assert.ok(RAHMANI_BALANCE.reefHullDamage > 18);

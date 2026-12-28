@@ -887,6 +887,9 @@ export const OrbitalTether: React.FC = () => {
           <img
             src={COVER_ART}
             alt={isAr ? 'صيّاد المناطيد والخطاف الضوئي' : 'Orbital Tether Hunter'}
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
             referrerPolicy="no-referrer"
             className="absolute inset-0 w-full h-full object-cover opacity-50"
           />

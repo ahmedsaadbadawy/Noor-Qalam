@@ -807,6 +807,9 @@ export const SunshieldMirror: React.FC = () => {
           <img
             src={COVER_ART}
             alt={isAr ? 'حامل الدرع العاكس' : 'Sunshield Mirror'}
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
             referrerPolicy="no-referrer"
             className="absolute inset-0 w-full h-full object-cover opacity-55"
           />

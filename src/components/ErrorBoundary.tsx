@@ -26,8 +26,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
 
   handleReload = () => {
     this.setState({ hasError: false, message: '' });
-    window.location.hash = '#/';
-    window.location.reload();
+    window.location.assign('/');
   };
 
   render() {

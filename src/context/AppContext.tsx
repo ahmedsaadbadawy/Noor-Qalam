@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { setSoundEnabled as setAudioEngineEnabled } from '../utils/sound';
+import { applyRouteMeta } from '../seo/applyMeta';
 import { ArchType } from '../data/qalamData';
 
 export type Lang = 'ar' | 'en';
@@ -157,11 +158,39 @@ const DEFAULT_NOOR_WORDS_STARS: Record<number, number> = {
   1: 3, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3, 7: 3, 8: 3, 9: 3, 10: 3, 11: 3, 12: 3, 13: 2, 14: 2,
 };
 
-function parseHash(): { path: RoutePath; params: URLSearchParams } {
-  const raw = window.location.hash.replace(/^#/, '') || '/';
+function normalizePathname(pathname: string): string {
+  let path = pathname || '/';
+  if (!path.startsWith('/')) path = `/${path}`;
+  if (path.length > 1) path = path.replace(/\/+$/, '') || '/';
+  return path;
+}
+
+function toRoutePath(pathname: string): RoutePath {
+  const normalized = normalizePathname(pathname);
+  return VALID_ROUTES.has(normalized) ? (normalized as RoutePath) : '/';
+}
+
+/** Converts legacy hash URLs (/#/desert-run?x=1) to clean paths (/desert-run?x=1). */
+function redirectLegacyHash(): void {
+  const hash = window.location.hash;
+  if (!hash.startsWith('#/')) return;
+  const raw = hash.slice(1);
   const [pathPart, queryPart] = raw.split('?');
-  const path = VALID_ROUTES.has(pathPart) ? (pathPart as RoutePath) : '/';
-  return { path, params: new URLSearchParams(queryPart || '') };
+  const path = toRoutePath(pathPart);
+  const search = queryPart ? `?${queryPart}` : '';
+  window.history.replaceState(null, '', `${path}${search}`);
+}
+
+function parseLocation(): { path: RoutePath; params: URLSearchParams } {
+  return {
+    path: toRoutePath(window.location.pathname),
+    params: new URLSearchParams(window.location.search),
+  };
+}
+
+function getInitialLocation(): { path: RoutePath; params: URLSearchParams } {
+  redirectLegacyHash();
+  return parseLocation();
 }
 
 function readJson<T>(key: string, fallback: T): T {
@@ -193,7 +222,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   });
 
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => readJson<boolean>('noorQalamSound', true));
-  const [locationState, setLocationState] = useState<{ path: RoutePath; params: URLSearchParams }>(parseHash);
+  const [locationState, setLocationState] = useState<{ path: RoutePath; params: URLSearchParams }>(getInitialLocation);
   const [globalXp, setGlobalXp] = useState<number>(() => readJson<number>('noorQalamXp', 2450));
   const [desertBest, setDesertBestState] = useState<number>(() => readJson<number>('desertRunBest', 24150));
   const [desertSpeed, setDesertSpeedState] = useState<number>(() => {
@@ -250,9 +279,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [soundEnabled]);
 
   useEffect(() => {
-    const onHashChange = () => setLocationState(parseHash());
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    applyRouteMeta(locationState.path, lang);
+  }, [locationState.path, lang]);
+
+  useEffect(() => {
+    const onPopState = () => setLocationState(parseLocation());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
   const toggleLang = useCallback(() => {
@@ -265,8 +298,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const navigate = useCallback((to: string) => {
     const normalized = to.startsWith('/') ? to : `/${to}`;
-    window.location.hash = `#${normalized}`;
-    setLocationState(parseHash());
+    const [pathPart, queryPart] = normalized.split('?');
+    const path = toRoutePath(pathPart);
+    const search = queryPart ? `?${queryPart}` : '';
+    const target = `${path}${search}`;
+    const current = `${normalizePathname(window.location.pathname)}${window.location.search}`;
+    if (current !== target) {
+      window.history.pushState(null, '', target);
+    }
+    setLocationState(parseLocation());
     window.scrollTo({ top: 0 });
   }, []);
 

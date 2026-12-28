@@ -822,6 +822,9 @@ export const DawnBee: React.FC = () => {
           <img
             src={COVER_ART}
             alt={isAr ? 'نحلة الفجر وتطويق البساتين' : 'Dawn Bee: Orchard Loop'}
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
             referrerPolicy="no-referrer"
             className="absolute inset-0 w-full h-full object-cover opacity-55"
           />

@@ -7,7 +7,7 @@
 - **Audience**: Arabic and English learners, kids, and casual players.
 - **Core Stack**: React 19, TypeScript, Vite 8, Tailwind CSS v4 (`@import "tailwindcss";`).
 - **Persistence**: Client-side **`localStorage` only**. There is no backend, database, auth, or AI API required.
-- **Routing**: Hash-based SPA routing managed in `src/context/AppContext.tsx` and rendered in `src/App.tsx`.
+- **Routing**: History API SPA routing with clean paths (e.g. `/desert-run`) managed in `src/context/AppContext.tsx` and rendered in `src/App.tsx` (routes are code-split with `React.lazy`). Legacy `/#/...` links redirect automatically. Each route has a static HTML shell generated at build time for SEO and social previews.
 
 ---
 
@@ -22,9 +22,13 @@ index.html
             │    ├─ Icon.tsx               (Lucide-backed icon map — verify names before use!)
             │    ├─ IslamicFactPopup.tsx   (useIslamicFactPopup hook & modal)
             │    └─ ProgressModal.tsx      (backup/export/reset local data)
-            ├─ src/pages/                  (PortalHub + 16 game/studio pages)
-            ├─ src/data/                   (bundled content datasets — read counts via script!)
-            └─ src/utils/                  (sound.ts + pure, unit-tested game logic helpers)
+            ├─ src/pages/                  (PortalHub + game/studio pages)
+            ├─ src/data/                   (bundled content datasets + hubCards.ts — read counts via script!)
+            ├─ src/seo/                    (routes.ts metadata source of truth + applyMeta.ts client updates)
+            └─ src/utils/                  (sound.ts, responsiveImages.ts + pure, unit-tested game logic helpers)
+public/optimized/                      (generated responsive WebP variants for hub cards + hero)
+scripts/generate-seo.ts                (post-build: route HTML shells, sitemap.xml, robots.txt)
+scripts/optimize-images.py             (regenerates public/optimized/ WebP variants with Pillow)
 ```
 
 ---
@@ -104,6 +108,8 @@ Keep keys versioned and always wrap reads/writes in `try / catch`:
    - Existing tested helpers: `desertSpacing.ts`, `rahmaniRules.ts`, `caravanRules.ts`.
 7. **Card artwork.**
    - Local generated images live under `src/assets/images/`. Note that some older cards use external `lh3.googleusercontent.com` URLs that fall back gracefully to gradient + icon placeholders if unavailable; `oasis-memory` uses inline SVG art (`OasisMemoryArt`).
+   - Hub cards and the hero render through `<picture>` with responsive WebP variants from `public/optimized/<stem>-<width>.webp` (widths in `src/utils/responsiveImages.ts`) and the original JPEG as fallback. The original JPEGs stay untouched for social share images (`ROUTE_SEO.image`).
+   - After adding or replacing any `/src/assets/images/*.jpg` used by `HUB_CARDS` or the hero, regenerate the variants with `python scripts/optimize-images.py` (requires Pillow). `scripts/generate-seo.ts` fails the build if any referenced WebP variant is missing. External image URLs bypass the WebP pipeline automatically.
 8. **Avoid `window.alert` / `window.open`.** Always use in-app modals.
 
 ---
@@ -122,9 +128,10 @@ Keep keys versioned and always wrap reads/writes in `try / catch`:
    - Add `'/<game-slug>'` to `RoutePath` and the valid routes array in `src/context/AppContext.tsx`.
    - Add `case '/<game-slug>': return <GameName />;` in `src/App.tsx`.
 4. **Add the hub card**:
-   - Add an entry to `HUB_CARDS` in `src/pages/PortalHub.tsx` with `category: 'games'` (or `'studio'`).
+   - Add an entry to `HUB_CARDS` in `src/data/hubCards.ts` with `category: 'games'` (or `'studio'`).
    - Set `isAction: true` if it belongs in **Action Games** (it will automatically stay inside **Games** too).
-   - Update the hero count string (`16 / 16` etc.) if desired; filter tab counts update automatically.
+   - Add the matching entry (via `cardSeo('<id>')`) to `ROUTE_SEO` in `src/seo/routes.ts` — TypeScript enforces every `RoutePath` has metadata, and the build generates its static HTML shell and sitemap entry automatically.
+   - Filter tab counts update automatically.
 5. **Verify before finishing**:
    - Unit tests: `npx --yes tsx --test src/utils/*.test.ts`
    - Type-check: `npm run lint` (`tsc --noEmit`)
@@ -149,7 +156,67 @@ Keep keys versioned and always wrap reads/writes in `try / catch`:
 ## 8. Useful Commands
 
 ```bash
-npm run lint                                 # Run TypeScript check (tsc --noEmit)
-npm run build                                # Build production bundle via Vite
-npx --yes tsx --test src/utils/*.test.ts     # Run pure game logic unit tests
+pnpm run lint                                 # Run TypeScript check (tsc --noEmit)
+pnpm run build                                # Vite build + SEO shells, sitemap.xml, robots.txt
+npx --yes tsx --test src/utils/*.test.ts      # Run pure game logic unit tests
+python scripts/optimize-images.py             # Regenerate responsive WebP variants (needs Pillow)
 ```
+
+---
+
+## 9. Deploying to Vercel
+
+The app is a fully static Vite SPA, so it needs **no backend**. `vercel.json` and `pnpm-lock.yaml` are committed, so Vercel builds it with zero dashboard configuration:
+
+- **Framework preset:** Vite
+- **Install command:** `pnpm install --frozen-lockfile`
+- **Build command:** `pnpm run build` (runs `vite build`, then `tsx scripts/generate-seo.ts`)
+- **Output directory:** `dist`
+- **Node.js:** `22.x` (pinned via `engines.node` in `package.json`)
+- **Rewrites:** `cleanUrls: true` serves the per-route `.html` shells at clean paths (e.g. `/desert-run` → `dist/desert-run.html`); `trailingSlash: false`; unmatched paths rewrite to `/` (the SPA entry)
+
+The build copies `src/assets/` into `dist/src/assets/` (see `vite.config.ts`) because the pages reference images by root-relative URLs like `/src/assets/images/...`. Those files ship with the static output.
+
+### Site URL for SEO files
+
+Canonical links, Open Graph URLs, `sitemap.xml`, and `robots.txt` need an absolute production URL. `scripts/generate-seo.ts` resolves it in this order:
+
+1. `SITE_URL` environment variable (set it in Vercel Project Settings → Environment Variables when you use a custom domain).
+2. `VERCEL_PROJECT_PRODUCTION_URL`, which Vercel injects automatically for the production deployment.
+3. Fallback `https://noor-qalam.vercel.app`.
+
+No environment variables are required for the first deploy — Vercel's production URL is picked up automatically. After adding a custom domain, set `SITE_URL=https://your-domain.com` and redeploy so canonical/sitemap URLs match.
+
+---
+
+## 10. SEO & Search Engine Setup
+
+- **Metadata source of truth:** `src/seo/routes.ts` (`ROUTE_SEO`) defines title, description, share image, `noindex`, and breadcrumb parent for every route. Arabic + English titles/descriptions are generated for each page.
+- **Static HTML shells:** `scripts/generate-seo.ts` runs after `vite build` and writes each route's shell as `dist/<route>.html` (served at `/route` by Vercel `cleanUrls`) and `dist/<route>/index.html` (generic static-host directory index), using the same hashed Vite JS/CSS tags. Every shell gets a per-route `<title>`, description, canonical, Open Graph/Twitter tags, JSON-LD (`WebSite` + `ItemList` on home, `WebApplication` + `WebPage` + `BreadcrumbList` on game/studio pages), a `<noscript>` fallback with crawlable links to every indexable route, and a home-only responsive WebP hero preload (`type="image/webp"`, `imagesrcset`, `imagesizes`, `fetchpriority="high"`). The base head (including the Google Search Console `google-site-verification` meta tag) is copied into all shells.
+- **Client-side updates:** `src/seo/applyMeta.ts` keeps `document.title`, description, canonical, and social tags in sync when navigating or toggling Arabic/English.
+- **Crawler files:** `dist/robots.txt` and `dist/sitemap.xml` (28 indexable URLs; utility leaderboards are `noindex, follow` and excluded from the sitemap).
+- **Social assets:** `public/og-image.jpg` (1200×630 default banner, sourced from `scripts/og-image.html` via headless Chrome), `public/favicon.svg`, and `public/apple-touch-icon.png` (180×180). Game/studio shells use their own cover art as `og:image`.
+- **Performance:** routes are lazy-loaded in `src/App.tsx`; hub cards and the hero use responsive WebP `<picture>` sources (`src/utils/responsiveImages.ts`, generated by `scripts/optimize-images.py`) with JPEG fallback; below-the-fold images use `loading="lazy" decoding="async"`, LCP cover/hero images use `fetchPriority="high"` and are preloaded on home; offscreen hub cards use `content-visibility: auto`; the mobile drawer mounts only while open to keep initial DOM/layout small.
+- **Google Search Console verification:** the URL-prefix property `https://noor-qalam.vercel.app/` uses the HTML tag method; the `<meta name="google-site-verification" ...>` tag lives in `index.html` and is preserved in every generated route shell.
+
+### After deploying
+
+1. Add the production URL as a property in [Google Search Console](https://search.google.com/search-console) (URL-prefix + HTML tag is already prepared in the head; domain property via DNS also works) and [Bing Webmaster Tools](https://www.bing.com/webmasters).
+2. Submit `https://<your-domain>/sitemap.xml` in both consoles.
+3. Validate rich results with Google's Rich Results Test and preview social cards with Facebook Sharing Debugger / X Card Validator.
+4. When adding a new page route, add its metadata to `ROUTE_SEO` — the sitemap and static shell update on the next build automatically.
+
+### Option A — Git integration (recommended)
+
+1. Push the repository — including `pnpm-lock.yaml` and `vercel.json` — to GitHub, GitLab, or Bitbucket.
+2. Import the repository at [vercel.com/new](https://vercel.com/new). Vercel detects pnpm from `pnpm-lock.yaml` and applies `vercel.json` automatically.
+3. Every push to the production branch redeploys the site.
+
+### Option B — Vercel CLI
+
+```bash
+pnpm dlx vercel           # preview deployment
+pnpm dlx vercel --prod    # production deployment
+```
+
+Do not commit `.env*` files or the `.vercel/` project link directory (both are gitignored).
