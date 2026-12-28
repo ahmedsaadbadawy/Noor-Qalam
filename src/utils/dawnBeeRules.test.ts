@@ -44,3 +44,16 @@ test('Loop multiplier and flow streak scoring match specification', () => {
   // 6 flowers (6*25*2 = 300) + 0 clouds + no streak = 300
   assert.equal(computeDawnLoopScore(6, 0, 1), 300);
 });
+
+test('Dawn Bee has 20 stages across 4 chapters, Bosses at 5/10/15/20, and 6 Open World landmarks', async () => {
+  const { DAWN_CHAPTER_THEMES, DAWN_OPEN_WORLD_LANDMARKS } = await import('./dawnBeeRules');
+  assert.equal(DAWN_STAGES.length, 20);
+  assert.equal(DAWN_CHAPTER_THEMES.length, 4);
+  assert.equal(DAWN_OPEN_WORLD_LANDMARKS.length, 6);
+  const bossIds = DAWN_STAGES.filter((s) => s.isBoss && s.boss).map((s) => s.id);
+  assert.deepEqual(bossIds, [5, 10, 15, 20]);
+  for (let ch = 1; ch <= 4; ch++) {
+    assert.equal(DAWN_STAGES.filter((s) => s.chapter === ch).length, 5);
+  }
+});
+

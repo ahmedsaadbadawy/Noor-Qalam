@@ -4,8 +4,9 @@ export function detectTouchCapability(): boolean {
   if (typeof window === 'undefined') return false;
   const coarse = window.matchMedia?.('(pointer: coarse)').matches ?? false;
   const anyCoarse = window.matchMedia?.('(any-pointer: coarse)').matches ?? false;
+  const noHover = window.matchMedia?.('(hover: none)').matches ?? false;
   const touchPts = (navigator.maxTouchPoints ?? 0) > 0;
-  return coarse || (anyCoarse && touchPts && window.innerWidth <= 1180) || window.innerWidth <= 560;
+  return coarse || noHover || (anyCoarse && touchPts) || (touchPts && window.innerWidth <= 1400) || window.innerWidth <= 1024;
 }
 
 export function useTouchDevice(): boolean {
@@ -139,3 +140,40 @@ export function writeBestScore(key: string, score: number): number {
   }
   return best;
 }
+
+export interface ViewportTransform {
+  scale: number;
+  ox: number;
+  oy: number;
+  yStretch: number;
+  spriteScale: number;
+}
+
+export function computeViewportTransform(
+  viewW: number,
+  viewH: number,
+  logicalW = 960,
+  logicalH = 540,
+): ViewportTransform {
+  const scale = Math.min(viewW / logicalW, viewH / logicalH);
+  const ox = (viewW - logicalW * scale) / 2;
+  const oy = (viewH - logicalH * scale) / 2;
+  const isPortrait = viewH > viewW * 0.92;
+  const rawAspect = (viewH / Math.max(1, viewW)) / (logicalH / logicalW);
+  const yStretch = isPortrait ? Math.min(1.85, Math.max(1, rawAspect * 0.85)) : 1;
+  const spriteScale = isPortrait ? Math.min(1.65, 1 + (yStretch - 1) * 0.72) : 1;
+  return { scale, ox, oy, yStretch, spriteScale };
+}
+
+export function spreadLogicalY(y: number, logicalH: number, yStretch: number): number {
+  if (yStretch <= 1.001) return y;
+  const mid = logicalH * 0.5;
+  return mid + (y - mid) * yStretch;
+}
+
+export function unspreadLogicalY(displayY: number, logicalH: number, yStretch: number): number {
+  if (yStretch <= 1.001) return displayY;
+  const mid = logicalH * 0.5;
+  return mid + (displayY - mid) / yStretch;
+}
+

@@ -51,3 +51,16 @@ test('Slingshot throw & delivery multipliers score crate, satellite, chains, and
   assert.equal(scoreCargoDelivery('light', 2, false, false), 150);
   assert.equal(scoreCargoDelivery('satellite', 2, false, true), 750);
 });
+
+test('Orbital Tether has 20 stages across 4 chapters, Bosses at 5/10/15/20, and 6 Open World landmarks', async () => {
+  const { ORBITAL_CHAPTER_THEMES, ORBITAL_OPEN_WORLD_LANDMARKS } = await import('./orbitalTetherRules');
+  assert.equal(ORBITAL_STAGES.length, 20);
+  assert.equal(ORBITAL_CHAPTER_THEMES.length, 4);
+  assert.equal(ORBITAL_OPEN_WORLD_LANDMARKS.length, 6);
+  const bossIds = ORBITAL_STAGES.filter((s) => s.isBoss && s.boss).map((s) => s.id);
+  assert.deepEqual(bossIds, [5, 10, 15, 20]);
+  for (let ch = 1; ch <= 4; ch++) {
+    assert.equal(ORBITAL_STAGES.filter((s) => s.chapter === ch).length, 5);
+  }
+});
+

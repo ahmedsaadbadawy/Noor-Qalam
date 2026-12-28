@@ -53,3 +53,16 @@ test('Segment hit test & scoring multipliers calculate relay chains and Focus La
   assert.equal(scoreFogMelt(false), 100);
   assert.equal(scoreFogMelt(true), 200);
 });
+
+test('Sunshield Mirror has 20 stages across 4 chapters, Bosses at 5/10/15/20, and 6 Open World landmarks', async () => {
+  const { SUNSHIELD_CHAPTER_THEMES, SUNSHIELD_OPEN_WORLD_LANDMARKS } = await import('./sunshieldMirrorRules');
+  assert.equal(SUNSHIELD_STAGES.length, 20);
+  assert.equal(SUNSHIELD_CHAPTER_THEMES.length, 4);
+  assert.equal(SUNSHIELD_OPEN_WORLD_LANDMARKS.length, 6);
+  const bossIds = SUNSHIELD_STAGES.filter((s) => s.isBoss && s.boss).map((s) => s.id);
+  assert.deepEqual(bossIds, [5, 10, 15, 20]);
+  for (let ch = 1; ch <= 4; ch++) {
+    assert.equal(SUNSHIELD_STAGES.filter((s) => s.chapter === ch).length, 5);
+  }
+});
+
