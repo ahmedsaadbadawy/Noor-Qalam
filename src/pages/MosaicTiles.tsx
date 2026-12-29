@@ -651,7 +651,7 @@ export const MosaicTiles: React.FC = () => {
         </div>
 
         {/* Board */}
-        <div className="w-full max-w-[490px] aspect-square p-3 sm:p-4 rounded-3xl bg-black/40 border-2 border-[#fcca66]/40 shadow-2xl backdrop-blur-sm">
+        <div className="w-full max-w-[490px] aspect-square p-3 sm:p-4 rounded-3xl bg-[#071f24]/92 border-2 border-[#fcca66]/40 shadow-2xl">
           <div
             dir="ltr"
             className="w-full h-full grid gap-1.5 sm:gap-2"
@@ -672,7 +672,7 @@ export const MosaicTiles: React.FC = () => {
                   onClick={() => handleRotate(tile.id)}
                   disabled={won || tile.locked || isCross}
                   aria-label={`Tile ${tile.r + 1}-${tile.c + 1}`}
-                  className={`relative rounded-xl border overflow-hidden transition-all duration-200 select-none ${
+                  className={`relative rounded-xl border overflow-hidden transition-[transform,border-color,box-shadow] duration-150 select-none ${
                     isLit
                       ? 'border-[#fcca66]/70 shadow-[0_0_18px_rgba(252,202,102,0.28)]'
                       : 'border-white/10 hover:border-[#fcca66]/40'

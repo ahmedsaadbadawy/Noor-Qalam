@@ -26,39 +26,58 @@ export const VirtualJoystick: React.FC<VirtualJoystickProps> = ({
   ariaLabel = 'Joystick',
 }) => {
   const baseRef = useRef<HTMLDivElement | null>(null);
+  const knobRef = useRef<HTMLDivElement | null>(null);
+  const centerRef = useRef<{ cx: number; cy: number } | null>(null);
   const pointerIdRef = useRef<number | null>(null);
-  const [knob, setKnob] = useState<{ x: number; y: number; active: boolean }>({
-    x: 0,
-    y: 0,
-    active: false,
-  });
+  const [active, setActive] = useState(false);
 
   const maxRadius = Math.round(size * 0.34);
 
+  const applyKnobTransform = useCallback((x: number, y: number) => {
+    const el = knobRef.current;
+    if (!el) return;
+    el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+  }, []);
+
   const updateFromEvent = useCallback(
     (clientX: number, clientY: number) => {
-      const el = baseRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const next = computeJoystickState(clientX - cx, clientY - cy, maxRadius, 0.26);
-      setKnob({ x: next.dx, y: next.dy, active: true });
+      let center = centerRef.current;
+      if (!center) {
+        const el = baseRef.current;
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        center = { cx: rect.left + rect.width / 2, cy: rect.top + rect.height / 2 };
+        centerRef.current = center;
+      }
+      const next = computeJoystickState(clientX - center.cx, clientY - center.cy, maxRadius, 0.26);
+      applyKnobTransform(next.dx, next.dy);
       onChange(next);
     },
-    [maxRadius, onChange]
+    [applyKnobTransform, maxRadius, onChange]
   );
 
   const reset = useCallback(() => {
     pointerIdRef.current = null;
-    setKnob({ x: 0, y: 0, active: false });
+    centerRef.current = null;
+    applyKnobTransform(0, 0);
+    setActive(false);
     onChange(NEUTRAL);
-  }, [onChange]);
+  }, [applyKnobTransform, onChange]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
     pointerIdRef.current = e.pointerId;
-    e.currentTarget.setPointerCapture(e.pointerId);
+    const el = baseRef.current;
+    if (el) {
+      const rect = el.getBoundingClientRect();
+      centerRef.current = { cx: rect.left + rect.width / 2, cy: rect.top + rect.height / 2 };
+    }
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore if pointer capture is unavailable
+    }
+    setActive(true);
     updateFromEvent(e.clientX, e.clientY);
   };
 
@@ -75,16 +94,16 @@ export const VirtualJoystick: React.FC<VirtualJoystickProps> = ({
 
   const ringClass =
     accent === 'amber'
-      ? 'border-[#fde047]/45 bg-[#12202c]/70'
-      : 'border-[#5eead4]/45 bg-[#041925]/70';
+      ? 'border-[#fde047]/45 bg-[#12202c]/88'
+      : 'border-[#5eead4]/45 bg-[#041925]/88';
   const knobClass =
     accent === 'amber'
-      ? knob.active
-        ? 'bg-gradient-to-br from-[#fef08a] to-[#f59e0b] shadow-[0_0_20px_rgba(253,224,71,0.7)] border-white'
-        : 'bg-gradient-to-br from-[#fde047]/85 to-[#d97706]/85 border-[#fef08a]/80'
-      : knob.active
-        ? 'bg-gradient-to-br from-[#99f6e4] to-[#0d9488] shadow-[0_0_20px_rgba(94,234,212,0.7)] border-white'
-        : 'bg-gradient-to-br from-[#5eead4]/85 to-[#0f766e]/85 border-[#99f6e4]/80';
+      ? active
+        ? 'bg-gradient-to-br from-[#fef08a] to-[#f59e0b] shadow-[0_0_20px_rgba(253,224,71,0.65)] border-white'
+        : 'bg-gradient-to-br from-[#fde047]/90 to-[#d97706]/90 border-[#fef08a]/80'
+      : active
+        ? 'bg-gradient-to-br from-[#99f6e4] to-[#0d9488] shadow-[0_0_20px_rgba(94,234,212,0.65)] border-white'
+        : 'bg-gradient-to-br from-[#5eead4]/90 to-[#0f766e]/90 border-[#99f6e4]/80';
 
   return (
     <div
@@ -97,7 +116,7 @@ export const VirtualJoystick: React.FC<VirtualJoystickProps> = ({
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       style={{ width: size, height: size }}
-      className={`pointer-events-auto relative rounded-full border-2 shadow-inner backdrop-blur-md flex items-center justify-center touch-none select-none cursor-grab active:cursor-grabbing shrink-0 ${ringClass}`}
+      className={`pointer-events-auto relative rounded-full border-2 shadow-inner flex items-center justify-center touch-none select-none cursor-grab active:cursor-grabbing shrink-0 ${ringClass}`}
     >
       {/* Crosshair tick hints */}
       <span className="absolute top-1.5 w-1.5 h-1.5 rounded-full bg-white/35 pointer-events-none" />
@@ -107,12 +126,13 @@ export const VirtualJoystick: React.FC<VirtualJoystickProps> = ({
 
       {/* Movable thumb knob */}
       <div
+        ref={knobRef}
         style={{
           width: Math.round(size * 0.42),
           height: Math.round(size * 0.42),
-          transform: `translate(${knob.x}px, ${knob.y}px)`,
+          transform: 'translate3d(0px, 0px, 0)',
         }}
-        className={`rounded-full border-2 transition-shadow duration-100 pointer-events-none ${knobClass}`}
+        className={`rounded-full border-2 will-change-transform pointer-events-none ${knobClass}`}
       />
     </div>
   );

@@ -295,7 +295,7 @@ export const PortalHub: React.FC = () => {
   return (
     <div className="min-h-screen bg-light-background text-light-on-background flex flex-col">
       {/* Top Navigation Header */}
-      <header className="sticky top-0 z-40 bg-light-surface/95 backdrop-blur-md border-b border-light-outline-variant/60">
+      <header className="sticky top-0 z-40 bg-light-surface/97 md:backdrop-blur-md border-b border-light-outline-variant/60">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-6">
           {/* Brand Wordmark */}
           <a
@@ -625,8 +625,8 @@ export const PortalHub: React.FC = () => {
             {filteredCards.map((card, idx) => (
               <article
                 key={card.id}
-                style={{ animationDelay: `${idx * 45}ms` }}
-                className="hub-card-cv group animate-fade-up bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant/80 hover:border-accent shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col"
+                style={{ animationDelay: `${Math.min(idx, 5) * 35}ms` }}
+                className="hub-card-cv group animate-fade-up bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant/80 hover:border-accent shadow-sm hover:shadow-md transition-[border-color,box-shadow] overflow-hidden flex flex-col"
               >
                 <a
                   href={card.route}

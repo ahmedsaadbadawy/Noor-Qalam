@@ -1421,7 +1421,7 @@ export const Rahmani: React.FC = () => {
               )}
             </div>
 
-            <aside className={`${isPhoneLandscape && !modal ? 'action-game-dock-float lg:!static lg:!w-60 lg:!bg-[#0c2330]/95 lg:!border lg:!border-accent/50 lg:!p-3.5 lg:!pointer-events-auto' : isPhoneLandscape && modal ? 'hidden lg:block lg:w-60 lg:absolute lg:top-3 lg:start-3 bg-[#0c2330]/95 border border-accent/50 p-3.5' : 'w-full shrink-0 lg:w-60 lg:absolute lg:top-3 lg:start-3 bg-[#0c2330]/95 backdrop-blur-md border border-accent/50 rounded-xl p-2 sm:p-3.5'} space-y-2 sm:space-y-3 shadow-xl`}>
+            <aside className={`${isPhoneLandscape && !modal ? 'action-game-dock-float lg:!static lg:!w-60 lg:!bg-[#0c2330]/95 lg:!border lg:!border-accent/50 lg:!p-3.5 lg:!pointer-events-auto' : isPhoneLandscape && modal ? 'hidden lg:block lg:w-60 lg:absolute lg:top-3 lg:start-3 bg-[#0c2330]/95 border border-accent/50 p-3.5' : 'w-full shrink-0 lg:w-60 lg:absolute lg:top-3 lg:start-3 bg-[#0c2330]/95 border border-accent/50 rounded-xl p-2 sm:p-3.5'} space-y-2 sm:space-y-3 shadow-xl`}>
               <div className="hidden lg:flex items-center justify-between text-xs font-bold text-accent">
                 <span className="flex items-center gap-1.5"><Icon name="explore" size={14} />{isAr ? 'سجل الرحّماني' : 'Voyage Log'}</span>
                 <button onClick={() => { playSound('click'); setPlotting((p) => !p); }} className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${plotting ? 'bg-accent text-[#241a00]' : 'bg-white/10 text-white'}`}>
@@ -1432,7 +1432,7 @@ export const Rahmani: React.FC = () => {
 
               {/* Phone & Tablet compact controls: VirtualJoystick + action stack */}
               <div className={`flex lg:hidden ${isPhoneLandscape ? 'items-end justify-between w-full gap-2 pointer-events-none' : 'items-center gap-3'}`}>
-                <div className={`${isPhoneLandscape ? 'pointer-events-auto bg-[#0c2330]/90 backdrop-blur-md border border-accent/45 rounded-xl p-1.5 max-w-[230px]' : 'flex-1 min-w-0'} flex flex-col gap-1.5`}>
+                <div className={`${isPhoneLandscape ? 'pointer-events-auto bg-[#0c2330]/92 border border-accent/45 rounded-xl p-1.5 max-w-[230px]' : 'flex-1 min-w-0'} flex flex-col gap-1.5`}>
                   <div className="flex items-center gap-1.5">
                     <button onClick={() => { playSound('click'); setSailing((s) => !s); }} className={`flex-1 ${isPhoneLandscape ? 'min-h-[36px] px-2.5 py-1' : 'min-h-[42px] py-2'} rounded-lg bg-accent hover:bg-[#c39535] text-[#241a00] font-bold text-xs flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap`}>
                       <Icon name={sailing ? 'pause' : 'play_arrow'} size={15} />

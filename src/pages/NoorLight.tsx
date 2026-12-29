@@ -469,18 +469,40 @@ export const NoorLight: React.FC = () => {
   };
 
   const dragRef = useRef<{ id: number; mode: 'rotate' | 'move'; startY: number; startAngle: number; dx: number; dy: number } | null>(null);
+  const canvasRectRef = useRef<DOMRect | null>(null);
+  const dragRafRef = useRef<number>(0);
+  const pendingDragPtRef = useRef<{ x: number; y: number } | null>(null);
 
   const getCanvasPoint = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas) return { x: 0, y: 0 };
-    const rect = canvas.getBoundingClientRect();
+    const rect = canvasRectRef.current || canvas.getBoundingClientRect();
     return {
       x: ((e.clientX - rect.left) / rect.width) * W,
       y: ((e.clientY - rect.top) / rect.height) * H,
     };
   };
 
+  const flushMirrorDrag = () => {
+    dragRafRef.current = 0;
+    const d = dragRef.current;
+    const pt = pendingDragPtRef.current;
+    if (!d || !pt) return;
+    pendingDragPtRef.current = null;
+    if (d.mode === 'move') {
+      const nx = Math.max(120, Math.min(W - 120, pt.x + d.dx));
+      const ny = Math.max(95, Math.min(H - 95, pt.y + d.dy));
+      setMirrors((prev) => prev.map((m) => (m.id === d.id ? { ...m, x: nx, y: ny } : m)));
+    } else {
+      const dy = pt.y - d.startY;
+      const nextAngle = Math.round(((d.startAngle + dy * 0.55) % 180 + 180) % 180);
+      setMirrors((prev) => prev.map((m) => (m.id === d.id ? { ...m, angle: nextAngle } : m)));
+    }
+  };
+
   const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (canvas) canvasRectRef.current = canvas.getBoundingClientRect();
     const pt = getCanvasPoint(e);
     const hit = mirrors.find((m) => Math.hypot(pt.x - m.x, pt.y - m.y) <= m.r + 24);
     if (hit) {
@@ -494,26 +516,28 @@ export const NoorLight: React.FC = () => {
         dx: hit.x - pt.x,
         dy: hit.y - pt.y,
       };
-      (e.target as HTMLCanvasElement).setPointerCapture(e.pointerId);
+      try {
+        (e.target as HTMLCanvasElement).setPointerCapture(e.pointerId);
+      } catch {
+        // ignore if unsupported
+      }
     }
   };
 
   const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!dragRef.current) return;
-    const pt = getCanvasPoint(e);
-    const d = dragRef.current;
-    if (d.mode === 'move') {
-      const nx = Math.max(120, Math.min(W - 120, pt.x + d.dx));
-      const ny = Math.max(95, Math.min(H - 95, pt.y + d.dy));
-      setMirrors((prev) => prev.map((m) => (m.id === d.id ? { ...m, x: nx, y: ny } : m)));
-    } else {
-      const dy = pt.y - d.startY;
-      const nextAngle = Math.round(((d.startAngle + dy * 0.55) % 180 + 180) % 180);
-      setMirrors((prev) => prev.map((m) => (m.id === d.id ? { ...m, angle: nextAngle } : m)));
+    pendingDragPtRef.current = getCanvasPoint(e);
+    if (!dragRafRef.current) {
+      dragRafRef.current = window.requestAnimationFrame(flushMirrorDrag);
     }
   };
 
   const onPointerUp = () => {
+    if (dragRafRef.current) {
+      window.cancelAnimationFrame(dragRafRef.current);
+      flushMirrorDrag();
+    }
+    canvasRectRef.current = null;
     if (dragRef.current) {
       setMoves((mv) => mv + 1);
       playSound('chime');

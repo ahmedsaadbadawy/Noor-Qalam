@@ -162,7 +162,7 @@ const GemSvg: React.FC<{ type: GemType; special: SpecialType }> = React.memo(({ 
   }
 
   return (
-    <svg viewBox="0 0 64 64" className="w-full h-full drop-shadow-[0_3px_5px_rgba(0,0,0,0.45)]">
+    <svg viewBox="0 0 64 64" className="w-full h-full">
       {/* Fiery halo if bomb */}
       {special === 'bomb' && (
         <>
@@ -635,16 +635,11 @@ export const CaravanMatch: React.FC = () => {
   const [hammerLeft, setHammerLeft] = useState<number>(2);
   const [rowBeamLeft, setRowBeamLeft] = useState<number>(1);
   const [hintPair, setHintPair] = useState<string[]>([]);
-  const [dragVisual, setDragVisual] = useState<{
-    r: number;
-    c: number;
-    dx: number;
-    dy: number;
-    nr: number | null;
-    nc: number | null;
-    ndx: number;
-    ndy: number;
-  } | null>(null);
+  const tileRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const activeDragElsRef = useRef<{
+    primary: HTMLButtonElement | null;
+    neighbor: HTMLButtonElement | null;
+  }>({ primary: null, neighbor: null });
   const dragStateRef = useRef<{
     r: number;
     c: number;
@@ -1355,10 +1350,70 @@ export const CaravanMatch: React.FC = () => {
     }
   };
 
+  const clearDragStyles = useCallback(() => {
+    const els = activeDragElsRef.current;
+    for (const el of [els.primary, els.neighbor]) {
+      if (!el) continue;
+      el.style.transform = '';
+      el.style.zIndex = '';
+      el.style.transition = '';
+      el.style.willChange = '';
+      el.style.boxShadow = '';
+    }
+    els.primary = null;
+    els.neighbor = null;
+  }, []);
+
   const resetDrag = useCallback(() => {
     dragStateRef.current = null;
-    setDragVisual(null);
-  }, []);
+    clearDragStyles();
+  }, [clearDragStyles]);
+
+  const applyDragTransform = (
+    r: number,
+    c: number,
+    dx: number,
+    dy: number,
+    nr: number | null,
+    nc: number | null,
+    ndx: number,
+    ndy: number
+  ) => {
+    const primaryEl = tileRefs.current[`${r},${c}`] || null;
+    const neighborEl = nr !== null && nc !== null ? tileRefs.current[`${nr},${nc}`] || null : null;
+    const els = activeDragElsRef.current;
+
+    if (els.neighbor && els.neighbor !== neighborEl) {
+      els.neighbor.style.transform = '';
+      els.neighbor.style.zIndex = '';
+      els.neighbor.style.transition = '';
+      els.neighbor.style.willChange = '';
+    }
+    if (els.primary && els.primary !== primaryEl) {
+      els.primary.style.transform = '';
+      els.primary.style.zIndex = '';
+      els.primary.style.transition = '';
+      els.primary.style.willChange = '';
+      els.primary.style.boxShadow = '';
+    }
+
+    els.primary = primaryEl;
+    els.neighbor = neighborEl;
+
+    if (primaryEl) {
+      primaryEl.style.transition = 'none';
+      primaryEl.style.willChange = 'transform';
+      primaryEl.style.zIndex = '35';
+      primaryEl.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.1)`;
+      primaryEl.style.boxShadow = '0 10px 24px rgba(252,202,102,0.5)';
+    }
+    if (neighborEl) {
+      neighborEl.style.transition = 'none';
+      neighborEl.style.willChange = 'transform';
+      neighborEl.style.zIndex = '25';
+      neighborEl.style.transform = `translate3d(${ndx}px, ${ndy}px, 0)`;
+    }
+  };
 
   const handleTilePointerDown = (
     e: React.PointerEvent<HTMLButtonElement>,
@@ -1395,7 +1450,7 @@ export const CaravanMatch: React.FC = () => {
     const rawDx = e.clientX - d.startX;
     const rawDy = e.clientY - d.startY;
     const dist = Math.hypot(rawDx, rawDy);
-    if (dist < 5) return;
+    if (dist < 4) return;
 
     d.moved = true;
     if (d.axis === 'none') {
@@ -1417,16 +1472,7 @@ export const CaravanMatch: React.FC = () => {
 
     if (!hasNeighbor) {
       // Rubber-band feedback when dragging toward the board edge
-      setDragVisual({
-        r: d.r,
-        c: d.c,
-        dx: dx * 0.25,
-        dy: dy * 0.25,
-        nr: null,
-        nc: null,
-        ndx: 0,
-        ndy: 0,
-      });
+      applyDragTransform(d.r, d.c, dx * 0.25, dy * 0.25, null, null, 0, 0);
       return;
     }
 
@@ -1446,16 +1492,7 @@ export const CaravanMatch: React.FC = () => {
       return;
     }
 
-    setDragVisual({
-      r: d.r,
-      c: d.c,
-      dx,
-      dy,
-      nr,
-      nc,
-      ndx: -dx * 0.45,
-      ndy: -dy * 0.45,
-    });
+    applyDragTransform(d.r, d.c, dx, dy, nr, nc, -dx * 0.45, -dy * 0.45);
   };
 
   const handleBoardPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -1810,7 +1847,7 @@ export const CaravanMatch: React.FC = () => {
           <span className="absolute -bottom-1.5 -right-1.5 w-3.5 h-3.5 rotate-45 rounded-[2px] bg-gradient-to-br from-[#fffbeb] to-[#d97706] border border-[#78350f] shadow-md z-20 pointer-events-none" />
 
           <div
-            className={`w-full aspect-square p-2 sm:p-3 rounded-[23px] bg-gradient-to-br from-[#120b26] via-[#0d081d] to-[#1a0f2e] border border-[#fde047]/30 backdrop-blur-sm touch-none relative overflow-hidden ${
+            className={`w-full aspect-square p-2 sm:p-3 rounded-[23px] bg-gradient-to-br from-[#120b26] via-[#0d081d] to-[#1a0f2e] border border-[#fde047]/30 touch-none relative overflow-hidden ${
               activeTool === 'hammer'
                 ? 'ring-2 ring-amber-300/70'
                 : activeTool === 'rowbeam'
@@ -1840,40 +1877,23 @@ export const CaravanMatch: React.FC = () => {
                   const isSel = selected?.[0] === r && selected?.[1] === c;
                   const isBad = invalidPair.includes(key);
                   const isHint = hintPair.includes(key);
-                  const isDragging = dragVisual?.r === r && dragVisual?.c === c;
-                  const isDragNeighbor = dragVisual?.nr === r && dragVisual?.nc === c;
-                  const dragStyle: React.CSSProperties | undefined = isDragging
-                    ? {
-                        transform: `translate3d(${dragVisual.dx}px, ${dragVisual.dy}px, 0) scale(1.12)`,
-                        zIndex: 35,
-                        transition: 'none',
-                      }
-                    : isDragNeighbor
-                    ? {
-                        transform: `translate3d(${dragVisual.ndx}px, ${dragVisual.ndy}px, 0)`,
-                        zIndex: 25,
-                        transition: 'none',
-                      }
-                    : undefined;
                   const gm = GEM_META[cell.type];
                   const isChecker = (r + c) % 2 === 0;
                   return (
                     <button
                       key={cell.id}
+                      ref={(el) => {
+                        tileRefs.current[key] = el;
+                      }}
                       onClick={() => handleCellClick(r, c)}
                       onPointerDown={(e) => handleTilePointerDown(e, r, c)}
-                      style={dragStyle}
                       aria-label={isAr ? gm.nameAr : gm.nameEn}
-                      className={`relative rounded-xl p-[3px] flex items-center justify-center touch-none select-none ${
-                        isDragging || isDragNeighbor ? '' : 'transition-all duration-150'
-                      } ${
-                        activeTool !== 'none' ? 'cursor-crosshair' : isDragging ? 'cursor-grabbing' : 'cursor-grab'
+                      className={`relative rounded-xl p-[3px] flex items-center justify-center touch-none select-none transition-[transform,opacity,background-color] duration-150 ${
+                        activeTool !== 'none' ? 'cursor-crosshair' : 'cursor-grab active:cursor-grabbing'
                       } ${
                         cell.isNew ? 'animate-cm-drop' : ''
                       } ${
-                        isDragging
-                          ? 'ring-2 ring-[#fcca66] bg-[#fcca66]/25 shadow-[0_10px_28px_rgba(252,202,102,0.55)]'
-                          : isBad
+                        isBad
                           ? 'animate-cm-invalid ring-2 ring-rose-400 bg-rose-500/25'
                           : isSel
                           ? 'scale-110 ring-2 ring-[#fcca66] bg-[#fcca66]/25 z-20 shadow-[0_0_20px_rgba(252,202,102,0.75)]'

@@ -1313,10 +1313,20 @@ export const SunshieldMirror: React.FC = () => {
     };
   }, [isCanvasVisible, addXp, isAr, isTouch, persistProgress, spawnBurst]);
 
+  const canvasRectRef = useRef<DOMRect | null>(null);
+
+  useEffect(() => {
+    const clearRect = () => {
+      canvasRectRef.current = null;
+    };
+    window.addEventListener('resize', clearRect);
+    return () => window.removeEventListener('resize', clearRect);
+  }, []);
+
   const screenToLogical = useCallback((clientX: number, clientY: number) => {
     const canvas = canvasRef.current;
     if (!canvas) return { x: LOGICAL_W / 2, y: LOGICAL_H / 2 };
-    const rect = canvas.getBoundingClientRect();
+    const rect = canvasRectRef.current || canvas.getBoundingClientRect();
     const vt = computeViewportTransform(rect.width, rect.height, LOGICAL_W, LOGICAL_H);
     const ys = openWorldRef.current ? 1 : vt.yStretch;
     const rawY = (clientY - rect.top - vt.oy) / vt.scale;
@@ -1334,12 +1344,15 @@ export const SunshieldMirror: React.FC = () => {
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (phase !== 'playing') return;
+    const canvas = canvasRef.current;
+    if (canvas) canvasRectRef.current = canvas.getBoundingClientRect();
     simRef.current.lastPointerType = e.pointerType === 'mouse' ? 'mouse' : 'touch';
     simRef.current.aimWorld = screenToLogical(e.clientX, e.clientY);
     simRef.current.focusHeld = true;
   };
 
   const handlePointerUp = () => {
+    canvasRectRef.current = null;
     simRef.current.focusHeld = false;
   };
 

@@ -901,10 +901,20 @@ export const ScrollGuardian: React.FC = () => {
     };
   }, [endGame, fireBolt, lang, phase, syncHud]);
 
+  const canvasRectRef = useRef<DOMRect | null>(null);
+
+  useEffect(() => {
+    const clearRect = () => {
+      canvasRectRef.current = null;
+    };
+    window.addEventListener('resize', clearRect);
+    return () => window.removeEventListener('resize', clearRect);
+  }, []);
+
   const updatePointerPos = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
+    const rect = canvasRectRef.current || canvas.getBoundingClientRect();
     const { scale, ox, oy } = viewTransformRef.current;
     const localX = clientX - rect.left;
     const localY = clientY - rect.top;
@@ -1122,14 +1132,18 @@ export const ScrollGuardian: React.FC = () => {
             height={LOGICAL_H}
             onPointerMove={(e) => updatePointerPos(e.clientX, e.clientY)}
             onPointerDown={(e) => {
+              const canvas = canvasRef.current;
+              if (canvas) canvasRectRef.current = canvas.getBoundingClientRect();
               updatePointerPos(e.clientX, e.clientY);
               pointerDownRef.current = true;
               fireBolt();
             }}
             onPointerUp={() => {
+              canvasRectRef.current = null;
               pointerDownRef.current = false;
             }}
             onPointerCancel={() => {
+              canvasRectRef.current = null;
               pointerDownRef.current = false;
             }}
             onPointerLeave={() => {

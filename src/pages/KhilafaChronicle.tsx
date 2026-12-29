@@ -89,7 +89,8 @@ export const KhilafaChronicle: React.FC = () => {
 
   // Swipe tracking
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
-  const [dragOffset, setDragOffset] = useState<number>(0);
+  const swipeTrackRef = useRef<HTMLDivElement | null>(null);
+  const lightboxTrackRef = useRef<HTMLDivElement | null>(null);
 
   const branchChapters = useMemo(
     () => KHILAFA_CHAPTERS.filter((c) => c.branchId === branchId),
@@ -243,10 +244,25 @@ export const KhilafaChronicle: React.FC = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [branchId, isAr, lightboxOpen, notesDrawerOpen, stepPanel, viewMode, workspaceTab]);
 
+  const applySwipeTransform = useCallback((offset: number, instant: boolean) => {
+    for (const el of [swipeTrackRef.current, lightboxTrackRef.current]) {
+      if (!el) continue;
+      if (instant) {
+        el.style.transition = 'none';
+        el.style.willChange = 'transform';
+        el.style.transform = `translate3d(${offset}px, 0, 0)`;
+      } else {
+        el.style.transition = 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1)';
+        el.style.transform = zoomed ? 'scale(1.45)' : '';
+        el.style.willChange = '';
+      }
+    }
+  }, [zoomed]);
+
   const handlePointerDown = (e: React.PointerEvent) => {
     if (zoomed) return;
     swipeStartRef.current = { x: e.clientX, y: e.clientY };
-    setDragOffset(0);
+    applySwipeTransform(0, true);
   };
 
   const handlePointerMove = (e: React.PointerEvent) => {
@@ -254,7 +270,7 @@ export const KhilafaChronicle: React.FC = () => {
     const dx = e.clientX - swipeStartRef.current.x;
     const dy = e.clientY - swipeStartRef.current.y;
     if (Math.abs(dx) > Math.abs(dy)) {
-      setDragOffset(Math.max(-95, Math.min(95, dx * 0.48)));
+      applySwipeTransform(Math.max(-95, Math.min(95, dx * 0.48)), true);
     }
   };
 
@@ -264,7 +280,7 @@ export const KhilafaChronicle: React.FC = () => {
     const dy = e.clientY - swipeStartRef.current.y;
     const dir = resolveSwipeDirection(dx, dy, isAr, 42);
     swipeStartRef.current = null;
-    setDragOffset(0);
+    applySwipeTransform(0, false);
     if (dir === 'next') stepPanel(1);
     if (dir === 'prev') stepPanel(-1);
   };
@@ -861,7 +877,7 @@ export const KhilafaChronicle: React.FC = () => {
                             onPointerUp={handlePointerEnd}
                             onPointerCancel={() => {
                               swipeStartRef.current = null;
-                              setDragOffset(0);
+                              applySwipeTransform(0, false);
                             }}
                             className={`relative bg-[#051812] overflow-hidden touch-pan-y select-none cursor-grab active:cursor-grabbing ${
                               captionMode === 'split'
@@ -870,9 +886,9 @@ export const KhilafaChronicle: React.FC = () => {
                             }`}
                           >
                             <div
+                              ref={swipeTrackRef}
                               style={{
-                                transform: dragOffset ? `translateX(${dragOffset}px)` : undefined,
-                                transition: dragOffset ? 'none' : 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1)',
+                                transition: 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1)',
                               }}
                               className="w-full h-full"
                             >
@@ -1513,18 +1529,19 @@ export const KhilafaChronicle: React.FC = () => {
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerEnd}
+              onPointerCancel={() => {
+                swipeStartRef.current = null;
+                applySwipeTransform(0, false);
+              }}
               className={`relative bg-black overflow-hidden touch-pan-y select-none ${
                 zoomed ? 'cursor-zoom-out' : 'cursor-grab'
               } aspect-[16/10] w-full max-h-[60vh]`}
             >
               <div
+                ref={lightboxTrackRef}
                 style={{
-                  transform: zoomed
-                    ? 'scale(1.45)'
-                    : dragOffset
-                      ? `translateX(${dragOffset}px)`
-                      : undefined,
-                  transition: dragOffset ? 'none' : 'transform 220ms ease-out',
+                  transform: zoomed ? 'scale(1.45)' : undefined,
+                  transition: 'transform 220ms ease-out',
                 }}
                 className="w-full h-full"
               >
