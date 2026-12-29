@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useApp } from '../context/AppContext';
-import { useCompactLandscape, usePhoneLandscape } from '../utils/deviceGameHelpers';
+import { useCompactLandscape, useGameFullscreen, usePhoneLandscape } from '../utils/deviceGameHelpers';
+import { FullscreenButton } from '../components/FullscreenButton';
 import { Icon } from '../components/Icon';
 import { VirtualJoystick } from '../components/VirtualJoystick';
 import { MobileMenuDropdown } from '../components/MobileMenuDropdown';
@@ -78,6 +79,7 @@ export const ScrollGuardian: React.FC = () => {
   const { lang, toggleLang, soundEnabled, toggleSound, navigate, addXp } = useApp();
   const isCompactLandscape = useCompactLandscape();
   const isPhoneLandscape = usePhoneLandscape();
+  const { fsRef, isFullscreen, toggleFullscreen } = useGameFullscreen<HTMLDivElement>();
   const isAr = lang === 'ar';
   const langRef = useRef(lang);
   langRef.current = lang;
@@ -917,7 +919,7 @@ export const ScrollGuardian: React.FC = () => {
   }, []);
 
   return (
-    <div dir={isAr ? 'rtl' : 'ltr'} className="action-game-shell min-h-screen bg-light-surface text-light-on-surface flex flex-col">
+    <div ref={fsRef} dir={isAr ? 'rtl' : 'ltr'} className="action-game-shell min-h-screen bg-light-surface text-light-on-surface flex flex-col">
       {/* Top Action Game Header */}
       <header className="action-game-header sticky top-0 z-40 bg-light-surface-container-lowest border-b border-light-outline-variant px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4 shrink-0">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -971,6 +973,14 @@ export const ScrollGuardian: React.FC = () => {
           >
             <Icon name={soundEnabled ? 'volume_up' : 'volume_off'} size={16} />
           </button>
+
+          <FullscreenButton
+            isFullscreen={isFullscreen}
+            onClick={toggleFullscreen}
+            isAr={isAr}
+            size={17}
+            className="w-9 h-9 rounded-lg bg-light-surface-container-low border-light-outline-variant text-light-primary hover:border-accent"
+          />
 
           <button
             onClick={() => {

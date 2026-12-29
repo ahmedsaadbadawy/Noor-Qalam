@@ -87,6 +87,160 @@ export function useCompactLandscape(): boolean {
   return matches;
 }
 
+type FullscreenDocument = Document & {
+  webkitFullscreenElement?: Element | null;
+  webkitExitFullscreen?: () => Promise<void> | void;
+};
+
+type FullscreenElement = HTMLElement & {
+  webkitRequestFullscreen?: () => Promise<void> | void;
+};
+
+function getNativeFullscreenElement(): Element | null {
+  if (typeof document === 'undefined') return null;
+  const doc = document as FullscreenDocument;
+  return doc.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
+}
+
+/**
+ * Universal fullscreen hook for action games (desktop, tablet, mobile, portrait & landscape).
+ * Uses native Fullscreen API when supported and permitted, falling back cleanly to a
+ * fixed 100vw x 100dvh viewport-locked mode on iOS Safari / restricted iframes.
+ */
+export function useGameFullscreen<T extends HTMLElement = HTMLDivElement>() {
+  const fsRef = { current: null as T | null };
+  // Use a stable ref object via state initializer so callers can attach ref={fsRef}
+  const [refObj] = useState<{ current: T | null }>(() => fsRef);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isCssFullscreen, setIsCssFullscreen] = useState(false);
+
+  const exitFullscreen = () => {
+    setIsCssFullscreen(false);
+    setIsFullscreen(false);
+    const nativeEl = getNativeFullscreenElement();
+    if (nativeEl) {
+      const doc = document as FullscreenDocument;
+      try {
+        const res = doc.exitFullscreen?.() ?? doc.webkitExitFullscreen?.();
+        if (res && typeof (res as Promise<void>).catch === 'function') {
+          (res as Promise<void>).catch(() => {});
+        }
+      } catch {
+        // Ignore exit errors
+      }
+    }
+    requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+  };
+
+  const toggleFullscreen = () => {
+    if (isFullscreen) {
+      exitFullscreen();
+      return;
+    }
+
+    const el = refObj.current as FullscreenElement | null;
+    if (!el) return;
+
+    const enterFallback = () => {
+      setIsCssFullscreen(true);
+      setIsFullscreen(true);
+      requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+    };
+
+    const requestFn = el.requestFullscreen ?? el.webkitRequestFullscreen;
+    if (typeof requestFn === 'function') {
+      try {
+        const res = requestFn.call(el);
+        if (res && typeof (res as Promise<void>).then === 'function') {
+          (res as Promise<void>)
+            .then(() => {
+              setIsCssFullscreen(false);
+              setIsFullscreen(true);
+              requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+            })
+            .catch(() => enterFallback());
+        } else {
+          // Some older WebKit browsers don't return a promise
+          setTimeout(() => {
+            if (getNativeFullscreenElement()) {
+              setIsCssFullscreen(false);
+              setIsFullscreen(true);
+            } else {
+              enterFallback();
+            }
+            window.dispatchEvent(new Event('resize'));
+          }, 80);
+        }
+      } catch {
+        enterFallback();
+      }
+    } else {
+      enterFallback();
+    }
+  };
+
+  useEffect(() => {
+    const onNativeChange = () => {
+      const active = Boolean(getNativeFullscreenElement());
+      if (active) {
+        setIsCssFullscreen(false);
+        setIsFullscreen(true);
+      } else {
+        setIsFullscreen((prev) => (isCssFullscreen ? prev : false));
+      }
+      requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isCssFullscreen) {
+        setIsCssFullscreen(false);
+        setIsFullscreen(false);
+        requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+      }
+    };
+    document.addEventListener('fullscreenchange', onNativeChange);
+    document.addEventListener('webkitfullscreenchange', onNativeChange);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('fullscreenchange', onNativeChange);
+      document.removeEventListener('webkitfullscreenchange', onNativeChange);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isCssFullscreen]);
+
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const prevOverflow = document.body.style.overflow;
+    const prevOverscroll = document.body.style.overscrollBehavior;
+    document.body.style.overflow = 'hidden';
+    document.body.style.overscrollBehavior = 'none';
+    const el = refObj.current;
+    el?.classList.add('game-fullscreen-active');
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.body.style.overscrollBehavior = prevOverscroll;
+      el?.classList.remove('game-fullscreen-active');
+    };
+  }, [isFullscreen, refObj]);
+
+  useEffect(() => {
+    return () => {
+      if (getNativeFullscreenElement()) {
+        const doc = document as FullscreenDocument;
+        try {
+          const res = doc.exitFullscreen?.() ?? doc.webkitExitFullscreen?.();
+          if (res && typeof (res as Promise<void>).catch === 'function') {
+            (res as Promise<void>).catch(() => {});
+          }
+        } catch {
+          // Ignore unmount exit errors
+        }
+      }
+    };
+  }, []);
+
+  return { fsRef: refObj, isFullscreen, isCssFullscreen, toggleFullscreen, exitFullscreen };
+}
+
 export function getCanvas2D(canvas: HTMLCanvasElement): CanvasRenderingContext2D | null {
   return canvas.getContext('2d');
 }

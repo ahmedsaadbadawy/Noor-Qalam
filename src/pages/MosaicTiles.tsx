@@ -799,11 +799,13 @@ export const MosaicTiles: React.FC = () => {
           )}
         </div>
 
-        <p className="text-center text-xs sm:text-sm text-white/70 max-w-md">
-          {lang === 'ar'
-            ? 'اضغط على أي بلاطة خزفية لتدويرها وتوصيل نور النافورة الذهبية إلى جميع أنحاء الفناء.'
-            : 'Tap any ceramic tile to rotate it and carry the golden fountain glow to every tile in the courtyard.'}
-        </p>
+        {levelIdx === 0 && (
+          <p className="text-center text-xs sm:text-sm text-white/70 max-w-md">
+            {lang === 'ar'
+              ? 'اضغط على أي بلاطة خزفية لتدويرها وتوصيل نور النافورة الذهبية إلى جميع أنحاء الفناء.'
+              : 'Tap any ceramic tile to rotate it and carry the golden fountain glow to every tile in the courtyard.'}
+          </p>
+        )}
 
         {/* Win banner */}
         {won && (

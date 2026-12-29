@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { useCompactLandscape, usePhoneLandscape } from '../utils/deviceGameHelpers';
+import { useCompactLandscape, useGameFullscreen, usePhoneLandscape } from '../utils/deviceGameHelpers';
+import { FullscreenButton } from '../components/FullscreenButton';
 import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
 import { useIslamicFactPopup } from '../components/IslamicFactPopup';
@@ -287,6 +288,7 @@ export const PearlDiver: React.FC = () => {
   const { lang, toggleLang, soundEnabled, toggleSound, navigate, addXp } = useApp();
   const isCompactLandscape = useCompactLandscape();
   const isPhoneLandscape = usePhoneLandscape();
+  const { fsRef, isFullscreen, toggleFullscreen } = useGameFullscreen<HTMLDivElement>();
   const { triggerFact, factModal } = useIslamicFactPopup(lang);
   const triggerFactRef = useRef(triggerFact);
   triggerFactRef.current = triggerFact;
@@ -816,7 +818,7 @@ export const PearlDiver: React.FC = () => {
   const clearedCount = Object.keys(progress.stars).length;
 
   return (
-    <div className="action-game-shell min-h-screen bg-[#061826] text-white flex flex-col" dir={isAr ? 'rtl' : 'ltr'}>
+    <div ref={fsRef} className="action-game-shell min-h-screen bg-[#061826] text-white flex flex-col" dir={isAr ? 'rtl' : 'ltr'}>
       <header className="action-game-header relative z-30 border-b border-[#5eead4]/25 bg-[#04111d]/90 backdrop-blur-md shrink-0">
         <div className={`max-w-6xl mx-auto px-3 sm:px-4 ${isPhoneLandscape ? 'py-1' : 'py-2 sm:py-2.5'} flex items-center justify-between gap-2`}>
           <div className="flex items-center gap-2 min-w-0">
@@ -867,11 +869,19 @@ export const PearlDiver: React.FC = () => {
             </button>
           </div>
 
-          <MobileMenuDropdown
-            ariaLabel={isAr ? 'قائمة الخيارات' : 'Options Menu'}
-            buttonClassName="bg-white/10 hover:bg-white/20 border-[#5eead4]/35 text-[#5eead4]"
-            panelClassName="bg-[#071f30]/95 border-[#5eead4]/45 text-white"
-          >
+          <div className="flex items-center gap-1.5 shrink-0">
+            <FullscreenButton
+              isFullscreen={isFullscreen}
+              onClick={toggleFullscreen}
+              isAr={isAr}
+              size={17}
+              className="w-9 h-9 bg-white/10 hover:bg-white/20 border-[#5eead4]/35 text-[#5eead4]"
+            />
+            <MobileMenuDropdown
+              ariaLabel={isAr ? 'قائمة الخيارات' : 'Options Menu'}
+              buttonClassName="bg-white/10 hover:bg-white/20 border-[#5eead4]/35 text-[#5eead4]"
+              panelClassName="bg-[#071f30]/95 border-[#5eead4]/45 text-white"
+            >
             {(close) => (
               <div className="space-y-2">
                 {progress.openWorldUnlocked && (
@@ -914,6 +924,7 @@ export const PearlDiver: React.FC = () => {
               </div>
             )}
           </MobileMenuDropdown>
+          </div>
         </div>
       </header>
 
@@ -1038,9 +1049,11 @@ export const PearlDiver: React.FC = () => {
               <Icon name="arrow_forward" size={20} />
             </button>
           </div>
-          <p className="text-xs text-white/60">
-            {isAr ? 'الأسهم / WASD للغوص الحر · Space نبضة سونار لإبعاد الألغام' : 'Arrows / WASD Free Swim · Space Sonar Pulse to Repel Mines'}
-          </p>
+          {levelIdx === 0 && !isOpenWorld && (
+            <p className="text-xs text-white/60">
+              {isAr ? 'الأسهم / WASD للغوص الحر · Space نبضة سونار لإبعاد الألغام' : 'Arrows / WASD Free Swim · Space Sonar Pulse to Repel Mines'}
+            </p>
+          )}
           <button
             onPointerDown={() => { inputRef.current.sonar = true; }}
             className="px-5 h-12 rounded-xl bg-[#5eead4]/20 border border-[#5eead4]/55 text-[#5eead4] text-xs font-extrabold cursor-pointer"

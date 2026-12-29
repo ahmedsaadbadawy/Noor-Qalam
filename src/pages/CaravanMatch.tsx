@@ -635,7 +635,29 @@ export const CaravanMatch: React.FC = () => {
   const [hammerLeft, setHammerLeft] = useState<number>(2);
   const [rowBeamLeft, setRowBeamLeft] = useState<number>(1);
   const [hintPair, setHintPair] = useState<string[]>([]);
-  const dragStartRef = useRef<[number, number] | null>(null);
+  const [dragVisual, setDragVisual] = useState<{
+    r: number;
+    c: number;
+    dx: number;
+    dy: number;
+    nr: number | null;
+    nc: number | null;
+    ndx: number;
+    ndy: number;
+  } | null>(null);
+  const dragStateRef = useRef<{
+    r: number;
+    c: number;
+    pointerId: number;
+    startX: number;
+    startY: number;
+    cellSize: number;
+    axis: 'none' | 'x' | 'y';
+    moved: boolean;
+    swapped: boolean;
+  } | null>(null);
+  const suppressClickRef = useRef<boolean>(false);
+  const boardGridRef = useRef<HTMLDivElement | null>(null);
   const bannerTimerRef = useRef<number>(0);
   const hintTimerRef = useRef<number>(0);
 
@@ -1310,6 +1332,11 @@ export const CaravanMatch: React.FC = () => {
       return;
     }
 
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      return;
+    }
+
     if (!selected) {
       playSound('click');
       setSelected([r, c]);
@@ -1328,30 +1355,133 @@ export const CaravanMatch: React.FC = () => {
     }
   };
 
-  const handlePointerDown = (r: number, c: number) => {
-    if (activeTool !== 'none') return;
-    dragStartRef.current = [r, c];
-  };
+  const resetDrag = useCallback(() => {
+    dragStateRef.current = null;
+    setDragVisual(null);
+  }, []);
 
-  const handlePointerEnter = (r: number, c: number) => {
-    if (activeTool !== 'none' || !dragStartRef.current || busy || status !== 'playing') return;
-    const [sr, sc] = dragStartRef.current;
-    if (Math.abs(sr - r) + Math.abs(sc - c) === 1) {
-      dragStartRef.current = null;
-      trySwap(sr, sc, r, c);
+  const handleTilePointerDown = (
+    e: React.PointerEvent<HTMLButtonElement>,
+    r: number,
+    c: number
+  ) => {
+    if (activeTool !== 'none' || busy || status !== 'playing') return;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    suppressClickRef.current = false;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const cellSize = Math.max(28, Math.min(rect.width, rect.height));
+    dragStateRef.current = {
+      r,
+      c,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      cellSize,
+      axis: 'none',
+      moved: false,
+      swapped: false,
+    };
+    try {
+      boardGridRef.current?.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore if capture unsupported
     }
   };
 
+  const handleBoardPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = dragStateRef.current;
+    if (!d || d.pointerId !== e.pointerId || d.swapped || busy || status !== 'playing') return;
+
+    const rawDx = e.clientX - d.startX;
+    const rawDy = e.clientY - d.startY;
+    const dist = Math.hypot(rawDx, rawDy);
+    if (dist < 5) return;
+
+    d.moved = true;
+    if (d.axis === 'none') {
+      d.axis = Math.abs(rawDx) >= Math.abs(rawDy) ? 'x' : 'y';
+    }
+
+    const maxShift = d.cellSize * 0.72;
+    const dx = d.axis === 'x' ? Math.max(-maxShift, Math.min(maxShift, rawDx)) : 0;
+    const dy = d.axis === 'y' ? Math.max(-maxShift, Math.min(maxShift, rawDy)) : 0;
+
+    let dr = 0;
+    let dc = 0;
+    if (d.axis === 'x') dc = dx > 0 ? 1 : -1;
+    else dr = dy > 0 ? 1 : -1;
+
+    const nr = d.r + dr;
+    const nc = d.c + dc;
+    const hasNeighbor = nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE;
+
+    if (!hasNeighbor) {
+      // Rubber-band feedback when dragging toward the board edge
+      setDragVisual({
+        r: d.r,
+        c: d.c,
+        dx: dx * 0.25,
+        dy: dy * 0.25,
+        nr: null,
+        nc: null,
+        ndx: 0,
+        ndy: 0,
+      });
+      return;
+    }
+
+    const swapThreshold = Math.max(18, d.cellSize * 0.34);
+    const displacement = Math.abs(d.axis === 'x' ? rawDx : rawDy);
+    if (displacement >= swapThreshold) {
+      d.swapped = true;
+      suppressClickRef.current = true;
+      try {
+        boardGridRef.current?.releasePointerCapture(e.pointerId);
+      } catch {
+        // ignore
+      }
+      resetDrag();
+      setSelected(null);
+      trySwap(d.r, d.c, nr, nc);
+      return;
+    }
+
+    setDragVisual({
+      r: d.r,
+      c: d.c,
+      dx,
+      dy,
+      nr,
+      nc,
+      ndx: -dx * 0.45,
+      ndy: -dy * 0.45,
+    });
+  };
+
+  const handleBoardPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = dragStateRef.current;
+    if (!d || d.pointerId !== e.pointerId) return;
+    if (d.moved || d.swapped) {
+      suppressClickRef.current = true;
+    }
+    try {
+      boardGridRef.current?.releasePointerCapture(e.pointerId);
+    } catch {
+      // ignore
+    }
+    resetDrag();
+  };
+
   useEffect(() => {
-    const clearDrag = () => {
-      dragStartRef.current = null;
-    };
+    const clearDrag = () => resetDrag();
     window.addEventListener('pointerup', clearDrag);
+    window.addEventListener('pointercancel', clearDrag);
     return () => {
       window.removeEventListener('pointerup', clearDrag);
+      window.removeEventListener('pointercancel', clearDrag);
       window.clearTimeout(hintTimerRef.current);
     };
-  }, []);
+  }, [resetDrag]);
 
   const handleHint = () => {
     if (busy || status !== 'playing') return;
@@ -1697,28 +1827,53 @@ export const CaravanMatch: React.FC = () => {
               }}
             />
 
-            <div className="relative z-10 w-full h-full grid grid-cols-8 grid-rows-8 gap-1">
+            <div
+              ref={boardGridRef}
+              onPointerMove={handleBoardPointerMove}
+              onPointerUp={handleBoardPointerUp}
+              onPointerCancel={handleBoardPointerUp}
+              className="relative z-10 w-full h-full grid grid-cols-8 grid-rows-8 gap-1 touch-none select-none"
+            >
               {board.map((row, r) =>
                 row.map((cell, c) => {
                   const key = `${r},${c}`;
                   const isSel = selected?.[0] === r && selected?.[1] === c;
                   const isBad = invalidPair.includes(key);
                   const isHint = hintPair.includes(key);
+                  const isDragging = dragVisual?.r === r && dragVisual?.c === c;
+                  const isDragNeighbor = dragVisual?.nr === r && dragVisual?.nc === c;
+                  const dragStyle: React.CSSProperties | undefined = isDragging
+                    ? {
+                        transform: `translate3d(${dragVisual.dx}px, ${dragVisual.dy}px, 0) scale(1.12)`,
+                        zIndex: 35,
+                        transition: 'none',
+                      }
+                    : isDragNeighbor
+                    ? {
+                        transform: `translate3d(${dragVisual.ndx}px, ${dragVisual.ndy}px, 0)`,
+                        zIndex: 25,
+                        transition: 'none',
+                      }
+                    : undefined;
                   const gm = GEM_META[cell.type];
                   const isChecker = (r + c) % 2 === 0;
                   return (
                     <button
                       key={cell.id}
                       onClick={() => handleCellClick(r, c)}
-                      onPointerDown={() => handlePointerDown(r, c)}
-                      onPointerEnter={() => handlePointerEnter(r, c)}
+                      onPointerDown={(e) => handleTilePointerDown(e, r, c)}
+                      style={dragStyle}
                       aria-label={isAr ? gm.nameAr : gm.nameEn}
-                      className={`relative rounded-xl p-[3px] flex items-center justify-center transition-all duration-150 select-none ${
-                        activeTool !== 'none' ? 'cursor-crosshair' : 'cursor-pointer'
+                      className={`relative rounded-xl p-[3px] flex items-center justify-center touch-none select-none ${
+                        isDragging || isDragNeighbor ? '' : 'transition-all duration-150'
+                      } ${
+                        activeTool !== 'none' ? 'cursor-crosshair' : isDragging ? 'cursor-grabbing' : 'cursor-grab'
                       } ${
                         cell.isNew ? 'animate-cm-drop' : ''
                       } ${
-                        isBad
+                        isDragging
+                          ? 'ring-2 ring-[#fcca66] bg-[#fcca66]/25 shadow-[0_10px_28px_rgba(252,202,102,0.55)]'
+                          : isBad
                           ? 'animate-cm-invalid ring-2 ring-rose-400 bg-rose-500/25'
                           : isSel
                           ? 'scale-110 ring-2 ring-[#fcca66] bg-[#fcca66]/25 z-20 shadow-[0_0_20px_rgba(252,202,102,0.75)]'

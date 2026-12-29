@@ -75,19 +75,19 @@ export const OG_INITIAL_MORALE = 80;
 
 export const OG_IMAGES = {
   card: '/src/assets/images/oasis_guardians_card_1798395813626.jpg',
-  battleLegion: '/src/assets/images/og_battle_legion_1798395812985.jpg',
-  battleArchers: '/src/assets/images/og_battle_archers_1798395814562.jpg',
-  battleRaiders: '/src/assets/images/og_battle_raiders_1798395815027.jpg',
-  battleMonster: '/src/assets/images/og_battle_monster_1798395815257.jpg',
-  trapAmbush: '/src/assets/images/og_trap_ambush_1798395816193.jpg',
-  encCharity: '/src/assets/images/og_enc_charity_1798395832822.jpg',
-  encStranger: '/src/assets/images/og_enc_stranger_1798395833030.jpg',
-  encAlliance: '/src/assets/images/og_enc_alliance_1798395833730.jpg',
-  encAmanah: '/src/assets/images/og_enc_amanah_1798395833551.jpg',
-  encForgiveness: '/src/assets/images/og_enc_forgiveness_1798395853711.jpg',
-  encMercy: '/src/assets/images/og_enc_mercy_1798395853969.jpg',
-  encShura: '/src/assets/images/og_enc_shura_1798395854187.jpg',
-  encWaqf: '/src/assets/images/og_enc_waqf_1798395854676.jpg',
+  battleLegion: '/optimized/og_battle_legion_1798395812985.webp',
+  battleArchers: '/optimized/og_battle_archers_1798395814562.webp',
+  battleRaiders: '/optimized/og_battle_raiders_1798395815027.webp',
+  battleMonster: '/optimized/og_battle_monster_1798395815257.webp',
+  trapAmbush: '/optimized/og_trap_ambush_1798395816193.webp',
+  encCharity: '/optimized/og_enc_charity_1798395832822.webp',
+  encStranger: '/optimized/og_enc_stranger_1798395833030.webp',
+  encAlliance: '/optimized/og_enc_alliance_1798395833730.webp',
+  encAmanah: '/optimized/og_enc_amanah_1798395833551.webp',
+  encForgiveness: '/optimized/og_enc_forgiveness_1798395853711.webp',
+  encMercy: '/optimized/og_enc_mercy_1798395853969.webp',
+  encShura: '/optimized/og_enc_shura_1798395854187.webp',
+  encWaqf: '/optimized/og_enc_waqf_1798395854676.webp',
 } as const;
 
 export const OG_MAPS: OGMapConfig[] = [

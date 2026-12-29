@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { usePhoneLandscape } from '../utils/deviceGameHelpers';
+import { useGameFullscreen, usePhoneLandscape } from '../utils/deviceGameHelpers';
+import { FullscreenButton } from '../components/FullscreenButton';
 import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
 import { useIslamicFactPopup } from '../components/IslamicFactPopup';
@@ -564,6 +565,7 @@ function drawSandSled(
 export const SandSkimmer: React.FC = () => {
   const { lang, toggleLang, soundEnabled, toggleSound, navigate, addXp } = useApp();
   const isPhoneLandscape = usePhoneLandscape();
+  const { fsRef, isFullscreen, toggleFullscreen } = useGameFullscreen<HTMLDivElement>();
   const { triggerFact, factModal } = useIslamicFactPopup(lang);
   const triggerFactRef = useRef(triggerFact);
   triggerFactRef.current = triggerFact;
@@ -1235,7 +1237,7 @@ export const SandSkimmer: React.FC = () => {
   const clearedCount = Object.keys(progress.stars).length;
 
   return (
-    <div className="action-game-shell min-h-screen bg-[#0b1929] text-white flex flex-col" dir={isAr ? 'rtl' : 'ltr'}>
+    <div ref={fsRef} className="action-game-shell min-h-screen bg-[#0b1929] text-white flex flex-col" dir={isAr ? 'rtl' : 'ltr'}>
       <header className="action-game-header relative z-30 border-b border-[#fcca66]/20 bg-[#081320]/90 backdrop-blur-md shrink-0">
         <div className={`max-w-6xl mx-auto px-3 sm:px-4 ${isPhoneLandscape ? 'py-1' : 'py-2 sm:py-2.5'} flex items-center justify-between gap-2`}>
           <div className="flex items-center gap-2 min-w-0">
@@ -1286,11 +1288,19 @@ export const SandSkimmer: React.FC = () => {
             </button>
           </div>
 
-          <MobileMenuDropdown
-            ariaLabel={isAr ? 'قائمة الخيارات' : 'Options Menu'}
-            buttonClassName="bg-white/10 hover:bg-white/20 border-[#fcca66]/35 text-[#fcca66]"
-            panelClassName="bg-[#0e2236]/95 border-[#fcca66]/45 text-white"
-          >
+          <div className="flex items-center gap-1.5 shrink-0">
+            <FullscreenButton
+              isFullscreen={isFullscreen}
+              onClick={toggleFullscreen}
+              isAr={isAr}
+              size={17}
+              className="w-9 h-9 bg-white/10 hover:bg-white/20 border-[#fcca66]/35 text-[#fcca66]"
+            />
+            <MobileMenuDropdown
+              ariaLabel={isAr ? 'قائمة الخيارات' : 'Options Menu'}
+              buttonClassName="bg-white/10 hover:bg-white/20 border-[#fcca66]/35 text-[#fcca66]"
+              panelClassName="bg-[#0e2236]/95 border-[#fcca66]/45 text-white"
+            >
             {(close) => (
               <div className="space-y-2">
                 {progress.openWorldUnlocked && (
@@ -1333,6 +1343,7 @@ export const SandSkimmer: React.FC = () => {
               </div>
             )}
           </MobileMenuDropdown>
+          </div>
         </div>
       </header>
 
@@ -1444,23 +1455,25 @@ export const SandSkimmer: React.FC = () => {
               <Icon name="arrow_forward" size={22} />
             </button>
           </div>
-          <p className={isPhoneLandscape ? 'hidden' : 'hidden md:block text-xs text-white/60'} dir={isAr ? 'rtl' : 'ltr'}>
-            {isAr ? '← / → للحركة · Space قفز مزدوج · Shift اندفاع وتحطيم الصناديق' : '← / → Move · Space Double Jump · Shift Whirl-Dash & Smash'}
-          </p>
+          {levelIdx === 0 && !isOpenWorld && (
+            <p className={isPhoneLandscape ? 'hidden' : 'hidden md:block text-xs text-white/60'} dir={isAr ? 'rtl' : 'ltr'}>
+              {isAr ? '← / → للحركة · Space قفز مزدوج · Shift اندفاع وتحطيم الصناديق' : '← / → Move · Space Double Jump · Shift Whirl-Dash & Smash'}
+            </p>
+          )}
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <button
-              onPointerDown={() => { inputRef.current.jump = true; }}
-              className="px-4 sm:px-5 h-12 rounded-2xl bg-[#fcca66]/20 border border-[#fcca66]/55 text-[#fde047] text-xs sm:text-sm font-extrabold flex items-center gap-1 cursor-pointer touch-none select-none"
-            >
-              <Icon name="arrow_upward" size={17} />
-              <span>{isAr ? 'قفز' : 'Jump'}</span>
-            </button>
             <button
               onPointerDown={() => { inputRef.current.dash = true; }}
               className="px-4 sm:px-5 h-12 rounded-2xl bg-[#2dd4bf]/20 border border-[#2dd4bf]/50 text-[#5eead4] text-xs sm:text-sm font-extrabold flex items-center gap-1 cursor-pointer touch-none select-none"
             >
               <Icon name="bolt" size={17} />
               <span>{isAr ? 'اندفاع' : 'Dash'}</span>
+            </button>
+            <button
+              onPointerDown={() => { inputRef.current.jump = true; }}
+              className="px-4 sm:px-5 h-12 rounded-2xl bg-[#fcca66]/20 border border-[#fcca66]/55 text-[#fde047] text-xs sm:text-sm font-extrabold flex items-center gap-1 cursor-pointer touch-none select-none"
+            >
+              <Icon name="arrow_upward" size={17} />
+              <span>{isAr ? 'قفز' : 'Jump'}</span>
             </button>
           </div>
         </div>

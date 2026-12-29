@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { usePhoneLandscape } from '../utils/deviceGameHelpers';
+import { useGameFullscreen, usePhoneLandscape } from '../utils/deviceGameHelpers';
+import { FullscreenButton } from '../components/FullscreenButton';
 import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
 import { useIslamicFactPopup } from '../components/IslamicFactPopup';
@@ -725,6 +726,7 @@ function loadProgress(): QuestProgress {
 export const LanternQuest: React.FC = () => {
   const { lang, toggleLang, soundEnabled, toggleSound, navigate, addXp } = useApp();
   const isPhoneLandscape = usePhoneLandscape();
+  const { fsRef, isFullscreen, toggleFullscreen } = useGameFullscreen<HTMLDivElement>();
   const { triggerFact, factModal } = useIslamicFactPopup(lang);
   const triggerFactRef = useRef(triggerFact);
   triggerFactRef.current = triggerFact;
@@ -1751,6 +1753,7 @@ export const LanternQuest: React.FC = () => {
 
   return (
     <div
+      ref={fsRef}
       className="action-game-shell min-h-screen bg-gradient-to-br from-[#081d22] via-[#102d38] to-[#0a1628] text-[#f8f3e6] flex flex-col"
       dir={isAr ? 'rtl' : 'ltr'}
     >
@@ -1815,11 +1818,19 @@ export const LanternQuest: React.FC = () => {
             </button>
           </div>
 
-          <MobileMenuDropdown
-            ariaLabel={isAr ? 'قائمة الخيارات' : 'Options Menu'}
-            buttonClassName="bg-white/10 hover:bg-white/20 border-[#fcca66]/35 text-[#fcca66]"
-            panelClassName="bg-[#0d2830]/95 border-[#fcca66]/45 text-white"
-          >
+          <div className="flex items-center gap-1.5 shrink-0">
+            <FullscreenButton
+              isFullscreen={isFullscreen}
+              onClick={toggleFullscreen}
+              isAr={isAr}
+              size={17}
+              className="w-9 h-9 bg-white/10 hover:bg-white/20 border-[#fcca66]/35 text-[#fcca66]"
+            />
+            <MobileMenuDropdown
+              ariaLabel={isAr ? 'قائمة الخيارات' : 'Options Menu'}
+              buttonClassName="bg-white/10 hover:bg-white/20 border-[#fcca66]/35 text-[#fcca66]"
+              panelClassName="bg-[#0d2830]/95 border-[#fcca66]/45 text-white"
+            >
             {(close) => (
               <div className="space-y-2">
                 {(progress.openWorldUnlocked || isOpenWorld) && (
@@ -1872,6 +1883,7 @@ export const LanternQuest: React.FC = () => {
               </div>
             )}
           </MobileMenuDropdown>
+          </div>
         </div>
       </header>
 
@@ -1957,19 +1969,21 @@ export const LanternQuest: React.FC = () => {
             </button>
           </div>
 
-          <p className={isPhoneLandscape ? 'hidden' : 'hidden md:block text-xs text-white/65'} dir={isAr ? 'rtl' : 'ltr'}>
-            {isAr
-              ? 'الأسهم أو A/D للحركة · المسافة للقفز المزدوج · Shift للاندفاع الضوئي وسحق الأعداء!'
-              : 'Arrows / A-D to move · Space to double-jump · Shift to Light Dash & smash enemies!'}
-          </p>
+          {levelIdx === 0 && !isOpenWorld && (
+            <p className={isPhoneLandscape ? 'hidden' : 'hidden md:block text-xs text-white/65'} dir={isAr ? 'rtl' : 'ltr'}>
+              {isAr
+                ? 'الأسهم أو A/D للحركة · المسافة للقفز المزدوج · Shift للاندفاع الضوئي وسحق الأعداء!'
+                : 'Arrows / A-D to move · Space to double-jump · Shift to Light Dash & smash enemies!'}
+            </p>
+          )}
 
           <div className="flex items-center gap-1.5 sm:gap-2">
             <button
-              onPointerDown={() => { inputRef.current.jumpQueued = true; }}
-              className="px-3.5 sm:px-5 h-12 rounded-2xl bg-[#2dd4bf]/25 hover:bg-[#2dd4bf]/40 active:scale-95 border border-[#2dd4bf]/60 text-[#99f6e4] font-extrabold text-xs sm:text-sm flex items-center gap-1 sm:gap-1.5 cursor-pointer select-none touch-none"
+              onClick={() => (isOpenWorld ? startOpenWorld(false) : resetLevel(levelIdx))}
+              className={isPhoneLandscape ? 'hidden' : 'hidden md:flex w-12 h-12 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 items-center justify-center cursor-pointer'}
+              title="Restart"
             >
-              <Icon name="arrow_upward" size={17} />
-              <span>{isAr ? 'قفز' : 'Jump'}</span>
+              <Icon name="restart_alt" size={19} />
             </button>
             <button
               onPointerDown={() => { inputRef.current.dashQueued = true; }}
@@ -1983,11 +1997,11 @@ export const LanternQuest: React.FC = () => {
               <span>{isAr ? 'اندفاع' : 'Dash'}</span>
             </button>
             <button
-              onClick={() => (isOpenWorld ? startOpenWorld(false) : resetLevel(levelIdx))}
-              className={isPhoneLandscape ? 'hidden' : 'hidden md:flex w-12 h-12 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 items-center justify-center cursor-pointer'}
-              title="Restart"
+              onPointerDown={() => { inputRef.current.jumpQueued = true; }}
+              className="px-3.5 sm:px-5 h-12 rounded-2xl bg-[#2dd4bf]/25 hover:bg-[#2dd4bf]/40 active:scale-95 border border-[#2dd4bf]/60 text-[#99f6e4] font-extrabold text-xs sm:text-sm flex items-center gap-1 sm:gap-1.5 cursor-pointer select-none touch-none"
             >
-              <Icon name="restart_alt" size={19} />
+              <Icon name="arrow_upward" size={17} />
+              <span>{isAr ? 'قفز' : 'Jump'}</span>
             </button>
           </div>
         </div>

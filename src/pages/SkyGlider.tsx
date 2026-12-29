@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { useCompactLandscape, usePhoneLandscape } from '../utils/deviceGameHelpers';
+import { useCompactLandscape, useGameFullscreen, usePhoneLandscape } from '../utils/deviceGameHelpers';
+import { FullscreenButton } from '../components/FullscreenButton';
 import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
 import { useIslamicFactPopup } from '../components/IslamicFactPopup';
@@ -604,6 +605,7 @@ export const SkyGlider: React.FC = () => {
   const { lang, toggleLang, soundEnabled, toggleSound, navigate, addXp } = useApp();
   const isCompactLandscape = useCompactLandscape();
   const isPhoneLandscape = usePhoneLandscape();
+  const { fsRef, isFullscreen, toggleFullscreen } = useGameFullscreen<HTMLDivElement>();
   const isAr = lang === 'ar';
   const { triggerFact, factModal } = useIslamicFactPopup(lang);
 
@@ -1346,7 +1348,7 @@ export const SkyGlider: React.FC = () => {
   const isOW = mode === 'openworld';
 
   return (
-    <div className="action-game-shell min-h-screen bg-gradient-to-br from-[#081b2e] via-[#102c46] to-[#1e1b4b] text-[#f8f3e6] flex flex-col" dir={isAr ? 'rtl' : 'ltr'}>
+    <div ref={fsRef} className="action-game-shell min-h-screen bg-gradient-to-br from-[#081b2e] via-[#102c46] to-[#1e1b4b] text-[#f8f3e6] flex flex-col" dir={isAr ? 'rtl' : 'ltr'}>
       <header className="action-game-header relative z-30 border-b border-[#fde047]/25 bg-black/30 backdrop-blur-md shrink-0">
         <div className={`max-w-5xl mx-auto px-3 sm:px-4 ${isPhoneLandscape ? 'py-1' : 'py-2 sm:py-3'} flex items-center justify-between gap-2`}>
           <div className="flex items-center gap-2 min-w-0">
@@ -1395,11 +1397,19 @@ export const SkyGlider: React.FC = () => {
             </button>
           </div>
 
-          <MobileMenuDropdown
-            ariaLabel={isAr ? 'قائمة الخيارات' : 'Options Menu'}
-            buttonClassName="bg-white/10 hover:bg-white/20 border-[#fde047]/35 text-[#fde047]"
-            panelClassName="bg-[#0b233d]/95 border-[#fde047]/45 text-white"
-          >
+          <div className="flex items-center gap-1.5 shrink-0">
+            <FullscreenButton
+              isFullscreen={isFullscreen}
+              onClick={toggleFullscreen}
+              isAr={isAr}
+              size={17}
+              className="w-9 h-9 bg-white/10 hover:bg-white/20 border-[#fde047]/35 text-[#fde047]"
+            />
+            <MobileMenuDropdown
+              ariaLabel={isAr ? 'قائمة الخيارات' : 'Options Menu'}
+              buttonClassName="bg-white/10 hover:bg-white/20 border-[#fde047]/35 text-[#fde047]"
+              panelClassName="bg-[#0b233d]/95 border-[#fde047]/45 text-white"
+            >
             {(close) => (
               <div className="space-y-2">
                 {progress.openWorldUnlocked && (
@@ -1445,6 +1455,7 @@ export const SkyGlider: React.FC = () => {
               </div>
             )}
           </MobileMenuDropdown>
+          </div>
         </div>
       </header>
 
@@ -1517,9 +1528,11 @@ export const SkyGlider: React.FC = () => {
             <button onPointerDown={() => { inputRef.current.right = true; }} onPointerUp={() => { inputRef.current.right = false; }} onPointerLeave={() => { inputRef.current.right = false; }} onPointerCancel={() => { inputRef.current.right = false; }} className="w-12 h-11 rounded-xl bg-white/15 active:bg-[#fde047] active:text-[#1c1404] border border-white/20 flex items-center justify-center cursor-pointer touch-none"><Icon name="arrow_forward" size={20} /></button>
           </div>
 
-          <p className="text-xs text-white/65">
-            {isAr ? 'الأسهم أو WASD للتحليق · المسافة أو Shift لإطلاق نبضة النور!' : 'Arrows/WASD to glide · Space/Shift to fire Light Pulse!'}
-          </p>
+          {levelIdx === 0 && !isOW && (
+            <p className="text-xs text-white/65">
+              {isAr ? 'الأسهم أو WASD للتحليق · المسافة أو Shift لإطلاق نبضة النور!' : 'Arrows/WASD to glide · Space/Shift to fire Light Pulse!'}
+            </p>
+          )}
 
           <div className="flex items-center gap-2">
             <button onPointerDown={() => { inputRef.current.fireQueued = true; }} className="px-5 h-11 rounded-2xl bg-gradient-to-r from-[#fde047] to-[#f59e0b] text-[#1c1404] font-extrabold text-sm flex items-center gap-1.5 shadow-lg active:scale-95 cursor-pointer touch-none">

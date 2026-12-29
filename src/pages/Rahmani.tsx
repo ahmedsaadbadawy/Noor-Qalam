@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useApp } from '../context/AppContext';
-import { useCompactLandscape, usePhoneLandscape } from '../utils/deviceGameHelpers';
+import { useCompactLandscape, useGameFullscreen, usePhoneLandscape } from '../utils/deviceGameHelpers';
+import { FullscreenButton } from '../components/FullscreenButton';
 import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
 import { useIslamicFactPopup } from '../components/IslamicFactPopup';
@@ -475,6 +476,7 @@ export const Rahmani: React.FC = () => {
   } = useApp();
   const isCompactLandscape = useCompactLandscape();
   const isPhoneLandscape = usePhoneLandscape();
+  const { fsRef, isFullscreen, toggleFullscreen } = useGameFullscreen<HTMLDivElement>();
   const isAr = lang === 'ar';
   const { triggerFact, factModal } = useIslamicFactPopup(lang);
 
@@ -1213,7 +1215,7 @@ export const Rahmani: React.FC = () => {
   }, [tab, isAr, addXp, syncGold, applyVitals, updateRahmaniProgress, startOpenWorld]);
 
   return (
-    <div className={`${tab === 'voyage' ? 'action-game-shell' : ''} min-h-screen bg-[#0c2430] text-white flex flex-col`}>
+    <div ref={fsRef} className={`${tab === 'voyage' ? 'action-game-shell' : ''} min-h-screen bg-[#0c2430] text-white flex flex-col`}>
       <header className="action-game-header bg-[#0e2e3d] border-b border-accent/40 px-2.5 sm:px-6 h-12 sm:h-16 flex items-center justify-between gap-2 sm:gap-3 shrink-0">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button onClick={() => navigate('/')} className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold cursor-pointer shrink-0">
@@ -1258,7 +1260,14 @@ export const Rahmani: React.FC = () => {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <FullscreenButton
+            isFullscreen={isFullscreen}
+            onClick={toggleFullscreen}
+            isAr={isAr}
+            size={17}
+            className="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 border-white/15 text-accent"
+          />
           <button onClick={() => { toggleSound(); playSound('click'); }} className="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">
             <Icon name={soundEnabled ? 'volume_up' : 'volume_off'} size={16} />
           </button>

@@ -3,6 +3,7 @@ import { useApp } from '../context/AppContext';
 import { Icon } from '../components/Icon';
 import { VirtualJoystick } from '../components/VirtualJoystick';
 import { StageDrawerModal } from '../components/StageDrawerModal';
+import { FullscreenButton } from '../components/FullscreenButton';
 import { useIslamicFactPopup } from '../components/IslamicFactPopup';
 import type { JoystickOutput } from '../utils/mobileControls';
 import { CARD_OPTIMIZED_WIDTHS, optimizedWebpSrcSet } from '../utils/responsiveImages';
@@ -14,6 +15,7 @@ import {
   spreadLogicalY,
   unspreadLogicalY,
   useCompactLandscape,
+  useGameFullscreen,
   usePhoneLandscape,
   useTouchDevice,
 } from '../utils/deviceGameHelpers';
@@ -76,6 +78,7 @@ export const SunshieldMirror: React.FC = () => {
   const isTouch = useTouchDevice();
   const isCompactLandscape = useCompactLandscape();
   const isPhoneLandscape = usePhoneLandscape();
+  const { fsRef, isFullscreen, toggleFullscreen } = useGameFullscreen<HTMLDivElement>();
 
   const audioRef = useRef(createProceduralAudio());
   const isMutedRef = useRef(!soundEnabled);
@@ -285,7 +288,13 @@ export const SunshieldMirror: React.FC = () => {
       openWorldRef.current = false;
       stageIdxRef.current = safeIdx;
       setStageIdx(safeIdx);
-      setBanner(isAr ? `${def.titleAr} — ${def.subAr}` : `${def.titleEn} — ${def.subEn}`);
+      setBanner(
+        safeIdx === 0
+          ? isAr
+            ? `${def.titleAr} — ${def.subAr}`
+            : `${def.titleEn} — ${def.subEn}`
+          : '',
+      );
       setHud((prev) => ({
         ...prev,
         score: s.score,
@@ -1346,8 +1355,9 @@ export const SunshieldMirror: React.FC = () => {
 
   return (
     <div
+      ref={fsRef}
       dir={isAr ? 'rtl' : 'ltr'}
-      className={`${phase === 'title' ? 'min-h-screen overflow-x-hidden' : 'h-[100dvh] max-h-[100dvh] overflow-hidden'} bg-[#061618] text-[#f8fafc] flex flex-col select-none`}
+      className={`${phase === 'title' ? 'min-h-screen overflow-x-hidden' : 'action-game-shell h-[100dvh] max-h-[100dvh] overflow-hidden'} bg-[#061618] text-[#f8fafc] flex flex-col select-none`}
     >
       {/* TITLE SCREEN */}
       {phase === 'title' && (
@@ -1485,17 +1495,26 @@ export const SunshieldMirror: React.FC = () => {
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setPhase((p) => (p === 'paused' ? 'playing' : 'paused'))}
-              aria-label={isAr ? 'القائمة والإعدادات' : 'Game Menu'}
-              className={`shrink-0 ${isPhoneLandscape ? 'min-w-[40px] min-h-[40px]' : 'min-w-[48px] min-h-[48px]'} rounded-xl bg-[#0d2d30] hover:bg-[#14474d] border border-[#fbbf24]/45 text-[#fde047] flex items-center justify-center cursor-pointer shadow-sm`}
-            >
-              <Icon name={phase === 'paused' ? 'close' : 'menu'} size={22} />
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <FullscreenButton
+                isFullscreen={isFullscreen}
+                onClick={toggleFullscreen}
+                isAr={isAr}
+                size={isPhoneLandscape ? 18 : 20}
+                className={`${isPhoneLandscape ? 'min-w-[40px] min-h-[40px]' : 'min-w-[48px] min-h-[48px]'} bg-[#0d2d30] hover:bg-[#14474d] border-white/20 text-[#99f6e4] shadow-sm`}
+              />
+              <button
+                type="button"
+                onClick={() => setPhase((p) => (p === 'paused' ? 'playing' : 'paused'))}
+                aria-label={isAr ? 'القائمة والإعدادات' : 'Game Menu'}
+                className={`shrink-0 ${isPhoneLandscape ? 'min-w-[40px] min-h-[40px]' : 'min-w-[48px] min-h-[48px]'} rounded-xl bg-[#0d2d30] hover:bg-[#14474d] border border-[#fbbf24]/45 text-[#fde047] flex items-center justify-center cursor-pointer shadow-sm`}
+              >
+                <Icon name={phase === 'paused' ? 'close' : 'menu'} size={22} />
+              </button>
+            </div>
           </header>
 
-          {!isPhoneLandscape && (
+          {banner && !isPhoneLandscape && (
             <div className="w-full max-w-6xl mx-auto px-3 pb-1 text-xs text-[#99f6e4] truncate shrink-0">
               {banner}
             </div>

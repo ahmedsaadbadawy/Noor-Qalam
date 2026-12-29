@@ -76,6 +76,7 @@ import {
   ChevronRight,
   Move,
   Maximize2,
+  Minimize2,
   Grid,
   SlidersHorizontal,
   Info,
@@ -177,6 +178,8 @@ export type IconName =
   | 'chevron_right'
   | 'move'
   | 'maximize'
+  | 'fullscreen'
+  | 'fullscreen_exit'
   | 'grid'
   | 'sliders'
   | 'info'
@@ -286,6 +289,8 @@ const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: 
   chevron_right: ChevronRight,
   move: Move,
   maximize: Maximize2,
+  fullscreen: Maximize2,
+  fullscreen_exit: Minimize2,
   grid: Grid,
   sliders: SlidersHorizontal,
   info: Info,

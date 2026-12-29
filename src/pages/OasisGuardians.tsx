@@ -676,6 +676,16 @@ export const OasisGuardians: React.FC = () => {
   const [battleModal, setBattleModal] = useState<BattleModalState | null>(null);
   const [encounterModal, setEncounterModal] = useState<EncounterModalState | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    const urls = Object.values(OG_IMAGES).filter((src) => src.endsWith('.webp'));
+    urls.forEach((src) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = src;
+    });
+  }, []);
 
   const networkStats = useMemo(() => {
     const copy = cloneGrid(grid);
@@ -2124,13 +2134,32 @@ export const OasisGuardians: React.FC = () => {
         <div className="fixed inset-0 z-50 bg-light-primary/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6">
           <div className="max-w-lg w-full max-h-[90vh] overflow-y-auto rounded-2xl bg-light-surface border-2 border-accent flex flex-col shadow-2xl">
             <div className="w-full h-36 sm:h-48 bg-light-surface-container-low border-b border-accent/50 overflow-hidden shrink-0">
-              <img
-                src={getBattleHeroImage(battleModal.enemy)}
-                alt={isAr ? battleModal.enemy.nameAr : battleModal.enemy.nameEn}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover"
-              />
+              {(() => {
+                const heroSrc = getBattleHeroImage(battleModal.enemy);
+                if (failedImages[heroSrc]) {
+                  return (
+                    <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-light-primary/90 to-[#3a1f1b] text-accent">
+                      <OasisTileIcon type={battleModal.enemy.kind} role={battleModal.enemy.role} className="w-16 h-16" />
+                      <span className="font-display font-bold text-base text-white">
+                        {isAr ? battleModal.enemy.nameAr : battleModal.enemy.nameEn}
+                      </span>
+                    </div>
+                  );
+                }
+                return (
+                  <img
+                    key={heroSrc}
+                    src={heroSrc}
+                    alt={isAr ? battleModal.enemy.nameAr : battleModal.enemy.nameEn}
+                    width={720}
+                    height={402}
+                    loading="eager"
+                    decoding="async"
+                    onError={() => setFailedImages((prev) => (prev[heroSrc] ? prev : { ...prev, [heroSrc]: true }))}
+                    className="w-full h-full object-cover"
+                  />
+                );
+              })()}
             </div>
             <div className="p-4 sm:p-5 flex flex-col gap-3">
               <div className="flex items-center justify-between gap-2.5 flex-wrap">
@@ -2237,13 +2266,30 @@ export const OasisGuardians: React.FC = () => {
         <div className="fixed inset-0 z-50 bg-light-primary/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6">
           <div className="max-w-lg w-full max-h-[90vh] overflow-y-auto rounded-2xl bg-light-surface border-2 border-accent flex flex-col shadow-2xl">
             <div className="w-full h-36 sm:h-44 bg-light-surface-container-low border-b border-accent/50 overflow-hidden shrink-0">
-              <img
-                src={encounterModal.img}
-                alt={encounterModal.title}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover"
-              />
+              {failedImages[encounterModal.img] ? (
+                <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-light-primary to-light-primary-container text-accent">
+                  <Icon name={encounterModal.icon} size={44} />
+                  <span className="font-display font-bold text-base text-white px-4 text-center">
+                    {encounterModal.title}
+                  </span>
+                </div>
+              ) : (
+                <img
+                  key={encounterModal.img}
+                  src={encounterModal.img}
+                  alt={encounterModal.title}
+                  width={720}
+                  height={402}
+                  loading="eager"
+                  decoding="async"
+                  onError={() =>
+                    setFailedImages((prev) =>
+                      prev[encounterModal.img] ? prev : { ...prev, [encounterModal.img]: true }
+                    )
+                  }
+                  className="w-full h-full object-cover"
+                />
+              )}
             </div>
             <div className="p-4 sm:p-5 flex flex-col gap-3">
               <div className="flex items-center justify-between gap-2.5 flex-wrap">

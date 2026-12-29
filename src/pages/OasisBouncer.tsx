@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { useCompactLandscape, usePhoneLandscape } from '../utils/deviceGameHelpers';
+import { useCompactLandscape, useGameFullscreen, usePhoneLandscape } from '../utils/deviceGameHelpers';
+import { FullscreenButton } from '../components/FullscreenButton';
 import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
 import { useIslamicFactPopup } from '../components/IslamicFactPopup';
@@ -509,6 +510,7 @@ export const OasisBouncer: React.FC = () => {
   const { lang, toggleLang, soundEnabled, toggleSound, navigate, addXp } = useApp();
   const isCompactLandscape = useCompactLandscape();
   const isPhoneLandscape = usePhoneLandscape();
+  const { fsRef, isFullscreen, toggleFullscreen } = useGameFullscreen<HTMLDivElement>();
   const isAr = lang === 'ar';
   const { triggerFact, factModal } = useIslamicFactPopup(lang);
 
@@ -1245,7 +1247,7 @@ export const OasisBouncer: React.FC = () => {
   const isOW = mode === 'openworld';
 
   return (
-    <div className="action-game-shell min-h-screen bg-gradient-to-br from-[#06241d] via-[#0b3838] to-[#081d22] text-[#f8f3e6] flex flex-col" dir={isAr ? 'rtl' : 'ltr'}>
+    <div ref={fsRef} className="action-game-shell min-h-screen bg-gradient-to-br from-[#06241d] via-[#0b3838] to-[#081d22] text-[#f8f3e6] flex flex-col" dir={isAr ? 'rtl' : 'ltr'}>
       <header className="action-game-header relative z-30 border-b border-[#5eead4]/25 bg-black/30 backdrop-blur-md shrink-0">
         <div className={`max-w-5xl mx-auto px-3 sm:px-4 ${isPhoneLandscape ? 'py-1' : 'py-2 sm:py-3'} flex items-center justify-between gap-2`}>
           <div className="flex items-center gap-2 min-w-0">
@@ -1293,11 +1295,19 @@ export const OasisBouncer: React.FC = () => {
             </button>
           </div>
 
-          <MobileMenuDropdown
-            ariaLabel={isAr ? 'قائمة الخيارات' : 'Options Menu'}
-            buttonClassName="bg-white/10 hover:bg-white/20 border-[#5eead4]/35 text-[#5eead4]"
-            panelClassName="bg-[#072b28]/95 border-[#5eead4]/45 text-white"
-          >
+          <div className="flex items-center gap-1.5 shrink-0">
+            <FullscreenButton
+              isFullscreen={isFullscreen}
+              onClick={toggleFullscreen}
+              isAr={isAr}
+              size={17}
+              className="w-9 h-9 bg-white/10 hover:bg-white/20 border-[#5eead4]/35 text-[#5eead4]"
+            />
+            <MobileMenuDropdown
+              ariaLabel={isAr ? 'قائمة الخيارات' : 'Options Menu'}
+              buttonClassName="bg-white/10 hover:bg-white/20 border-[#5eead4]/35 text-[#5eead4]"
+              panelClassName="bg-[#072b28]/95 border-[#5eead4]/45 text-white"
+            >
             {(close) => (
               <div className="space-y-2">
                 {progress.openWorldUnlocked && (
@@ -1343,6 +1353,7 @@ export const OasisBouncer: React.FC = () => {
               </div>
             )}
           </MobileMenuDropdown>
+          </div>
         </div>
       </header>
 
@@ -1402,16 +1413,16 @@ export const OasisBouncer: React.FC = () => {
             size={isPhoneLandscape ? 82 : isCompactLandscape ? 92 : 108}
             ariaLabel={isAr ? 'عصا التحكم بالقفز والحركة' : 'Movement Joystick'}
           />
-          <div className={`flex items-center ${isPhoneLandscape ? 'flex-col gap-1 items-end' : 'gap-1.5 sm:gap-2 flex-wrap justify-end'}`}>
-            <button onPointerDown={() => { inputRef.current.jumpQueued = true; }} className={`${isPhoneLandscape ? 'px-3 h-10 text-xs opacity-90' : 'px-3 sm:px-4 h-12 text-xs sm:text-sm'} rounded-2xl bg-[#5eead4]/25 border border-[#5eead4]/60 text-[#99f6e4] font-extrabold flex items-center gap-1 cursor-pointer touch-none select-none active:scale-95`}>
-              <Icon name="arrow_upward" size={isPhoneLandscape ? 15 : 17} /><span>{isAr ? 'قفز' : 'Jump'}</span>
+          <div className={`flex items-center justify-end gap-1.5 sm:gap-2 ${isPhoneLandscape ? 'flex-nowrap' : 'flex-wrap'}`}>
+            <button onPointerDown={() => { inputRef.current.slamQueued = true; }} className={`${isPhoneLandscape ? 'px-2.5 h-10 text-xs opacity-90' : 'px-2.5 sm:px-4 h-12 text-xs sm:text-sm'} rounded-2xl bg-[#fde047]/25 border border-[#fde047]/60 text-[#fef08a] font-extrabold flex items-center gap-1 cursor-pointer touch-none select-none active:scale-95`}>
+              <Icon name="arrow_downward" size={isPhoneLandscape ? 15 : 17} /><span>{isAr ? 'ضربة' : 'Slam'}</span>
             </button>
-            <div className="flex items-center gap-1.5">
-              <button onPointerDown={() => { inputRef.current.slamQueued = true; }} className={`${isPhoneLandscape ? 'px-2.5 h-10 text-xs opacity-90' : 'px-3 sm:px-4 h-12 text-xs sm:text-sm'} rounded-2xl bg-[#fde047]/25 border border-[#fde047]/60 text-[#fef08a] font-extrabold flex items-center gap-1 cursor-pointer touch-none select-none active:scale-95`}>
-                <Icon name="arrow_downward" size={isPhoneLandscape ? 15 : 17} /><span>{isAr ? 'ضربة' : 'Slam'}</span>
-              </button>
-              <button onPointerDown={() => { inputRef.current.dashQueued = true; }} className={`${isPhoneLandscape ? 'px-2.5 h-10 text-xs opacity-90' : 'px-3 sm:px-4 h-12 text-xs sm:text-sm'} rounded-2xl font-extrabold flex items-center gap-1 border cursor-pointer touch-none select-none active:scale-95 ${hud.dashReady >= 1 ? 'bg-[#5eead4] text-[#042f2e] border-white shadow-lg' : 'bg-white/10 text-white/40 border-white/15'}`}>
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <button onPointerDown={() => { inputRef.current.dashQueued = true; }} className={`${isPhoneLandscape ? 'px-2.5 h-10 text-xs opacity-90' : 'px-2.5 sm:px-4 h-12 text-xs sm:text-sm'} rounded-2xl font-extrabold flex items-center gap-1 border cursor-pointer touch-none select-none active:scale-95 ${hud.dashReady >= 1 ? 'bg-[#5eead4] text-[#042f2e] border-white shadow-lg' : 'bg-white/10 text-white/40 border-white/15'}`}>
                 <Icon name="bolt" size={isPhoneLandscape ? 15 : 17} /><span>{isAr ? 'اندفاع' : 'Dash'}</span>
+              </button>
+              <button onPointerDown={() => { inputRef.current.jumpQueued = true; }} className={`${isPhoneLandscape ? 'px-3 h-10 text-xs opacity-90' : 'px-3 sm:px-4 h-12 text-xs sm:text-sm'} rounded-2xl bg-[#5eead4]/25 border border-[#5eead4]/60 text-[#99f6e4] font-extrabold flex items-center gap-1 cursor-pointer touch-none select-none active:scale-95`}>
+                <Icon name="arrow_upward" size={isPhoneLandscape ? 15 : 17} /><span>{isAr ? 'قفز' : 'Jump'}</span>
               </button>
             </div>
           </div>
@@ -1423,12 +1434,14 @@ export const OasisBouncer: React.FC = () => {
             <button onPointerDown={() => { inputRef.current.left = true; }} onPointerUp={() => { inputRef.current.left = false; }} onPointerLeave={() => { inputRef.current.left = false; }} onPointerCancel={() => { inputRef.current.left = false; }} className="w-12 h-12 sm:w-14 rounded-2xl bg-white/15 active:bg-[#5eead4] active:text-[#042f2e] border border-white/20 flex items-center justify-center cursor-pointer touch-none select-none"><Icon name="arrow_back" size={20} /></button>
             <button onPointerDown={() => { inputRef.current.right = true; }} onPointerUp={() => { inputRef.current.right = false; }} onPointerLeave={() => { inputRef.current.right = false; }} onPointerCancel={() => { inputRef.current.right = false; }} className="w-12 h-12 sm:w-14 rounded-2xl bg-white/15 active:bg-[#5eead4] active:text-[#042f2e] border border-white/20 flex items-center justify-center cursor-pointer touch-none select-none"><Icon name="arrow_forward" size={20} /></button>
           </div>
-          <p className="text-xs text-white/65" dir={isAr ? 'rtl' : 'ltr'}>
-            {isAr ? 'A/D حركة · Space قفز مزدوج · S/أسفل بالهواء للضربة الصادمة · Shift اندفاع!' : 'A/D move · Space double-jump · S/Down midair Ground-Slam · Shift dash!'}
-          </p>
+          {levelIdx === 0 && !isOW && (
+            <p className="text-xs text-white/65" dir={isAr ? 'rtl' : 'ltr'}>
+              {isAr ? 'A/D حركة · Space قفز مزدوج · S/أسفل بالهواء للضربة الصادمة · Shift اندفاع!' : 'A/D move · Space double-jump · S/Down midair Ground-Slam · Shift dash!'}
+            </p>
+          )}
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <button onPointerDown={() => { inputRef.current.jumpQueued = true; }} className="px-4 h-12 rounded-2xl bg-[#5eead4]/25 border border-[#5eead4]/60 text-[#99f6e4] font-extrabold text-sm flex items-center gap-1 cursor-pointer touch-none select-none">
-              <Icon name="arrow_upward" size={16} /><span>{isAr ? 'قفز' : 'Jump'}</span>
+            <button onClick={() => (isOW ? startOpenWorld(false) : resetLevel(levelIdx))} className="flex w-11 h-12 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 items-center justify-center cursor-pointer">
+              <Icon name="restart_alt" size={19} />
             </button>
             <button onPointerDown={() => { inputRef.current.slamQueued = true; }} className="px-4 h-12 rounded-2xl bg-[#fde047]/25 border border-[#fde047]/60 text-[#fef08a] font-extrabold text-sm flex items-center gap-1 cursor-pointer touch-none select-none">
               <Icon name="arrow_downward" size={16} /><span>{isAr ? 'ضربة' : 'Slam'}</span>
@@ -1436,8 +1449,8 @@ export const OasisBouncer: React.FC = () => {
             <button onPointerDown={() => { inputRef.current.dashQueued = true; }} className={`px-4 h-12 rounded-2xl font-extrabold text-sm flex items-center gap-1 border cursor-pointer touch-none select-none ${hud.dashReady >= 1 ? 'bg-[#5eead4] text-[#042f2e] border-white shadow-lg' : 'bg-white/10 text-white/40 border-white/15'}`}>
               <Icon name="bolt" size={16} /><span>{isAr ? 'اندفاع' : 'Dash'}</span>
             </button>
-            <button onClick={() => (isOW ? startOpenWorld(false) : resetLevel(levelIdx))} className="flex w-11 h-12 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 items-center justify-center cursor-pointer">
-              <Icon name="restart_alt" size={19} />
+            <button onPointerDown={() => { inputRef.current.jumpQueued = true; }} className="px-4 h-12 rounded-2xl bg-[#5eead4]/25 border border-[#5eead4]/60 text-[#99f6e4] font-extrabold text-sm flex items-center gap-1 cursor-pointer touch-none select-none">
+              <Icon name="arrow_upward" size={16} /><span>{isAr ? 'قفز' : 'Jump'}</span>
             </button>
           </div>
         </div>

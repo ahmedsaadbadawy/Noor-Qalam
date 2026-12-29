@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useApp } from '../context/AppContext';
-import { usePhoneLandscape } from '../utils/deviceGameHelpers';
+import { useGameFullscreen, usePhoneLandscape } from '../utils/deviceGameHelpers';
+import { FullscreenButton } from '../components/FullscreenButton';
 import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
 import { IslamicFactPopup } from '../components/IslamicFactPopup';
@@ -75,7 +76,7 @@ interface FloatingText {
 const W = 1280;
 const H = 720;
 const GROUND_Y = 540;
-const BASE_WORLD_SPEED = 6.2;
+const BASE_WORLD_SPEED = 7.6;
 
 const SPEED_PRESETS = [
   { value: 0.6, ar: 'بطيء', en: 'Slow' },
@@ -216,6 +217,7 @@ export const DesertRun: React.FC = () => {
     addXp,
   } = useApp();
   const isPhoneLandscape = usePhoneLandscape();
+  const { fsRef, isFullscreen, toggleFullscreen } = useGameFullscreen<HTMLDivElement>();
   const isAr = lang === 'ar';
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -778,8 +780,8 @@ export const DesertRun: React.FC = () => {
         s.scroll += moveSpeed;
         s.score += moveSpeed * 0.14 * scoreMult;
 
-        if (s.keys.has('ArrowLeft') || s.keys.has('KeyA')) s.player.x = Math.max(120, s.player.x - 5.5);
-        if (s.keys.has('ArrowRight') || s.keys.has('KeyD')) s.player.x = Math.min(560, s.player.x + 5.5);
+        if (s.keys.has('ArrowLeft') || s.keys.has('KeyA')) s.player.x = Math.max(120, s.player.x - 6.2);
+        if (s.keys.has('ArrowRight') || s.keys.has('KeyD')) s.player.x = Math.min(560, s.player.x + 6.2);
 
         s.player.vy += 0.68;
         s.player.y += s.player.vy;
@@ -1265,7 +1267,7 @@ export const DesertRun: React.FC = () => {
   const palette = getSkyPalette(getEffectiveHour(skyMode), activeBiome);
 
   return (
-    <div className="action-game-shell min-h-screen bg-[#0c141d] text-white flex flex-col">
+    <div ref={fsRef} className="action-game-shell min-h-screen bg-[#0c141d] text-white flex flex-col">
       {/* Top Bar */}
       <header className="action-game-header relative z-30 bg-[#0e1a24]/95 border-b border-accent/30 px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3 shrink-0">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -1303,6 +1305,14 @@ export const DesertRun: React.FC = () => {
           >
             <Icon name={soundEnabled ? 'volume_up' : 'volume_off'} size={15} />
           </button>
+
+          <FullscreenButton
+            isFullscreen={isFullscreen}
+            onClick={toggleFullscreen}
+            isAr={isAr}
+            size={16}
+            className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 border-white/15 text-accent"
+          />
 
           <MobileMenuDropdown
             ariaLabel={isAr ? 'الإعدادات' : 'Settings'}
@@ -1566,17 +1576,6 @@ export const DesertRun: React.FC = () => {
             <button
               onPointerDown={(e) => {
                 e.preventDefault();
-                triggerJump();
-              }}
-              className="h-12 sm:min-h-[44px] px-4 sm:px-6 rounded-2xl sm:rounded-xl bg-accent hover:bg-[#c39535] text-[#281b00] font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-md cursor-pointer active:scale-95 touch-none whitespace-nowrap"
-            >
-              <Icon name="arrow_upward" size={18} />
-              <span className="sm:hidden">{isAr ? 'قفز' : 'Jump'}</span>
-              <span className="hidden sm:inline">{isAr ? 'قفز مزدوج (Space)' : 'Double Jump (Space)'}</span>
-            </button>
-            <button
-              onPointerDown={(e) => {
-                e.preventDefault();
                 triggerDash();
               }}
               className="h-12 sm:min-h-[44px] px-3.5 sm:px-5 rounded-2xl sm:rounded-xl bg-light-primary hover:bg-light-primary-container border border-accent/40 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer active:scale-95 touch-none whitespace-nowrap"
@@ -1584,6 +1583,17 @@ export const DesertRun: React.FC = () => {
               <Icon name="bolt" size={17} className="text-accent" />
               <span className="sm:hidden">{isAr ? 'اندفاع' : 'Dash'}</span>
               <span className="hidden sm:inline">{isAr ? 'اندفاع (Shift)' : 'Dash (Shift)'}</span>
+            </button>
+            <button
+              onPointerDown={(e) => {
+                e.preventDefault();
+                triggerJump();
+              }}
+              className="h-12 sm:min-h-[44px] px-4 sm:px-6 rounded-2xl sm:rounded-xl bg-accent hover:bg-[#c39535] text-[#281b00] font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-md cursor-pointer active:scale-95 touch-none whitespace-nowrap"
+            >
+              <Icon name="arrow_upward" size={18} />
+              <span className="sm:hidden">{isAr ? 'قفز' : 'Jump'}</span>
+              <span className="hidden sm:inline">{isAr ? 'قفز مزدوج (Space)' : 'Double Jump (Space)'}</span>
             </button>
           </div>
 
@@ -1608,11 +1618,13 @@ export const DesertRun: React.FC = () => {
           </div>
         </div>
 
-        <p className="hidden md:block text-[11px] text-white/55 text-center">
-          {isAr
-            ? `Space للقفز المزدوج · Shift للاندفاع وتحطيم الصخور · P للإيقاف · [ / ] للسرعة · ${palette.labelAr}`
-            : `Space Double Jump · Shift Dash & Smash · P Pause · [ / ] Speed · ${palette.labelEn}`}
-        </p>
+        {!isPhoneLandscape && hudStage === 1 && (
+          <p className="hidden md:block text-[11px] text-white/55 text-center">
+            {isAr
+              ? `Space للقفز المزدوج · Shift للاندفاع وتحطيم الصخور · P للإيقاف · [ / ] للسرعة · ${palette.labelAr}`
+              : `Space Double Jump · Shift Dash & Smash · P Pause · [ / ] Speed · ${palette.labelEn}`}
+          </p>
+        )}
       </main>
       <IslamicFactPopup
         fact={activeFact}
