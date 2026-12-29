@@ -184,6 +184,8 @@ const MediaImage: React.FC<{
   fetchPriority?: 'high' | 'auto' | 'low';
   sizes?: string;
   optimizedWidths?: readonly number[];
+  width?: number;
+  height?: number;
 }> = ({
   src,
   alt,
@@ -195,6 +197,8 @@ const MediaImage: React.FC<{
   fetchPriority = 'auto',
   sizes,
   optimizedWidths = CARD_OPTIMIZED_WIDTHS,
+  width = 640,
+  height = 400,
 }) => {
   const [failed, setFailed] = useState(false);
 
@@ -225,6 +229,8 @@ const MediaImage: React.FC<{
     <img
       src={src}
       alt={alt}
+      width={width}
+      height={height}
       loading={loading}
       decoding="async"
       fetchPriority={fetchPriority}
@@ -534,7 +540,7 @@ export const PortalHub: React.FC = () => {
                 <a
                   href="/khilafa"
                   onClick={handleInternalLink('/khilafa')}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#C99A3B] hover:bg-[#b88b2f] text-[#1f1604] font-bold text-sm shadow-md transition-colors cursor-pointer whitespace-nowrap"
+                  className="cta-shimmer btn-spring inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#C99A3B] hover:bg-[#b88b2f] text-[#1f1604] font-bold text-sm shadow-md transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <Icon name="menu_book" size={18} />
                   {isAr ? 'افتح سجل الخلافة' : 'Open Khilafa Chronicle'}
@@ -565,6 +571,8 @@ export const PortalHub: React.FC = () => {
                 fetchPriority="high"
                 sizes={HERO_IMAGE_SIZES}
                 optimizedWidths={HERO_OPTIMIZED_WIDTHS}
+                width={800}
+                height={500}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
               <div className="absolute bottom-4 start-4 end-4 flex items-center justify-between gap-2 text-white text-xs font-semibold">
@@ -582,7 +590,8 @@ export const PortalHub: React.FC = () => {
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-light-primary">
                 {isAr ? 'المكتبة التفاعلية' : 'Interactive Library'}
               </h2>
-              <p className="text-sm text-light-on-surface-variant mt-1">
+              <div className="section-rule-grow h-0.5 w-16 bg-accent rounded-full mt-1.5" aria-hidden="true" />
+              <p className="text-sm text-light-on-surface-variant mt-1.5">
                 {isAr
                   ? 'جميع الألعاب واستوديوهات الخط جاهزة للعب والتجربة فوراً مع حفظ محلي آمن.'
                   : 'All games and calligraphy studios are ready with rich bundled content and local saving.'}
@@ -607,7 +616,7 @@ export const PortalHub: React.FC = () => {
                       playSound('click');
                       setFilter(tab.id);
                     }}
-                    className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`btn-spring px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                       active
                         ? 'bg-light-primary text-white shadow-sm'
                         : 'text-light-on-surface-variant hover:text-light-primary'
@@ -625,13 +634,14 @@ export const PortalHub: React.FC = () => {
             {filteredCards.map((card, idx) => (
               <article
                 key={card.id}
-                style={{ animationDelay: `${Math.min(idx, 5) * 35}ms` }}
-                className="hub-card-cv group animate-fade-up bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant/80 hover:border-accent shadow-sm hover:shadow-md transition-[border-color,box-shadow] overflow-hidden flex flex-col"
+                className={`hub-card-cv card-interactive card-sheen group bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant/80 hover:border-accent shadow-sm hover:shadow-md overflow-hidden flex flex-col ${
+                  idx >= 4 ? 'scroll-reveal-card' : ''
+                }`}
               >
                 <a
                   href={card.route}
                   onClick={handleInternalLink(card.route)}
-                  className="flex flex-col flex-1 cursor-pointer active:scale-[0.98] transition-transform"
+                  className="flex flex-col flex-1 cursor-pointer"
                 >
                   {/* Thumbnail */}
                   <div className="relative aspect-[16/10] overflow-hidden bg-light-surface-container">
@@ -669,7 +679,11 @@ export const PortalHub: React.FC = () => {
                       </span>
                       <span className="inline-flex items-center gap-1 text-xs font-bold text-light-primary group-hover:text-light-secondary transition-colors shrink-0 whitespace-nowrap">
                         {isAr ? card.ctaAr : card.ctaEn}
-                        <Icon name={isAr ? 'arrow_back' : 'arrow_forward'} size={14} />
+                        <Icon
+                          name={isAr ? 'arrow_back' : 'arrow_forward'}
+                          size={14}
+                          className={isAr ? 'icon-nudge-rtl' : 'icon-nudge-ltr'}
+                        />
                       </span>
                     </div>
                   </div>

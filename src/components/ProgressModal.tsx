@@ -82,11 +82,11 @@ export const ProgressModal: React.FC<ProgressModalProps> = ({ onClose }) => {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4"
+      className="animate-backdrop-in fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl border border-accent/60 max-w-lg w-full p-6 space-y-5 shadow-2xl text-light-on-surface"
+        className="animate-modal-pop bg-white rounded-2xl border border-accent/60 max-w-lg w-full p-6 space-y-5 shadow-2xl text-light-on-surface"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-light-outline-variant/60 pb-3">

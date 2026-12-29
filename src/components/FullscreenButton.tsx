@@ -32,7 +32,7 @@ export const FullscreenButton: React.FC<FullscreenButtonProps> = ({
       aria-pressed={isFullscreen}
       title={label}
       data-testid="fullscreen-toggle"
-      className={`inline-flex items-center justify-center rounded-xl border cursor-pointer transition-colors shrink-0 touch-none active:scale-95 ${className}`}
+      className={`btn-spring inline-flex items-center justify-center rounded-xl border cursor-pointer transition-colors shrink-0 touch-none ${className}`}
     >
       <Icon name={isFullscreen ? 'fullscreen_exit' : 'fullscreen'} size={size} />
     </button>

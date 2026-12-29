@@ -178,7 +178,13 @@ const AppRouter: React.FC = () => {
       break;
   }
 
-  return <Suspense fallback={<RouteFallback />}>{page}</Suspense>;
+  return (
+    <Suspense fallback={<RouteFallback />}>
+      <div key={route} className="route-enter">
+        {page}
+      </div>
+    </Suspense>
+  );
 };
 
 export default function App() {

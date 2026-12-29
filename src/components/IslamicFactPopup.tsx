@@ -25,7 +25,7 @@ export const IslamicFactPopup: React.FC<IslamicFactPopupProps> = ({ fact, lang, 
 
   return (
     <div
-      className="fixed inset-0 z-[70] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
+      className="animate-backdrop-in fixed inset-0 z-[70] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
       dir={isAr ? 'rtl' : 'ltr'}
       onClick={() => {
         playSound('click');
@@ -47,7 +47,7 @@ export const IslamicFactPopup: React.FC<IslamicFactPopupProps> = ({ fact, lang, 
         />
 
         <div className="relative z-10 flex flex-col items-center gap-3">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#fde047] to-[#d97706] text-[#1c1404] flex items-center justify-center shadow-lg">
+          <div className="animate-float-soft w-14 h-14 rounded-2xl bg-gradient-to-br from-[#fde047] to-[#d97706] text-[#1c1404] flex items-center justify-center shadow-lg">
             <Icon name={fact.icon} size={28} />
           </div>
 
