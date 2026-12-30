@@ -818,6 +818,7 @@
     let harbor = { x: 1160, y: 360, r: 74 };
 
     let isOpenWorld = false;
+    let readyForResize = false;
     function computeAnchors() {
       isPortrait = viewH > viewW * 1.05;
       if (isOpenWorld) return;
@@ -840,6 +841,12 @@
       canvas.style.width = `${viewW}px`;
       canvas.style.height = `${viewH}px`;
       computeAnchors();
+      if (readyForResize && isOpenWorld) {
+        lhPos.x = Math.max(54, Math.min(OW_W - 54, lhPos.x));
+        lhPos.y = Math.max(88, Math.min(OW_H - 54, lhPos.y));
+        cam.x = Math.max(0, Math.min(Math.max(0, OW_W - viewW), cam.x));
+        cam.y = Math.max(0, Math.min(Math.max(0, OW_H - viewH), cam.y));
+      }
     }
     window.addEventListener('resize', () => {
       syncTouchClass();
@@ -852,6 +859,7 @@
     // Game State
     // ---------------------------------------------------------
     let mode = 'title'; // title | playing | paused | win | lose
+    let runToken = 0;
     let wave = 1;
     let score = 0;
     let lives = 3;
@@ -893,6 +901,7 @@
     let rain = [];
     let particles = [];
     let popups = [];
+    readyForResize = true;
 
     function initRain() {
       const count = viewW < 640 ? 48 : 88;
@@ -986,6 +995,7 @@
     }
 
     function setupWave(wNum) {
+      runToken += 1;
       isOpenWorld = false;
       document.body.classList.remove('is-ow');
       owHarbors = [];
@@ -1025,6 +1035,7 @@
     }
 
     function setupOpenWorld() {
+      runToken += 1;
       isOpenWorld = true;
       document.body.classList.add('is-ow');
       wave = 0;
@@ -1472,6 +1483,10 @@
             owHarborsLit += 1;
             score += 200;
             addPopup(dockH.x, dockH.y - 44, I18N[lang].owAwakened, '#fef08a', 1.25);
+            if (owHarborsLit >= 6 && !owCelebrated) {
+              owCelebrated = true;
+              addPopup(lhPos.x, lhPos.y - 72, I18N[lang].owAllAwakened, '#7dd3fc', 1.15);
+            }
           }
           saveBest(score);
           SFX.dock(convoyCombo);
@@ -1484,7 +1499,8 @@
           );
           boats.splice(i, 1);
           if (!isOpenWorld && dockedThisWave >= targetBoats) {
-            setTimeout(() => { if (mode === 'playing') finishWave(true); }, 350);
+            const tok = runToken;
+            setTimeout(() => { if (mode === 'playing' && tok === runToken) finishWave(true); }, 350);
           }
           continue;
         }

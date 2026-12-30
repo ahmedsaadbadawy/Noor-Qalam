@@ -924,6 +924,7 @@
     let particleBudget = 1;
 
     let isOpenWorld = false;
+    let readyForResize = false;
     function resizeCanvas() {
       const rect = shell.getBoundingClientRect();
       viewW = Math.max(320, rect.width);
@@ -936,6 +937,19 @@
       worldW = isOpenWorld ? OW_W : viewW;
       worldH = isOpenWorld ? OW_H : viewH;
       particleBudget = viewW < 640 ? 0.55 : 1;
+      if (readyForResize) {
+        kite.x = Math.max(28, Math.min(worldW - 28, kite.x));
+        kite.y = Math.max(78, Math.min(worldH - 36, kite.y));
+        if (isOpenWorld) {
+          cam.x = Math.max(0, Math.min(worldW - viewW, cam.x));
+          cam.y = Math.max(0, Math.min(worldH - viewH, cam.y));
+        } else {
+          for (const isl of islands) {
+            isl.x = Math.max(70, Math.min(worldW - 70, isl.x));
+            isl.y = Math.max(105, Math.min(worldH - 70, isl.y));
+          }
+        }
+      }
     }
     window.addEventListener('resize', () => {
       syncTouchClass();
@@ -948,6 +962,7 @@
     // Game State
     // ---------------------------------------------------------
     let mode = 'title'; // title | playing | paused | win | lose
+    let runToken = 0;
     let stage = 1;
     let score = 0;
     let goal = 4;
@@ -995,6 +1010,7 @@
     let parcels = [];
     let particles = [];
     let popups = [];
+    readyForResize = true;
 
     const keys = {};
     let steerPointerId = null;
@@ -1045,6 +1061,7 @@
     }
 
     function setupStage(num) {
+      runToken += 1;
       isOpenWorld = false;
       owBeacons = [];
       owBeaconsLit = 0;
@@ -1145,6 +1162,7 @@
     }
 
     function setupOpenWorld() {
+      runToken += 1;
       isOpenWorld = true;
       worldW = OW_W;
       worldH = OW_H;
@@ -1779,15 +1797,16 @@
               shakeMag = mult >= 2 ? 7 : 3.5;
               spawnParticles(mx, my, p.urgent ? '#fb7185' : '#fef08a', mult >= 2 ? 22 : 12, 160);
               isl.deliveredFlash = 1;
+              const tok = runToken;
               if (isOpenWorld || delivered < goal) {
                 isl.needMail = false;
                 setTimeout(() => {
-                  if (mode === 'playing') relocateMailbox(isl);
+                  if (mode === 'playing' && tok === runToken) relocateMailbox(isl);
                 }, 650);
               } else {
                 isl.needMail = false;
                 setTimeout(() => {
-                  if (mode === 'playing') endStage(true);
+                  if (mode === 'playing' && tok === runToken) endStage(true);
                 }, 350);
               }
               break;

@@ -19,12 +19,14 @@ export const StandaloneGameFrame: React.FC<StandaloneGameFrameProps> = ({
 }) => {
   const { lang, navigate } = useApp();
 
-  // Keep standalone game language preference synchronized with the portal before frame boot
-  try {
-    localStorage.setItem('nq_lang_pref_v1', lang);
-  } catch {
-    // ignore storage restrictions
-  }
+  // Keep standalone game language preference synchronized with the portal
+  useEffect(() => {
+    try {
+      localStorage.setItem('nq_lang_pref_v1', lang);
+    } catch {
+      // ignore storage restrictions
+    }
+  }, [lang]);
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {

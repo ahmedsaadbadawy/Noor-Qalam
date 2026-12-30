@@ -871,6 +871,7 @@
     let roadHalfW = 190;
     let particleBudget = 1;
 
+    let readyForResize = false;
     function resizeCanvas() {
       const rect = shell.getBoundingClientRect();
       viewW = Math.max(320, rect.width);
@@ -882,6 +883,11 @@
       canvas.style.height = `${viewH}px`;
       roadHalfW = Math.max(122, Math.min(240, viewW * (viewW < 640 ? 0.36 : 0.25)));
       particleBudget = viewW < 640 ? 0.55 : 1;
+      if (readyForResize) {
+        car.y = viewH - (viewH < 520 ? 104 : (isTouchDevice ? 156 : 132));
+        const rcx = roadCenterX(scrollY + (viewH - car.y));
+        car.x = Math.max(rcx - roadHalfW + 18, Math.min(rcx + roadHalfW - 18, car.x));
+      }
     }
     window.addEventListener('resize', () => {
       syncTouchClass();
@@ -968,6 +974,7 @@
     let particles = [];
     let popups = [];
     let rain = [];
+    readyForResize = true;
 
     const keys = {};
     let touchSteer = 0;
@@ -1020,7 +1027,7 @@
       particles = [];
       popups = [];
       car.x = roadCenterX(0);
-      car.y = viewH - (isTouchDevice ? 156 : 132);
+      car.y = viewH - (viewH < 520 ? 104 : (isTouchDevice ? 156 : 132));
       car.vx = 0;
       car.angle = 0;
       car.onPuddle = false;
@@ -1069,7 +1076,7 @@
       particles = [];
       popups = [];
       car.x = roadCenterX(0);
-      car.y = viewH - (isTouchDevice ? 156 : 132);
+      car.y = viewH - (viewH < 520 ? 104 : (isTouchDevice ? 156 : 132));
       car.vx = 0;
       car.angle = 0;
       car.onPuddle = false;
