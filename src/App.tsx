@@ -272,7 +272,7 @@ const AppRouter: React.FC = () => {
     case '/cloud-courier':
       page = (
         <StandaloneGameFrame
-          src="/cloud-courier.html"
+          src="/games/cloud-courier.html"
           titleAr="ساعي السحاب والطائرة الورقية"
           titleEn="Cloud Courier"
         />
@@ -281,7 +281,7 @@ const AppRouter: React.FC = () => {
     case '/echo-lighthouse':
       page = (
         <StandaloneGameFrame
-          src="/echo-lighthouse.html"
+          src="/games/echo-lighthouse.html"
           titleAr="حارس المنارة وموجات الصوت"
           titleEn="Echo Lighthouse"
         />
@@ -290,7 +290,7 @@ const AppRouter: React.FC = () => {
     case '/neon-drift-escape':
       page = (
         <StandaloneGameFrame
-          src="/neon-drift-escape.html"
+          src="/games/neon-drift-escape.html"
           titleAr="هروب الدريفت في شوارع النيون"
           titleEn="Neon Drift Escape"
         />

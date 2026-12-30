@@ -170,17 +170,17 @@ export function preloadRouteChunk(route: RoutePath): Promise<unknown> {
     case '/cloud-courier':
       return Promise.all([
         import('../pages/StandaloneGameFrame'),
-        fetch('/cloud-courier.html', { cache: 'force-cache' }).catch(() => undefined),
+        fetch('/games/cloud-courier.html', { cache: 'force-cache' }).catch(() => undefined),
       ]);
     case '/echo-lighthouse':
       return Promise.all([
         import('../pages/StandaloneGameFrame'),
-        fetch('/echo-lighthouse.html', { cache: 'force-cache' }).catch(() => undefined),
+        fetch('/games/echo-lighthouse.html', { cache: 'force-cache' }).catch(() => undefined),
       ]);
     case '/neon-drift-escape':
       return Promise.all([
         import('../pages/StandaloneGameFrame'),
-        fetch('/neon-drift-escape.html', { cache: 'force-cache' }).catch(() => undefined),
+        fetch('/games/neon-drift-escape.html', { cache: 'force-cache' }).catch(() => undefined),
       ]);
     case '/':
     default:
