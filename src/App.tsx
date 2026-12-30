@@ -3,10 +3,18 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { Suspense, lazy } from 'react';
-import { AppProvider, useApp } from './context/AppContext';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { AppProvider, useApp, type RoutePath } from './context/AppContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { PageLoader } from './components/PageLoader';
 import { PortalHub } from './pages/PortalHub';
+import {
+  computeLoaderPercent,
+  getRouteLoaderMeta,
+  getRoutePreloadUrls,
+  preloadImages,
+  preloadRouteChunk,
+} from './utils/preload';
 
 const DesertRun = lazy(() => import('./pages/DesertRun').then((m) => ({ default: m.DesertRun })));
 const NoorLight = lazy(() => import('./pages/NoorLight').then((m) => ({ default: m.NoorLight })));
@@ -68,23 +76,112 @@ const SunshieldMirror = lazy(() =>
   import('./pages/SunshieldMirror').then((m) => ({ default: m.SunshieldMirror }))
 );
 
-const RouteFallback: React.FC = () => (
-  <div className="min-h-screen bg-light-background text-light-on-background flex flex-col items-center justify-center gap-4">
-    <div
-      className="w-11 h-11 rounded-full border-4 border-accent border-t-light-primary animate-spin"
-      aria-hidden="true"
-    />
-    <p className="text-sm font-semibold text-light-primary" role="status">
-      جارٍ التحميل… / Loading…
-    </p>
-  </div>
+const StandaloneGameFrame = lazy(() =>
+  import('./pages/StandaloneGameFrame').then((m) => ({ default: m.StandaloneGameFrame }))
 );
 
+const RouteFallback: React.FC<{ route: RoutePath }> = ({ route }) => {
+  const { lang } = useApp();
+  const meta = getRouteLoaderMeta(route);
+  return (
+    <PageLoader
+      lang={lang}
+      titleAr={meta.titleAr}
+      titleEn={meta.titleEn}
+      subtitleAr={meta.subtitleAr}
+      subtitleEn={meta.subtitleEn}
+      progress={65}
+      isHome={meta.isHome}
+    />
+  );
+};
+
 const AppRouter: React.FC = () => {
-  const { route } = useApp();
+  const { route, lang } = useApp();
+  const [displayedRoute, setDisplayedRoute] = useState<RoutePath>(route);
+  const [loaderVisible, setLoaderVisible] = useState(true);
+  const [loaderExiting, setLoaderExiting] = useState(false);
+  const [loaderProgress, setLoaderProgress] = useState(12);
+  const [loaderRoute, setLoaderRoute] = useState<RoutePath>(route);
+  const isFirstLoadRef = useRef(true);
+  const loadSeqRef = useRef(0);
+
+  useEffect(() => {
+    const seq = ++loadSeqRef.current;
+    const isInitial = isFirstLoadRef.current;
+    isFirstLoadRef.current = false;
+
+    const targetRoute = route;
+    const minDuration = isInitial ? 420 : 380;
+    const maxImgTimeout = isInitial ? 2400 : 3200;
+    const startTs = performance.now();
+
+    let chunkReady = targetRoute === '/';
+    let imageRatio = 0;
+
+    setLoaderRoute(targetRoute);
+    setLoaderExiting(false);
+    setLoaderVisible(true);
+    setLoaderProgress(12);
+
+    const updateProgress = () => {
+      if (seq !== loadSeqRef.current) return;
+      setLoaderProgress(computeLoaderPercent(chunkReady, imageRatio, 12));
+    };
+
+    const chunkPromise = preloadRouteChunk(targetRoute)
+      .catch(() => undefined)
+      .then(() => {
+        chunkReady = true;
+        updateProgress();
+      });
+
+    const urls = getRoutePreloadUrls(targetRoute);
+    const imagesPromise = preloadImages(
+      urls,
+      (ratio) => {
+        imageRatio = ratio;
+        updateProgress();
+      },
+      maxImgTimeout
+    );
+
+    const fontsPromise =
+      isInitial && typeof document !== 'undefined' && 'fonts' in document
+        ? Promise.race([
+            document.fonts.ready.catch(() => undefined),
+            new Promise((r) => window.setTimeout(r, 900)),
+          ])
+        : Promise.resolve();
+
+    let exitTimer: number | undefined;
+
+    Promise.all([chunkPromise, imagesPromise, fontsPromise]).then(() => {
+      if (seq !== loadSeqRef.current) return;
+      setDisplayedRoute(targetRoute);
+      setLoaderProgress(100);
+      const elapsed = performance.now() - startTs;
+      const waitMs = Math.max(0, minDuration - elapsed);
+
+      exitTimer = window.setTimeout(() => {
+        if (seq !== loadSeqRef.current) return;
+        setLoaderExiting(true);
+        exitTimer = window.setTimeout(() => {
+          if (seq !== loadSeqRef.current) return;
+          setLoaderVisible(false);
+        }, 320);
+      }, waitMs);
+    });
+
+    return () => {
+      if (exitTimer !== undefined) {
+        window.clearTimeout(exitTimer);
+      }
+    };
+  }, [route]);
 
   let page: React.ReactNode;
-  switch (route) {
+  switch (displayedRoute) {
     case '/desert-run':
       page = <DesertRun />;
       break;
@@ -172,18 +269,61 @@ const AppRouter: React.FC = () => {
     case '/sunshield-mirror':
       page = <SunshieldMirror />;
       break;
+    case '/cloud-courier':
+      page = (
+        <StandaloneGameFrame
+          src="/cloud-courier.html"
+          titleAr="ساعي السحاب والطائرة الورقية"
+          titleEn="Cloud Courier"
+        />
+      );
+      break;
+    case '/echo-lighthouse':
+      page = (
+        <StandaloneGameFrame
+          src="/echo-lighthouse.html"
+          titleAr="حارس المنارة وموجات الصوت"
+          titleEn="Echo Lighthouse"
+        />
+      );
+      break;
+    case '/neon-drift-escape':
+      page = (
+        <StandaloneGameFrame
+          src="/neon-drift-escape.html"
+          titleAr="هروب الدريفت في شوارع النيون"
+          titleEn="Neon Drift Escape"
+        />
+      );
+      break;
     case '/':
     default:
       page = <PortalHub />;
       break;
   }
 
+  const loaderMeta = getRouteLoaderMeta(loaderRoute);
+
   return (
-    <Suspense fallback={<RouteFallback />}>
-      <div key={route} className="route-enter">
-        {page}
-      </div>
-    </Suspense>
+    <>
+      <Suspense fallback={<RouteFallback route={displayedRoute} />}>
+        <div key={displayedRoute} className="route-enter">
+          {page}
+        </div>
+      </Suspense>
+      {loaderVisible && (
+        <PageLoader
+          lang={lang}
+          titleAr={loaderMeta.titleAr}
+          titleEn={loaderMeta.titleEn}
+          subtitleAr={loaderMeta.subtitleAr}
+          subtitleEn={loaderMeta.subtitleEn}
+          progress={loaderProgress}
+          exiting={loaderExiting}
+          isHome={loaderMeta.isHome}
+        />
+      )}
+    </>
   );
 };
 

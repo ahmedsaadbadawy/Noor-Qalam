@@ -1,0 +1,2549 @@
+<!doctype html>
+<!--
+  =====================================================================
+  CLOUD COURIER (ساعي السحاب والطائرة الورقية)
+  Standalone HTML5 Game — Canvas 2D + Vanilla JavaScript + CSS
+  Zero external dependencies. Procedural Web Audio API sound effects.
+  LocalStorage key: nq_cloud_courier_best_v1
+
+  HOW TO EMBED / LINK IN YOUR MAIN GAMES WEBSITE:
+  1. Direct link (recommended for full mobile/landscape experience):
+     <a href="/cloud-courier.html">Play Cloud Courier</a>
+  2. Embedded iframe (supports fullscreen fallback automatically):
+     <iframe
+       src="/cloud-courier.html"
+       title="Cloud Courier"
+       style="width:100%;height:640px;border:0;border-radius:16px;"
+       allow="fullscreen"
+       loading="lazy"
+     ></iframe>
+  3. Optional direct-start link (skips title card):
+     /cloud-courier.html?autostart=1
+  =====================================================================
+-->
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e1535" />
+  <title>ساعي السحاب والطائرة الورقية | Cloud Courier</title>
+  <meta name="description" content="حلّق بطائرة ورقية متوهجة فوق غيوم الغروب واركب تيارات الرياح الذهبية لإيصال الرسائل إلى الصناديق العائمة." />
+  <style>
+    :root {
+      --bg-deep: #1a112b;
+      --gold: #fcca66;
+      --gold-bright: #fef08a;
+      --amber: #f59e0b;
+      --coral: #fb7185;
+      --sky-text: #fff7ed;
+      --panel: rgba(24, 15, 42, 0.92);
+      --border: rgba(252, 202, 102, 0.38);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-deep);
+      color: var(--sky-text);
+      font-family: system-ui, -apple-system, "Segoe UI", "Cairo", Tahoma, Arial, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .game-shell {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      background: #1a112b;
+    }
+
+    canvas#gameCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Minimal Top HUD */
+    .hud {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      pointer-events: none;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+      min-width: 0;
+    }
+
+    .icon-btn {
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      min-height: 48px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: rgba(24, 15, 42, 0.78);
+      color: var(--gold-bright);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 120ms ease, background 120ms ease;
+      padding: 0;
+      touch-action: manipulation;
+    }
+    .icon-btn:hover { background: rgba(46, 29, 74, 0.92); }
+    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn svg { width: 22px; height: 22px; }
+
+    .hud-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .stat-box {
+      background: rgba(24, 15, 42, 0.72);
+      border: 1px solid rgba(252, 202, 102, 0.28);
+      border-radius: 12px;
+      padding: 5px 10px;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+      min-width: 58px;
+    }
+    .stat-label {
+      font-size: 10px;
+      color: #fde68a;
+      opacity: 0.85;
+      font-weight: 600;
+    }
+    .stat-value {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-value.urgent { color: #fda4af; }
+    .stat-value.gold { color: var(--gold-bright); }
+
+    .boost-meter-wrap {
+      position: relative;
+      z-index: 20;
+      margin: 0 auto;
+      width: min(260px, 60vw);
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(15, 10, 28, 0.72);
+      border: 1px solid rgba(252, 202, 102, 0.35);
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .boost-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #fef08a);
+      border-radius: 999px;
+      transition: width 90ms linear;
+    }
+
+    /* Level 1 Only Hint Banner */
+    .stage-hint {
+      position: relative;
+      z-index: 18;
+      align-self: center;
+      margin-top: 10px;
+      padding: 6px 14px;
+      border-radius: 12px;
+      background: rgba(24, 15, 42, 0.76);
+      border: 1px solid rgba(252, 202, 102, 0.35);
+      color: #fef3c7;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      max-width: 90vw;
+      pointer-events: none;
+    }
+    .stage-hint.hidden { display: none; }
+
+    /* Menu Dropdown */
+    .menu-dropdown {
+      position: fixed;
+      top: calc(64px + env(safe-area-inset-top, 0px));
+      inset-inline-end: calc(10px + env(safe-area-inset-right, 0px));
+      z-index: 60;
+      width: 240px;
+      max-width: 85vw;
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    .menu-dropdown.open { display: flex; }
+
+    .menu-item {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .menu-item:active { transform: scale(0.97); }
+    .menu-item.danger {
+      border-color: rgba(251, 113, 133, 0.45);
+      color: #fecdd3;
+    }
+
+    /* Touch Controls: Virtual Joystick bottom-left, Boost (skill) LEFT & Toss (primary) RIGHT on bottom-right */
+    .touch-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      z-index: 25;
+      padding: 0 calc(16px + env(safe-area-inset-right, 0px)) 0 calc(16px + env(safe-area-inset-left, 0px));
+      display: none;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      direction: ltr;
+      pointer-events: none;
+    }
+    body.is-touch .touch-dock.active { display: flex; }
+
+    .touch-actions {
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+      direction: ltr;
+      pointer-events: none;
+    }
+
+    .vjoy {
+      pointer-events: auto;
+      position: relative;
+      width: 112px;
+      height: 112px;
+      border-radius: 999px;
+      background: rgba(24, 15, 42, 0.56);
+      border: 2px solid rgba(252, 202, 102, 0.45);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42), inset 0 0 18px rgba(252, 202, 102, 0.12);
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .vjoy::before, .vjoy::after {
+      content: "";
+      position: absolute;
+      background: rgba(252, 202, 102, 0.2);
+      pointer-events: none;
+    }
+    .vjoy::before { width: 62%; height: 1.5px; }
+    .vjoy::after { height: 62%; width: 1.5px; }
+    .vjoy-ring {
+      position: absolute;
+      inset: 14px;
+      border-radius: 999px;
+      border: 1px dashed rgba(252, 202, 102, 0.3);
+      pointer-events: none;
+    }
+    .vjoy-knob {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 32% 30%, #fef08a, #f59e0b);
+      border: 2px solid #fff7ed;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .touch-btn {
+      pointer-events: auto;
+      border-radius: 999px;
+      border: 2px solid rgba(254, 240, 138, 0.72);
+      color: #1f1303;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      touch-action: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+      transition: transform 90ms ease, opacity 120ms ease;
+    }
+    .touch-btn:active, .touch-btn.pressed { transform: scale(0.91); }
+
+    .touch-boost {
+      width: 68px;
+      height: 68px;
+      min-width: 68px;
+      min-height: 68px;
+      background: rgba(56, 189, 248, 0.88);
+      border-color: rgba(186, 230, 253, 0.92);
+      color: #082f49;
+    }
+    .touch-boost.disabled {
+      opacity: 0.45;
+      background: rgba(30, 41, 59, 0.75);
+      color: #94a3b8;
+      border-color: rgba(148, 163, 184, 0.4);
+    }
+
+    .touch-toss {
+      width: 84px;
+      height: 84px;
+      min-width: 84px;
+      min-height: 84px;
+      background: linear-gradient(145deg, #fef08a, #f59e0b);
+      color: #271502;
+    }
+
+    /* Larger tablet ergonomics */
+    @media (min-width: 700px) and (min-height: 600px) {
+      .vjoy { width: 132px; height: 132px; }
+      .vjoy-knob { width: 54px; height: 54px; }
+      .touch-boost { width: 78px; height: 78px; min-width: 78px; min-height: 78px; }
+      .touch-toss { width: 96px; height: 96px; min-width: 96px; min-height: 96px; }
+      .touch-dock { padding: 0 28px; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
+    }
+
+    /* Modals */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(14, 9, 26, 0.76);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .overlay.hidden { display: none; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: linear-gradient(160deg, rgba(44, 24, 62, 0.97), rgba(22, 13, 38, 0.98));
+      border: 2px solid var(--gold);
+      border-radius: 26px;
+      padding: 24px 22px;
+      text-align: center;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+      animation: popIn 220ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 5vw, 34px);
+      font-weight: 900;
+      color: var(--gold-bright);
+      line-height: 1.15;
+    }
+    .modal-sub {
+      margin: 0 0 18px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: #fde68a;
+    }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .metric-cell {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(252, 202, 102, 0.24);
+      border-radius: 14px;
+      padding: 10px;
+    }
+    .metric-cell .lbl { font-size: 11px; color: #fcd34d; }
+    .metric-cell .val { font-size: 20px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .primary-btn, .secondary-btn {
+      min-height: 50px;
+      padding: 0 24px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 0;
+      touch-action: manipulation;
+      transition: transform 120ms ease, filter 120ms ease;
+    }
+    .primary-btn {
+      background: linear-gradient(135deg, #fef08a, #f59e0b);
+      color: #241403;
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.36);
+    }
+    .secondary-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+    }
+    .primary-btn:active, .secondary-btn:active { transform: scale(0.95); }
+
+    .controls-note {
+      margin-top: 14px;
+      font-size: 12px;
+      color: #e9d5ff;
+      line-height: 1.5;
+    }
+
+    /* Compact short landscape phones */
+    @media (orientation: landscape) and (max-height: 520px) {
+      .hud { padding: 4px 8px; }
+      .icon-btn { width: 48px; height: 48px; min-width: 48px; min-height: 48px; }
+      .stat-box { padding: 3px 8px; min-width: 50px; }
+      .stat-value { font-size: 13px; }
+      .stage-hint { display: none !important; }
+      .touch-dock { bottom: 10px; }
+      .vjoy { width: 96px; height: 96px; }
+      .vjoy-knob { width: 38px; height: 38px; }
+      .touch-toss { width: 72px; height: 72px; min-width: 72px; min-height: 72px; }
+      .touch-boost { width: 60px; height: 60px; min-width: 60px; min-height: 60px; }
+      .modal-card { padding: 16px 18px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .modal-card { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell" id="gameShell">
+    <canvas id="gameCanvas" aria-label="Cloud Courier game area"></canvas>
+
+    <!-- Minimal Top HUD -->
+    <header class="hud">
+      <div class="hud-group">
+        <button type="button" class="icon-btn" id="btnBack" aria-label="رجوع">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" id="backIcon">
+            <path d="M5 12h14M13 6l6 6-6 6"/>
+          </svg>
+        </button>
+
+        <div class="hud-stats">
+          <div class="stat-box">
+            <span class="stat-label" id="lblStage">المرحلة</span>
+            <span class="stat-value" id="valStage">1</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label" id="lblScore">النقاط</span>
+            <span class="stat-value gold" id="valScore">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label" id="lblGoal">البريد</span>
+            <span class="stat-value" id="valGoal">0/4</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label" id="lblTime">الوقت</span>
+            <span class="stat-value" id="valTime">55</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <button type="button" class="icon-btn" id="btnFullscreen" aria-label="ملء الشاشة" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" id="fsIcon">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="btnMenu" aria-label="القائمة">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="boost-meter-wrap" aria-label="Draft Boost">
+      <div class="boost-meter-fill" id="boostFill"></div>
+    </div>
+
+    <div class="stage-hint hidden" id="stageHint"></div>
+
+    <!-- Settings Menu Icon Dropdown -->
+    <nav class="menu-dropdown" id="menuDropdown" aria-label="Game Menu">
+      <button type="button" class="menu-item" id="menuResume"><span id="txtResume">استئناف</span><span>▶</span></button>
+      <button type="button" class="menu-item" id="menuRestart"><span id="txtRestart">إعادة المرحلة</span><span>↻</span></button>
+      <button type="button" class="menu-item" id="menuOpenWorld"><span id="txtMenuOW">العالم المفتوح</span><span>∞</span></button>
+      <button type="button" class="menu-item" id="menuMute"><span id="txtMute">الصوت: مفعّل</span><span id="icoMute">🔊</span></button>
+      <button type="button" class="menu-item" id="menuLang"><span id="txtLang">English</span><span>🌐</span></button>
+      <button type="button" class="menu-item danger" id="menuExit"><span id="txtExit">البوابة الرئيسية</span><span>⌂</span></button>
+    </nav>
+
+    <!-- Touch Controls: Virtual Joystick LEFT, Skill (Boost) LEFT & Primary (Toss) RIGHT -->
+    <div class="touch-dock" id="touchDock">
+      <div class="vjoy" id="vjoyPad" role="application" aria-label="عصا التحكم في الطائرة">
+        <div class="vjoy-ring"></div>
+        <div class="vjoy-knob" id="vjoyKnob"></div>
+      </div>
+      <div class="touch-actions">
+        <button type="button" class="touch-btn touch-boost disabled" id="btnTouchBoost" aria-label="اندفاع الرياح">
+          <span style="font-size:18px;line-height:1;">⚡</span>
+          <span id="txtTouchBoost" style="font-size:10px;">اندفاع</span>
+        </button>
+        <button type="button" class="touch-btn touch-toss" id="btnTouchToss" aria-label="إرسال الطرد">
+          <span style="font-size:22px;line-height:1;">✉</span>
+          <span id="txtTouchToss" style="font-size:11px;">رمي</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Title Overlay -->
+    <div class="overlay" id="titleOverlay">
+      <div class="modal-card">
+        <svg viewBox="0 0 96 64" width="96" height="64" style="margin:0 auto 8px;display:block;" aria-hidden="true">
+          <defs>
+            <linearGradient id="kGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="100%" stop-color="#f59e0b"/>
+            </linearGradient>
+          </defs>
+          <path d="M12 40 Q32 10 86 24 Q48 44 12 40 Z" fill="url(#kGrad)" stroke="#fff7ed" stroke-width="2"/>
+          <path d="M40 33 L86 24" stroke="#7c2d12" stroke-width="1.5"/>
+          <path d="M18 40 Q4 48 16 56 Q26 60 32 54" fill="none" stroke="#fb7185" stroke-width="3" stroke-linecap="round"/>
+          <rect x="44" y="39" width="16" height="12" rx="2" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+          <path d="M44 40 L52 46 L60 40" fill="none" stroke="#b45309" stroke-width="1.5"/>
+        </svg>
+        <h1 class="modal-title" id="titleHeading">ساعي السحاب والطائرة الورقية</h1>
+        <p class="modal-sub" id="titleDesc">اركب تيارات الرياح الذهبية بين الجزر الطائرة، وتجنّب العواصف الرعدية، وأرسل الطرود داخل الصناديق النحاسية!</p>
+        <div class="modal-grid">
+          <div class="metric-cell">
+            <div class="lbl" id="lblTitleBest">أعلى نتيجة</div>
+            <div class="val" id="valTitleBest">0</div>
+          </div>
+          <div class="metric-cell">
+            <div class="lbl" id="lblTitleStages">المراحل</div>
+            <div class="val">6+</div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="primary-btn" id="btnStart">ابدأ التحليق</button>
+          <button type="button" class="secondary-btn" id="btnOpenWorld">العالم المفتوح ∞</button>
+        </div>
+        <p class="controls-note" id="controlsNote"></p>
+      </div>
+    </div>
+
+    <!-- Stage Clear / Game Over Modal -->
+    <div class="overlay hidden" id="resultOverlay">
+      <div class="modal-card">
+        <h2 class="modal-title" id="resTitle">أحسنت!</h2>
+        <p class="modal-sub" id="resSub"></p>
+        <div class="modal-grid">
+          <div class="metric-cell">
+            <div class="lbl" id="lblResScore">النقاط</div>
+            <div class="val" id="valResScore">0</div>
+          </div>
+          <div class="metric-cell">
+            <div class="lbl" id="lblResBest">الأعلى</div>
+            <div class="val" id="valResBest">0</div>
+          </div>
+          <div class="metric-cell">
+            <div class="lbl" id="lblResGolden">رميات ذهبية</div>
+            <div class="val" id="valResGolden">0</div>
+          </div>
+          <div class="metric-cell">
+            <div class="lbl" id="lblResUrgent">بريد عاجل</div>
+            <div class="val" id="valResUrgent">0</div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="primary-btn" id="btnNext">المرحلة التالية</button>
+          <button type="button" class="secondary-btn" id="btnReplay">إعادة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // ---------------------------------------------------------
+    // Constants, Localization & Storage
+    // ---------------------------------------------------------
+    const STORAGE_BEST = 'nq_cloud_courier_best_v1';
+    const STORAGE_OW = 'nq_cloud_courier_ow_v1';
+    const STORAGE_LANG = 'nq_lang_pref_v1';
+    const TOTAL_STAGES = 6;
+    const OW_W = 3200;
+    const OW_H = 2200;
+    function detectTouchDevice() {
+      const coarse = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+      const anyCoarse = window.matchMedia?.('(any-pointer: coarse)').matches ?? false;
+      const noHover = window.matchMedia?.('(hover: none)').matches ?? false;
+      const touchPts = (navigator.maxTouchPoints ?? 0) > 0;
+      return coarse || noHover || (anyCoarse && touchPts) || (touchPts && window.innerWidth <= 1400) || window.innerWidth <= 1024;
+    }
+    let isTouchDevice = detectTouchDevice();
+    function syncTouchClass() {
+      isTouchDevice = isTouchDevice || detectTouchDevice();
+      document.body.classList.toggle('is-touch', isTouchDevice);
+      if (window.innerWidth > 1024 && !(window.matchMedia?.('(pointer: coarse)').matches) && !(window.matchMedia?.('(hover: none)').matches) && (navigator.maxTouchPoints ?? 0) === 0) {
+        isTouchDevice = false;
+        document.body.classList.remove('is-touch');
+      }
+    }
+    syncTouchClass();
+
+    let lang = (() => {
+      try { return localStorage.getItem(STORAGE_LANG) === 'en' ? 'en' : 'ar'; } catch { return 'ar'; }
+    })();
+
+    const I18N = {
+      ar: {
+        title: 'ساعي السحاب والطائرة الورقية',
+        desc: 'اركب تيارات الرياح الذهبية بين الجزر الطائرة، وتجنّب العواصف الرعدية، وأرسل الطرود داخل الصناديق النحاسية!',
+        start: 'ابدأ التحليق',
+        stage: 'المرحلة',
+        score: 'النقاط',
+        goal: 'البريد',
+        time: 'الوقت',
+        best: 'أعلى نتيجة',
+        bestShort: 'الأعلى',
+        stages: 'المراحل',
+        golden: 'رميات ذهبية',
+        urgent: 'بريد عاجل',
+        resume: 'استئناف',
+        restart: 'إعادة المرحلة',
+        soundOn: 'الصوت: مفعّل',
+        soundOff: 'الصوت: مكتوم',
+        switchLang: 'English',
+        exit: 'البوابة الرئيسية',
+        boost: 'اندفاع',
+        toss: 'رمي',
+        hintStage1: 'تفادَ العواصف الرعدية أو اخترقها بالاندفاع · اركب الرياح الذهبية لقوس أبعد نحو الصناديق!',
+        ctrlDesktop: 'WASD / الأسهم أو الماوس للطيران · Space أو نقر للرمي · Shift للاندفاع وكسر العواصف',
+        ctrlTouch: 'استخدم عصا التحكم أو اسحب على الشاشة · الاندفاع يسار · الرمي يمين',
+        winTitle: 'اكتمل المسار الجوي!',
+        winSub: 'تم إيصال جميع طرود المرحلة بنجاح وسط رياح الغروب.',
+        loseTitle: 'انتهى الوقت!',
+        loseSub: 'تجنّب قلب العواصف الرعدية واركب الدوامات الذهبية لتعبئة الاندفاع.',
+        next: 'المرحلة التالية',
+        retry: 'إعادة المحاولة',
+        goldenShot2: 'رمية ذهبية ×2!',
+        goldenShot3: 'رمية أسطورية ×3!',
+        urgentDelivered: 'بريد عاجل +300!',
+        gustsOn: 'رياح ذهبية!',
+        delivered: '+100',
+        missedUrgent: 'فات البريد العاجل',
+        boostReady: 'الاندفاع جاهز!',
+        stormHit: '⚡ عاصفة! -4ث',
+        stormBreak: '⚡ اختراق +50!',
+        parcelBlown: 'انحرف الطرد!',
+        openWorldBtn: 'العالم المفتوح ∞',
+        stageModeBtn: 'طور المراحل',
+        owBeacons: 'المنارات',
+        owUnlocked: 'انفتح العالم المفتوح!',
+        owRealm1: 'غيوم الغروب',
+        owRealm2: 'البحر الذهبي',
+        owRealm3: 'سماء الفجر',
+        owBeaconLit: '🔥 أُضيئت منارة +400!',
+        owAllLit: 'أضأت جميع منارات السماء 6/6! استمر بالتحليق الحر!',
+        owHint: 'استكشف 3 عوالم سماوية · أرسل الطرود لإضاءة 6 منارات سحابية بلا حدود زمنية!',
+        champTitle: 'أسطورة ساعي السحاب 6/6!',
+        champSub: 'أكملت جميع المراحل! يمكنك الآن التحليق بحرية في العالم المفتوح.',
+        enterOW: 'دخول العالم المفتوح ∞',
+      },
+      en: {
+        title: 'Cloud Courier',
+        desc: 'Glide across sunset clouds between floating islands, dodge thunder storms, and arc mail into brass mailboxes!',
+        start: 'Start Flight',
+        stage: 'Stage',
+        score: 'Score',
+        goal: 'Mail',
+        time: 'Time',
+        best: 'Best Score',
+        bestShort: 'Best',
+        stages: 'Stages',
+        golden: 'Golden Shots',
+        urgent: 'Urgent Mail',
+        resume: 'Resume',
+        restart: 'Restart Stage',
+        soundOn: 'Sound: On',
+        soundOff: 'Sound: Muted',
+        switchLang: 'العربية',
+        exit: 'Main Portal',
+        boost: 'Boost',
+        toss: 'Toss',
+        hintStage1: 'Dodge thunder storms or punch through with Boost · Ride golden winds for ×2/×3 arc shots!',
+        ctrlDesktop: 'WASD / Arrows or Mouse to steer · Space / Click to toss · Shift to Draft Boost',
+        ctrlTouch: 'Use joystick or drag anywhere to steer · Left Boost · Right Toss',
+        winTitle: 'Route Delivered!',
+        winSub: 'All sealed parcels reached the floating brass mailboxes in time.',
+        loseTitle: 'Time Up!',
+        loseSub: 'Avoid storm cores or break through them using Draft Boost.',
+        next: 'Next Stage',
+        retry: 'Try Again',
+        goldenShot2: 'Golden Shot ×2!',
+        goldenShot3: 'Sky Legend ×3!',
+        urgentDelivered: 'Urgent Mail +300!',
+        gustsOn: 'Golden Gusts!',
+        delivered: '+100',
+        missedUrgent: 'Urgent expired',
+        boostReady: 'Boost Ready!',
+        stormHit: '⚡ Storm! -4s',
+        stormBreak: '⚡ Shattered +50!',
+        parcelBlown: 'Blown off course!',
+        openWorldBtn: 'Open World ∞',
+        stageModeBtn: 'Stages Mode',
+        owBeacons: 'Beacons',
+        owUnlocked: 'Open World Unlocked!',
+        owRealm1: 'Sunset Clouds',
+        owRealm2: 'Golden Sea',
+        owRealm3: 'Dawn Azure',
+        owBeaconLit: '🔥 Beacon Lit +400!',
+        owAllLit: 'All 6 Sky Beacons lit! Keep flying endlessly!',
+        owHint: 'Explore 3 sky realms · Toss mail at all 6 Sky Beacons with infinite time!',
+        champTitle: 'Sky Courier Legend 6/6!',
+        champSub: 'All campaign routes complete! Enter the endless Open World Sky Sea now.',
+        enterOW: 'Enter Open World ∞',
+      },
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const shell = $('gameShell');
+    const canvas = $('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let bestScore = (() => {
+      try { return parseInt(localStorage.getItem(STORAGE_BEST) || '0', 10) || 0; } catch { return 0; }
+    })();
+    function saveBest(val) {
+      if (val > bestScore) {
+        bestScore = val;
+        try { localStorage.setItem(STORAGE_BEST, String(bestScore)); } catch {}
+      }
+    }
+
+    // ---------------------------------------------------------
+    // Procedural Web Audio API SFX
+    // ---------------------------------------------------------
+    let audioCtx = null;
+    let muted = false;
+    function unlockAudio() {
+      if (muted) return;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    }
+    function playTone(freq, endFreq, dur, type = 'sine', vol = 0.08, delay = 0) {
+      if (muted || !audioCtx || audioCtx.state !== 'running') return;
+      const t = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      if (endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), t + dur);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(vol, t + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+    }
+    const SFX = {
+      toss: (pwr) => playTone(320 + pwr * 120, 620 + pwr * 180, 0.14, 'triangle', 0.07),
+      deliver: (mult) => {
+        playTone(523, 659, 0.14, 'triangle', 0.09);
+        playTone(659, 784, 0.18, 'triangle', 0.09, 0.07);
+        if (mult >= 2) playTone(987, 1318, 0.28, 'sine', 0.09, 0.14);
+      },
+      urgent: () => {
+        playTone(660, 880, 0.15, 'triangle', 0.1);
+        playTone(880, 1175, 0.25, 'sine', 0.11, 0.09);
+        playTone(1175, 1568, 0.3, 'sine', 0.09, 0.18);
+      },
+      vortex: () => playTone(340, 680, 0.2, 'sine', 0.05),
+      boost: () => playTone(180, 520, 0.32, 'sawtooth', 0.05),
+      win: () => [523, 659, 784, 1046].forEach((f, i) => playTone(f, f, 0.26, 'triangle', 0.09, i * 0.09)),
+      lose: () => playTone(260, 140, 0.36, 'sawtooth', 0.06),
+      zap: () => {
+        playTone(190, 62, 0.28, 'sawtooth', 0.12);
+        playTone(420, 110, 0.18, 'square', 0.06, 0.04);
+      },
+      breakStorm: () => {
+        playTone(380, 760, 0.16, 'triangle', 0.09);
+        playTone(760, 1080, 0.18, 'sine', 0.08, 0.05);
+      },
+      click: () => playTone(440, 520, 0.05, 'sine', 0.04),
+    };
+
+    // ---------------------------------------------------------
+    // UI Localization & Fullscreen
+    // ---------------------------------------------------------
+    function applyLang() {
+      const t = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      $('backIcon').innerHTML = lang === 'ar'
+        ? '<path d="M5 12h14M13 6l6 6-6 6"/>'
+        : '<path d="M19 12H5m6 6-6-6 6-6"/>';
+      $('titleHeading').textContent = t.title;
+      $('titleDesc').textContent = t.desc;
+      $('btnStart').textContent = t.start;
+      $('lblStage').textContent = isOpenWorld ? (lang === 'ar' ? 'العالم' : 'World') : t.stage;
+      $('lblScore').textContent = t.score;
+      $('lblGoal').textContent = isOpenWorld ? t.owBeacons : t.goal;
+      $('lblTime').textContent = t.time;
+      $('lblTitleBest').textContent = t.best;
+      $('lblTitleStages').textContent = t.stages;
+      $('lblResScore').textContent = t.score;
+      $('lblResBest').textContent = t.bestShort;
+      $('lblResGolden').textContent = t.golden;
+      $('lblResUrgent').textContent = t.urgent;
+      $('txtResume').textContent = t.resume;
+      $('txtRestart').textContent = t.restart;
+      $('txtMenuOW').textContent = isOpenWorld ? t.stageModeBtn : t.openWorldBtn;
+      $('btnOpenWorld').textContent = t.openWorldBtn;
+      $('txtMute').textContent = muted ? t.soundOff : t.soundOn;
+      $('icoMute').textContent = muted ? '🔇' : '🔊';
+      $('txtLang').textContent = t.switchLang;
+      $('txtExit').textContent = t.exit;
+      $('txtTouchBoost').textContent = t.boost;
+      $('txtTouchToss').textContent = t.toss;
+      $('stageHint').textContent = isOpenWorld ? t.owHint : t.hintStage1;
+      $('controlsNote').textContent = isTouchDevice ? t.ctrlTouch : t.ctrlDesktop;
+      $('valTitleBest').textContent = String(bestScore);
+    }
+
+    let isFs = false;
+    function syncFsIcon() {
+      $('btnFullscreen').setAttribute('aria-pressed', String(isFs));
+      $('fsIcon').innerHTML = isFs
+        ? '<path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>'
+        : '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>';
+    }
+    function toggleFullscreen() {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!isFs) {
+        isFs = true;
+        const req = shell.requestFullscreen || shell.webkitRequestFullscreen;
+        if (req) {
+          Promise.resolve(req.call(shell)).catch(() => {});
+        }
+      } else {
+        isFs = false;
+        if (fsEl) {
+          const ex = document.exitFullscreen || document.webkitExitFullscreen;
+          if (ex) Promise.resolve(ex.call(document)).catch(() => {});
+        }
+      }
+      syncFsIcon();
+      setTimeout(resizeCanvas, 80);
+    }
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement) { isFs = false; syncFsIcon(); resizeCanvas(); }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isFs) { isFs = false; syncFsIcon(); }
+    });
+
+    // ---------------------------------------------------------
+    // Responsive High-DPI Canvas & World Bounds
+    // ---------------------------------------------------------
+    let viewW = 1280;
+    let viewH = 720;
+    let worldW = 1280;
+    let worldH = 720;
+    let dpr = 1;
+    let particleBudget = 1;
+
+    let isOpenWorld = false;
+    function resizeCanvas() {
+      const rect = shell.getBoundingClientRect();
+      viewW = Math.max(320, rect.width);
+      viewH = Math.max(240, rect.height);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(viewW * dpr);
+      canvas.height = Math.round(viewH * dpr);
+      canvas.style.width = `${viewW}px`;
+      canvas.style.height = `${viewH}px`;
+      worldW = isOpenWorld ? OW_W : viewW;
+      worldH = isOpenWorld ? OW_H : viewH;
+      particleBudget = viewW < 640 ? 0.55 : 1;
+    }
+    window.addEventListener('resize', () => {
+      syncTouchClass();
+      $('controlsNote').textContent = isTouchDevice ? I18N[lang].ctrlTouch : I18N[lang].ctrlDesktop;
+      resizeCanvas();
+    });
+    resizeCanvas();
+
+    // ---------------------------------------------------------
+    // Game State
+    // ---------------------------------------------------------
+    let mode = 'title'; // title | playing | paused | win | lose
+    let stage = 1;
+    let score = 0;
+    let goal = 4;
+    let delivered = 0;
+    let timeLeft = 55;
+    let goldenShots = 0;
+    let urgentCount = 0;
+    let goldenGustTimer = 0;
+    let shakeMag = 0;
+    let timeGlobal = 0;
+    let boostMeter = 35;
+    let boostActiveTimer = 0;
+    let tossCharging = false;
+    let tossCharge = 0;
+    let tossCooldown = 0;
+    let urgentSpawnTimer = 11;
+    let nextParcelUrgent = false;
+    let urgentTimer = 0;
+    let lastStamp = 0;
+
+    const kite = {
+      x: 160,
+      y: 360,
+      vx: 0,
+      vy: 0,
+      angle: 0,
+      hitCd: 0,
+      trail: [],
+      ribbon: [],
+    };
+    let hitFlash = 0;
+
+    let owBeacons = [];
+    let owBeaconsLit = 0;
+    let owCelebrated = false;
+    let owUnlocked = (() => {
+      try { return localStorage.getItem(STORAGE_OW) === '1'; } catch { return false; }
+    })();
+    const cam = { x: 0, y: 0 };
+
+    let clouds = [];
+    let islands = [];
+    let windStreams = [];
+    let crosswinds = [];
+    let parcels = [];
+    let particles = [];
+    let popups = [];
+
+    const keys = {};
+    let steerPointerId = null;
+    let pointerTarget = null;
+    let mouseFollowActive = false;
+    const joyState = { active: false, pointerId: null, x: 0, y: 0, cx: 0, cy: 0, maxR: 34 };
+
+    function initClouds() {
+      clouds = [];
+      const baseCount = isOpenWorld ? 34 : 12;
+      const count = Math.round(baseCount * (viewW < 640 ? 0.75 : 1));
+      for (let i = 0; i < count; i++) {
+        clouds.push({
+          x: Math.random() * worldW,
+          y: Math.random() * worldH * 0.94,
+          r: (isOpenWorld ? 56 : 42) + Math.random() * 68,
+          layer: i % 3,
+          speed: 8 + (i % 3) * 14,
+          alpha: 0.14 + (i % 3) * 0.08,
+        });
+      }
+    }
+
+    function spawnIsland(index, total) {
+      const marginX = Math.max(95, worldW * 0.12);
+      const minY = Math.max(125, worldH * 0.22);
+      const maxY = Math.max(minY + 90, worldH - (isTouchDevice ? 140 : 95));
+      const usableW = Math.max(140, worldW - marginX * 2);
+      const cols = Math.min(total, viewW < 640 ? 2 : 3);
+      const col = index % cols;
+      const xBase = marginX + (col + 0.5) * (usableW / cols);
+      const x = Math.max(marginX, Math.min(worldW - marginX, xBase + (Math.random() - 0.5) * 60));
+      const rows = Math.ceil(total / cols);
+      const row = Math.floor(index / cols);
+      const yBase = minY + (row + 0.5) * ((maxY - minY) / Math.max(1, rows));
+      const y = Math.max(minY, Math.min(maxY, yBase + (Math.random() - 0.5) * 45));
+      return {
+        x,
+        y,
+        w: viewW < 640 ? 78 : 96,
+        bobPhase: Math.random() * Math.PI * 2,
+        needMail: true,
+        deliveredFlash: 0,
+        mailboxX: 0,
+        mailboxY: -34,
+        glow: 0,
+      };
+    }
+
+    function setupStage(num) {
+      isOpenWorld = false;
+      owBeacons = [];
+      owBeaconsLit = 0;
+      owCelebrated = false;
+      worldW = viewW;
+      worldH = viewH;
+      cam.x = 0;
+      cam.y = 0;
+      stage = num;
+      goal = Math.min(8, 3 + num);
+      delivered = 0;
+      timeLeft = Math.max(40, 62 - Math.min(num - 1, 5) * 3);
+      goldenShots = 0;
+      urgentCount = 0;
+      goldenGustTimer = 0;
+      boostMeter = Math.min(100, 35 + num * 4);
+      boostActiveTimer = 0;
+      tossCharging = false;
+      tossCharge = 0;
+      tossCooldown = 0;
+      nextParcelUrgent = false;
+      urgentTimer = 0;
+      urgentSpawnTimer = Math.max(6, 11 - num * 0.6);
+      parcels = [];
+      particles = [];
+      popups = [];
+      shakeMag = 0;
+      pointerTarget = null;
+      mouseFollowActive = false;
+
+      kite.x = Math.min(140, worldW * 0.22);
+      kite.y = worldH * 0.5;
+      kite.vx = 0;
+      kite.vy = 0;
+      kite.angle = 0;
+      kite.hitCd = 0;
+      hitFlash = 0;
+      kite.trail = [];
+      kite.ribbon = Array.from({ length: 12 }, (_, i) => ({ x: kite.x - i * 8, y: kite.y }));
+
+      initClouds();
+
+      // Build floating islands with brass mailboxes
+      const activeIslands = Math.min(goal, viewW < 640 ? 4 : 5);
+      islands = [];
+      for (let i = 0; i < activeIslands; i++) {
+        islands.push(spawnIsland(i, activeIslands));
+      }
+
+      // Golden wind currents + vortices
+      windStreams = [];
+      const windCount = Math.min(4, 2 + Math.floor(num / 2));
+      for (let i = 0; i < windCount; i++) {
+        const horiz = i % 2 === 0;
+        const angle = horiz
+          ? (Math.random() - 0.5) * 0.35
+          : (Math.random() < 0.5 ? -Math.PI * 0.28 : Math.PI * 0.28);
+        windStreams.push({
+          x: worldW * (0.28 + (i + 0.5) * (0.52 / windCount)),
+          y: worldH * (0.26 + ((i * 0.37) % 0.52)),
+          r: viewW < 640 ? 48 : 64,
+          vx: Math.cos(angle) * (120 + num * 10),
+          vy: Math.sin(angle) * (120 + num * 10),
+          phase: i * 1.9,
+          chargeCd: 0,
+        });
+      }
+
+      // Patrolling thunder-storm obstacles starting from Stage 1!
+      crosswinds = [];
+      const stormCount = Math.min(5, 1 + num);
+      for (let i = 0; i < stormCount; i++) {
+        const baseX = worldW * (0.30 + ((i + 0.5) / stormCount) * 0.56);
+        const baseY = worldH * (0.24 + ((i * 0.39 + 0.14) % 0.54));
+        const rBase = viewW < 640 ? 52 : 68;
+        crosswinds.push({
+          baseX,
+          baseY,
+          x: baseX,
+          y: baseY,
+          r: rBase + Math.min(14, num * 2.5),
+          coreR: (rBase + Math.min(14, num * 2.5)) * 0.44,
+          dir: i % 2 === 0 ? -1 : 1,
+          phase: i * 1.7 + Math.random(),
+          patrolAmpX: (i % 2 === 0 ? 1 : -1) * (viewW < 640 ? 34 : 62),
+          patrolAmpY: viewW < 640 ? 48 : 74 + Math.min(40, num * 8),
+          patrolSpeed: 0.72 + Math.min(1.1, num * 0.14) + (i % 3) * 0.12,
+          patrolT: i * 1.35,
+          stunTimer: 0,
+          boltTimer: 0.8 + Math.random() * 1.8,
+          boltFlash: 0,
+        });
+      }
+
+      $('stageHint').classList.toggle('hidden', num !== 1);
+      applyLang();
+      syncHud();
+    }
+
+    function setupOpenWorld() {
+      isOpenWorld = true;
+      worldW = OW_W;
+      worldH = OW_H;
+      stage = 0;
+      goal = 6;
+      delivered = 0;
+      timeLeft = Infinity;
+      goldenShots = 0;
+      urgentCount = 0;
+      goldenGustTimer = 0;
+      boostMeter = 100;
+      boostActiveTimer = 0;
+      tossCharging = false;
+      tossCharge = 0;
+      tossCooldown = 0;
+      nextParcelUrgent = false;
+      urgentTimer = 0;
+      urgentSpawnTimer = 10;
+      owBeaconsLit = 0;
+      owCelebrated = false;
+      parcels = [];
+      particles = [];
+      popups = [];
+      shakeMag = 0;
+      pointerTarget = null;
+      mouseFollowActive = false;
+
+      kite.x = 460;
+      kite.y = OW_H * 0.52;
+      kite.vx = 0;
+      kite.vy = 0;
+      kite.angle = 0;
+      kite.hitCd = 0;
+      hitFlash = 0;
+      kite.ribbon = Array.from({ length: 12 }, (_, i) => ({ x: kite.x - i * 8, y: kite.y }));
+      cam.x = Math.max(0, Math.min(OW_W - viewW, kite.x - viewW * 0.5));
+      cam.y = Math.max(0, Math.min(OW_H - viewH, kite.y - viewH * 0.5));
+
+      initClouds();
+
+      // 6 Grand Sky Beacons across 3 realms
+      owBeacons = [
+        { x: 680, y: 520, lit: false, pulse: 0, realm: 0 },
+        { x: 960, y: 1580, lit: false, pulse: 1.2, realm: 0 },
+        { x: 1620, y: 740, lit: false, pulse: 2.1, realm: 1 },
+        { x: 1780, y: 1680, lit: false, pulse: 3.4, realm: 1 },
+        { x: 2560, y: 540, lit: false, pulse: 4.2, realm: 2 },
+        { x: 2740, y: 1460, lit: false, pulse: 5.0, realm: 2 },
+      ];
+
+      // 12 lush floating islands with brass mailboxes scattered across all 3 realms
+      islands = [];
+      const islSpots = [
+        [440, 880], [820, 1080], [1160, 420], [1240, 1460],
+        [1480, 1180], [1780, 440], [1980, 980], [2120, 1740],
+        [2320, 740], [2480, 1240], [2860, 840], [2920, 1720],
+      ];
+      for (const [ix, iy] of islSpots) {
+        islands.push({
+          x: ix + (Math.random() - 0.5) * 90,
+          y: iy + (Math.random() - 0.5) * 90,
+          w: viewW < 640 ? 84 : 102,
+          bobPhase: Math.random() * Math.PI * 2,
+          needMail: true,
+          deliveredFlash: 0,
+          mailboxX: 0,
+          mailboxY: -34,
+          glow: 0,
+        });
+      }
+
+      // 10 golden wind vortices forming fast sky highways between realms
+      windStreams = [];
+      const streamSpots = [
+        [520, 1260, 0.05], [760, 780, -0.2], [1180, 960, 0.0], [1420, 620, 0.3],
+        [1640, 1380, -0.25], [1940, 640, 0.1], [2160, 1180, 0.0], [2380, 1520, -0.35],
+        [2640, 1020, -0.15], [2880, 660, 0.25],
+      ];
+      streamSpots.forEach(([sx, sy, ang], i) => {
+        windStreams.push({
+          x: sx, y: sy, r: 74,
+          vx: Math.cos(ang) * 195,
+          vy: Math.sin(ang) * 195,
+          phase: i * 1.4,
+          chargeCd: 0,
+        });
+      });
+
+      // 9 patrolling thunder-storms across the sky sea
+      crosswinds = [];
+      const stormSpots = [
+        [880, 620], [1080, 1320], [1380, 900], [1660, 560],
+        [1860, 1320], [2180, 820], [2440, 980], [2680, 1320], [2840, 540],
+      ];
+      stormSpots.forEach(([bx, by], i) => {
+        const rBase = viewW < 640 ? 58 : 74;
+        crosswinds.push({
+          baseX: bx, baseY: by, x: bx, y: by,
+          r: rBase, coreR: rBase * 0.44,
+          dir: i % 2 === 0 ? -1 : 1,
+          phase: i * 1.5,
+          patrolAmpX: 70 + (i % 3) * 28,
+          patrolAmpY: 85 + ((i + 1) % 3) * 24,
+          patrolSpeed: 0.72 + (i % 4) * 0.14,
+          patrolT: i * 1.1,
+          stunTimer: 0,
+          boltTimer: 0.8 + Math.random() * 2.0,
+          boltFlash: 0,
+        });
+      });
+
+      $('stageHint').classList.remove('hidden');
+      applyLang();
+      syncHud();
+    }
+
+    function syncHud() {
+      if (isOpenWorld) {
+        const realmIdx = cam.x < OW_W * 0.31 ? 0 : cam.x < OW_W * 0.62 ? 1 : 2;
+        $('valStage').textContent = `R${realmIdx + 1}`;
+        $('valScore').textContent = String(score);
+        $('valGoal').textContent = `${owBeaconsLit}/6`;
+        const timeEl = $('valTime');
+        timeEl.textContent = '∞';
+        timeEl.classList.remove('urgent');
+      } else {
+        $('valStage').textContent = String(stage);
+        $('valScore').textContent = String(score);
+        $('valGoal').textContent = `${delivered}/${goal}`;
+        const timeEl = $('valTime');
+        timeEl.textContent = String(Math.ceil(timeLeft));
+        timeEl.classList.toggle('urgent', timeLeft <= 10);
+      }
+      $('boostFill').style.width = `${Math.round(boostMeter)}%`;
+      const boostBtn = $('btnTouchBoost');
+      boostBtn.classList.toggle('disabled', boostMeter < 25 && boostActiveTimer <= 0);
+    }
+
+    function addPopup(x, y, text, color = '#fef08a', scale = 1) {
+      popups.push({ x, y, text, color, scale, life: 1.05, vy: -46 });
+    }
+
+    function spawnParticles(x, y, color, count, speed = 130) {
+      const cap = Math.max(4, Math.round(count * particleBudget));
+      for (let i = 0; i < cap; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = speed * (0.35 + Math.random() * 0.85);
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp,
+          r: 2 + Math.random() * 3.5,
+          life: 0.45 + Math.random() * 0.4,
+          maxLife: 0.85,
+          color,
+        });
+      }
+    }
+
+    // ---------------------------------------------------------
+    // Gameplay Actions: Boost & Wind-Assisted Arc Toss
+    // ---------------------------------------------------------
+    function triggerBoost() {
+      if (mode !== 'playing') return;
+      unlockAudio();
+      if (boostMeter < 25 || boostActiveTimer > 0) return;
+      boostMeter = Math.max(0, boostMeter - 35);
+      boostActiveTimer = 2.4;
+      shakeMag = 4;
+      SFX.boost();
+      spawnParticles(kite.x, kite.y, '#7dd3fc', 16, 170);
+      syncHud();
+    }
+
+    function findNearestTargetMailbox() {
+      let best = null;
+      let bestD = Infinity;
+      if (isOpenWorld) {
+        for (const b of owBeacons) {
+          if (b.lit) continue;
+          const d = Math.hypot(b.x - kite.x, (b.y - 38) - kite.y);
+          if (d < 460 && d < bestD) { bestD = d; best = { x: b.x, y: b.y, mailboxY: -38 }; }
+        }
+      }
+      for (const isl of islands) {
+        if (!isl.needMail) continue;
+        const d = Math.hypot(isl.x - kite.x, (isl.y + isl.mailboxY) - kite.y);
+        if (d < bestD) { bestD = d; best = isl; }
+      }
+      return best;
+    }
+
+    function getTossVector(charge) {
+      const pwr = 0.45 + charge * 0.7;
+      const target = findNearestTargetMailbox();
+      let dirX = Math.cos(kite.angle);
+      let dirY = Math.sin(kite.angle) * 0.65 - 0.3;
+      if (target) {
+        const dx = target.x - kite.x;
+        const dy = (target.y + target.mailboxY) - kite.y;
+        const len = Math.hypot(dx, dy) || 1;
+        // Blend smart assist toward nearest mailbox so throws feel responsive on mobile & desktop
+        const assist = 0.72;
+        dirX = dirX * (1 - assist) + (dx / len) * assist;
+        dirY = dirY * (1 - assist) + ((dy - 115 * pwr) / len) * assist;
+      }
+      const norm = Math.hypot(dirX, dirY) || 1;
+      const speed = (360 + pwr * 280) * (viewW < 640 ? 0.88 : 1);
+      return {
+        vx: (dirX / norm) * speed + kite.vx * 0.25,
+        vy: (dirY / norm) * speed + kite.vy * 0.15,
+      };
+    }
+
+    function fireParcel() {
+      if (mode !== 'playing' || tossCooldown > 0) return;
+      unlockAudio();
+      const v = getTossVector(tossCharge);
+      const urgent = nextParcelUrgent;
+      parcels.push({
+        x: kite.x,
+        y: kite.y + 8,
+        vx: v.vx,
+        vy: v.vy,
+        startX: kite.x,
+        startY: kite.y,
+        rot: 0,
+        life: 3.4,
+        windHits: 0,
+        urgent,
+        trail: [],
+      });
+      if (urgent) {
+        nextParcelUrgent = false;
+        urgentTimer = 0;
+      }
+      SFX.toss(tossCharge);
+      spawnParticles(kite.x, kite.y, urgent ? '#fb7185' : '#fef08a', 8, 95);
+      tossCooldown = 0.28;
+      tossCharge = 0;
+      tossCharging = false;
+    }
+
+    function relocateMailbox(isl) {
+      const others = islands.filter((o) => o !== isl);
+      let nx = isl.x;
+      let ny = isl.y;
+      for (let attempt = 0; attempt < 10; attempt++) {
+        nx = 90 + Math.random() * Math.max(120, worldW - 180);
+        ny = Math.max(125, worldH * 0.22) + Math.random() * Math.max(90, worldH - (isTouchDevice ? 280 : 230));
+        if (others.every((o) => Math.hypot(o.x - nx, o.y - ny) > 125)) break;
+      }
+      isl.x = nx;
+      isl.y = ny;
+      isl.needMail = true;
+      isl.deliveredFlash = 0;
+    }
+
+    function endStage(won) {
+      mode = won ? 'win' : 'lose';
+      $('touchDock').classList.remove('active');
+      const isChamp = won && stage >= TOTAL_STAGES;
+      if (won) {
+        const timeBonus = Math.round(timeLeft * 10);
+        score += timeBonus;
+        SFX.win();
+        if (isChamp) {
+          owUnlocked = true;
+          try { localStorage.setItem(STORAGE_OW, '1'); } catch {}
+        }
+      } else {
+        SFX.lose();
+      }
+      saveBest(score);
+      const t = I18N[lang];
+      $('resTitle').textContent = isChamp ? t.champTitle : won ? t.winTitle : t.loseTitle;
+      $('resSub').textContent = isChamp ? t.champSub : won ? t.winSub : t.loseSub;
+      $('valResScore').textContent = String(score);
+      $('valResBest').textContent = String(bestScore);
+      $('valResGolden').textContent = String(goldenShots);
+      $('valResUrgent').textContent = String(urgentCount);
+      $('btnNext').textContent = isChamp ? t.enterOW : won ? t.next : t.retry;
+      $('btnNext').style.display = 'inline-flex';
+      $('resultOverlay').classList.remove('hidden');
+      syncHud();
+    }
+
+    function startGame(stageNum = 1, keepScore = false) {
+      unlockAudio();
+      if (!keepScore) score = 0;
+      setupStage(stageNum);
+      mode = 'playing';
+      $('titleOverlay').classList.add('hidden');
+      $('resultOverlay').classList.add('hidden');
+      $('menuDropdown').classList.remove('open');
+      $('touchDock').classList.add('active');
+    }
+
+    function startOpenWorld() {
+      unlockAudio();
+      score = 0;
+      setupOpenWorld();
+      mode = 'playing';
+      $('titleOverlay').classList.add('hidden');
+      $('resultOverlay').classList.add('hidden');
+      $('menuDropdown').classList.remove('open');
+      $('touchDock').classList.add('active');
+    }
+
+    // ---------------------------------------------------------
+    // Simulation Tick
+    // ---------------------------------------------------------
+    function update(dt) {
+      timeGlobal += dt;
+      if (shakeMag > 0) shakeMag = Math.max(0, shakeMag - dt * 22);
+
+      // Drift ambient sunset clouds even on title screen
+      for (const c of clouds) {
+        c.x -= c.speed * (goldenGustTimer > 0 ? 1.8 : 1) * dt;
+        if (c.x < -c.r * 1.6) {
+          c.x = worldW + c.r * 1.4;
+          c.y = Math.random() * worldH * 0.9;
+        }
+      }
+
+      if (mode !== 'playing') return;
+
+      if (!isOpenWorld) {
+        timeLeft -= dt;
+        if (timeLeft <= 0) {
+          timeLeft = 0;
+          endStage(false);
+          return;
+        }
+      } else if (owBeaconsLit > 0) {
+        boostMeter = Math.min(100, boostMeter + dt * (2.2 + owBeaconsLit * 0.9));
+      }
+
+      if (tossCooldown > 0) tossCooldown -= dt;
+      if (tossCharging) tossCharge = Math.min(1, tossCharge + dt * 1.55);
+      if (boostActiveTimer > 0) boostActiveTimer -= dt;
+      if (goldenGustTimer > 0) goldenGustTimer -= dt;
+      if (kite.hitCd > 0) kite.hitCd = Math.max(0, kite.hitCd - dt);
+      if (hitFlash > 0) hitFlash = Math.max(0, hitFlash - dt * 2.6);
+
+      // Urgent red mail cycle
+      if (!nextParcelUrgent) {
+        urgentSpawnTimer -= dt;
+        if (urgentSpawnTimer <= 0 && delivered < goal) {
+          nextParcelUrgent = true;
+          urgentTimer = 9.5;
+          urgentSpawnTimer = 14;
+          addPopup(kite.x, kite.y - 38, lang === 'ar' ? 'بريد عاجل!' : 'Urgent Mail!', '#fda4af', 1.15);
+          playTone(720, 960, 0.16, 'triangle', 0.08);
+        }
+      } else {
+        urgentTimer -= dt;
+        if (urgentTimer <= 0) {
+          nextParcelUrgent = false;
+          addPopup(kite.x, kite.y - 34, I18N[lang].missedUrgent, '#cbd5e1', 0.9);
+        }
+      }
+
+      // Kite input force (Keyboard + VirtualJoystick + Drag-anywhere)
+      let ix = 0;
+      let iy = 0;
+      if (keys['ArrowLeft'] || keys['KeyA']) ix -= 1;
+      if (keys['ArrowRight'] || keys['KeyD']) ix += 1;
+      if (keys['ArrowUp'] || keys['KeyW']) iy -= 1;
+      if (keys['ArrowDown'] || keys['KeyS']) iy += 1;
+
+      if (ix === 0 && iy === 0 && joyState.active) {
+        ix = joyState.x;
+        iy = joyState.y;
+      } else if (ix === 0 && iy === 0 && pointerTarget && (steerPointerId !== null || mouseFollowActive)) {
+        const dx = (pointerTarget.x + cam.x) - kite.x;
+        const dy = (pointerTarget.y + cam.y) - kite.y;
+        const d = Math.hypot(dx, dy);
+        if (d > 10) {
+          const strength = Math.min(1, d / 95);
+          ix = (dx / d) * strength;
+          iy = (dy / d) * strength;
+        }
+      }
+
+      const speedMult = (boostActiveTimer > 0 ? 1.85 : 1) * (goldenGustTimer > 0 ? 1.28 : 1);
+      const accel = (viewW < 640 ? 920 : 1080) * speedMult;
+      kite.vx += ix * accel * dt;
+      kite.vy += iy * accel * dt;
+
+      // Golden wind currents gently boost & charge draft meter
+      for (const w of windStreams) {
+        w.phase += dt * 2.2;
+        if (w.chargeCd > 0) w.chargeCd -= dt;
+        const dx = kite.x - w.x;
+        const dy = kite.y - w.y;
+        if (Math.hypot(dx, dy) < w.r + 22) {
+          const gMult = goldenGustTimer > 0 ? 1.5 : 1;
+          kite.vx += w.vx * 1.45 * gMult * dt;
+          kite.vy += w.vy * 1.45 * gMult * dt;
+          const prev = boostMeter;
+          boostMeter = Math.min(100, boostMeter + dt * 36);
+          if (prev < 25 && boostMeter >= 25) {
+            addPopup(kite.x, kite.y - 32, I18N[lang].boostReady, '#7dd3fc', 0.95);
+          }
+          if (w.chargeCd <= 0) {
+            SFX.vortex();
+            w.chargeCd = 0.65;
+            spawnParticles(kite.x, kite.y, '#fef08a', 6, 80);
+          }
+        }
+      }
+
+      // Patrolling thunder-storm obstacles: strong wind pull + lethal thunder core penalty unless Boosting!
+      for (const st of crosswinds) {
+        st.phase += dt * 3.4;
+        if (st.boltFlash > 0) st.boltFlash = Math.max(0, st.boltFlash - dt * 4.5);
+        st.boltTimer -= dt;
+        if (st.boltTimer <= 0) {
+          st.boltFlash = 1;
+          st.boltTimer = 1.6 + Math.random() * 2.2;
+        }
+        if (st.stunTimer > 0) {
+          st.stunTimer = Math.max(0, st.stunTimer - dt);
+          continue;
+        }
+        st.patrolT += dt * st.patrolSpeed;
+        st.x = Math.max(84, Math.min(worldW - 84, st.baseX + Math.sin(st.patrolT * 0.78) * st.patrolAmpX));
+        st.y = Math.max(105, Math.min(worldH - 110, st.baseY + Math.cos(st.patrolT) * st.patrolAmpY));
+
+        const dx = kite.x - st.x;
+        const dy = kite.y - st.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < st.r + 18) {
+          if (boostActiveTimer > 0) {
+            // Draft Boost punches cleanly through storms for bonus points!
+            st.stunTimer = 2.8;
+            score += 50;
+            saveBest(score);
+            shakeMag = 6;
+            SFX.breakStorm();
+            spawnParticles(st.x, st.y, '#7dd3fc', 18, 190);
+            addPopup(st.x, st.y - 26, I18N[lang].stormBreak, '#7dd3fc', 1.15);
+          } else {
+            const pullScale = 1 + Math.min(0.85, (stage - 1) * 0.14);
+            kite.vy += st.dir * 520 * pullScale * dt;
+            kite.vx -= 185 * pullScale * dt;
+            // Solid inner thunder core hit -> -4s time penalty + knockback + hit flash!
+            if (dist < st.coreR + 14 && kite.hitCd <= 0) {
+              const nx = (dx / (dist || 1));
+              const ny = (dy / (dist || 1));
+              kite.vx = nx * 420;
+              kite.vy = ny * 420;
+              kite.hitCd = 1.35;
+              if (isOpenWorld) {
+                boostMeter = Math.max(0, boostMeter - 18);
+                addPopup(kite.x, kite.y - 34, '⚡ -18%', '#fda4af', 1.15);
+              } else {
+                timeLeft = Math.max(0, timeLeft - 4);
+                boostMeter = Math.max(0, boostMeter - 12);
+                addPopup(kite.x, kite.y - 34, I18N[lang].stormHit, '#fda4af', 1.25);
+                if (timeLeft <= 0) {
+                  endStage(false);
+                  return;
+                }
+              }
+              hitFlash = 0.85;
+              shakeMag = 11;
+              st.boltFlash = 1;
+              SFX.zap();
+              spawnParticles(kite.x, kite.y, '#fb7185', 20, 210);
+            }
+          }
+        }
+      }
+
+      // Air damping & speed clamp
+      const damp = Math.pow(0.08, dt);
+      kite.vx *= damp;
+      kite.vy *= damp;
+      const maxSpd = 420 * speedMult;
+      const spd = Math.hypot(kite.vx, kite.vy);
+      if (spd > maxSpd) {
+        kite.vx = (kite.vx / spd) * maxSpd;
+        kite.vy = (kite.vy / spd) * maxSpd;
+      }
+
+      kite.x = Math.max(28, Math.min(worldW - 28, kite.x + kite.vx * dt));
+      kite.y = Math.max(78, Math.min(worldH - 36, kite.y + kite.vy * dt));
+      if (isOpenWorld) {
+        const targetCamX = Math.max(0, Math.min(worldW - viewW, kite.x - viewW * 0.5));
+        const targetCamY = Math.max(0, Math.min(worldH - viewH, kite.y - viewH * 0.5));
+        cam.x += (targetCamX - cam.x) * Math.min(1, dt * 6.5);
+        cam.y += (targetCamY - cam.y) * Math.min(1, dt * 6.5);
+      } else {
+        cam.x = 0;
+        cam.y = 0;
+      }
+      if (spd > 20) {
+        const targetAng = Math.atan2(kite.vy, kite.vx);
+        let diff = targetAng - kite.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        kite.angle += diff * Math.min(1, dt * 10);
+      }
+
+      // Silk ribbon physics
+      kite.ribbon[0].x = kite.x - Math.cos(kite.angle) * 18;
+      kite.ribbon[0].y = kite.y - Math.sin(kite.angle) * 18;
+      for (let i = 1; i < kite.ribbon.length; i++) {
+        const p = kite.ribbon[i];
+        const prev = kite.ribbon[i - 1];
+        const dx = p.x - prev.x - 2;
+        const dy = p.y - prev.y + Math.sin(timeGlobal * 8 + i * 0.7) * 0.9;
+        const d = Math.hypot(dx, dy) || 1;
+        const seg = 8;
+        p.x = prev.x + (dx / d) * seg;
+        p.y = prev.y + (dy / d) * seg;
+      }
+
+      if (boostActiveTimer > 0 && Math.random() < 0.75) {
+        spawnParticles(kite.x, kite.y, '#bae6fd', 1, 60);
+      }
+
+      // Islands bobbing
+      for (const isl of islands) {
+        isl.bobPhase += dt * 1.8;
+        if (isl.deliveredFlash > 0) isl.deliveredFlash = Math.max(0, isl.deliveredFlash - dt * 2.2);
+      }
+
+      // Parcels physics & wind-assisted curved shots
+      for (let i = parcels.length - 1; i >= 0; i--) {
+        const p = parcels[i];
+        p.life -= dt;
+        p.vy += 280 * dt; // gentle gravity arc
+        p.rot += dt * 6;
+
+        // Wind streams bend & supercharge parcel arc!
+        for (const w of windStreams) {
+          if (Math.hypot(p.x - w.x, p.y - w.y) < w.r + 20) {
+            p.vx += w.vx * 1.9 * dt;
+            p.vy += (w.vy * 1.2 - 140) * dt;
+            if (p.windHits < 2) {
+              p.windHits += 1;
+              spawnParticles(p.x, p.y, '#fef08a', 6, 85);
+            }
+          }
+        }
+
+        // Active thunder storms deflect non-urgent/unboosted parcels off course!
+        for (const st of crosswinds) {
+          if (st.stunTimer > 0) continue;
+          const sd = Math.hypot(p.x - st.x, p.y - st.y);
+          if (sd < st.r + 10) {
+            const ang = Math.atan2(p.y - st.y, p.x - st.x);
+            p.vx += (Math.cos(ang) * 260 - 120) * dt;
+            p.vy += (Math.sin(ang) * 260 + st.dir * 260) * dt;
+            if (!p.stormWarned && sd < st.coreR + 12) {
+              p.stormWarned = true;
+              spawnParticles(p.x, p.y, '#fda4af', 6, 90);
+              addPopup(p.x, p.y - 18, I18N[lang].parcelBlown, '#fda4af', 0.85);
+            }
+          }
+        }
+
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.trail.push({ x: p.x, y: p.y });
+        if (p.trail.length > 10) p.trail.shift();
+
+        let hit = false;
+        if (isOpenWorld) {
+          for (const b of owBeacons) {
+            if (b.lit) continue;
+            if (Math.hypot(p.x - b.x, p.y - (b.y - 42)) < 56) {
+              hit = true;
+              b.lit = true;
+              owBeaconsLit += 1;
+              score += 400;
+              saveBest(score);
+              boostMeter = 100;
+              goldenGustTimer = 5;
+              shakeMag = 9;
+              SFX.win();
+              spawnParticles(b.x, b.y - 42, '#fef08a', 26, 220);
+              addPopup(b.x, b.y - 68, I18N[lang].owBeaconLit, '#fef08a', 1.3);
+              if (owBeaconsLit >= 6 && !owCelebrated) {
+                owCelebrated = true;
+                addPopup(kite.x, kite.y - 54, I18N[lang].owAllLit, '#7dd3fc', 1.2);
+              }
+              break;
+            }
+          }
+        }
+        if (!hit) {
+          for (const isl of islands) {
+            if (!isl.needMail) continue;
+            const mx = isl.x + isl.mailboxX;
+            const my = isl.y + Math.sin(isl.bobPhase) * 6 + isl.mailboxY;
+            if (Math.hypot(p.x - mx, p.y - my) < (viewW < 640 ? 44 : 48)) {
+              hit = true;
+              delivered += 1;
+              const throwDist = Math.hypot(mx - p.startX, my - p.startY);
+              let mult = 1;
+              if (p.windHits >= 2 || (p.windHits >= 1 && throwDist > 260)) mult = 3;
+              else if (p.windHits >= 1 || throwDist > 240) mult = 2;
+
+              let gained = 100 * mult;
+              if (p.urgent) {
+                gained += 300;
+                urgentCount += 1;
+                goldenGustTimer = 5.5;
+                SFX.urgent();
+                addPopup(mx, my - 36, I18N[lang].urgentDelivered, '#fda4af', 1.2);
+                addPopup(mx, my - 12, I18N[lang].gustsOn, '#fef08a', 0.95);
+              } else {
+                SFX.deliver(mult);
+                if (mult === 3) {
+                  goldenShots += 1;
+                  addPopup(mx, my - 26, I18N[lang].goldenShot3, '#fef08a', 1.25);
+                } else if (mult === 2) {
+                  goldenShots += 1;
+                  addPopup(mx, my - 26, I18N[lang].goldenShot2, '#fcca66', 1.15);
+                } else {
+                  addPopup(mx, my - 22, I18N[lang].delivered, '#fff', 1);
+                }
+              }
+              score += gained;
+              saveBest(score);
+              boostMeter = Math.min(100, boostMeter + (mult >= 2 ? 24 : 12));
+              shakeMag = mult >= 2 ? 7 : 3.5;
+              spawnParticles(mx, my, p.urgent ? '#fb7185' : '#fef08a', mult >= 2 ? 22 : 12, 160);
+              isl.deliveredFlash = 1;
+              if (isOpenWorld || delivered < goal) {
+                isl.needMail = false;
+                setTimeout(() => {
+                  if (mode === 'playing') relocateMailbox(isl);
+                }, 650);
+              } else {
+                isl.needMail = false;
+                setTimeout(() => {
+                  if (mode === 'playing') endStage(true);
+                }, 350);
+              }
+              break;
+            }
+          }
+        }
+
+        if (hit || p.life <= 0 || p.y > worldH + 40 || p.x < -60 || p.x > worldW + 60) {
+          parcels.splice(i, 1);
+        }
+      }
+
+      // Particles & Popups
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.life -= dt;
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vy += 80 * dt;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const pp = popups[i];
+        pp.life -= dt;
+        pp.y += pp.vy * dt;
+        if (pp.life <= 0) popups.splice(i, 1);
+      }
+
+      syncHud();
+    }
+
+    // ---------------------------------------------------------
+    // Renderer (Sunset Clouds, Golden Wind Ribbons, Sky Islands)
+    // ---------------------------------------------------------
+    function draw() {
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      if (shakeMag > 0.2) {
+        ctx.translate((Math.random() - 0.5) * shakeMag, (Math.random() - 0.5) * shakeMag);
+      }
+
+      // Rich sunset twilight sky gradient (blends across 3 realms in Open World!)
+      const sky = ctx.createLinearGradient(0, 0, 0, viewH);
+      if (isOpenWorld) {
+        const p = Math.max(0, Math.min(1, cam.x / Math.max(1, OW_W - viewW)));
+        if (p < 0.5) {
+          sky.addColorStop(0, '#1d1138');
+          sky.addColorStop(0.45, p < 0.28 ? '#5c2653' : '#3e2d68');
+          sky.addColorStop(0.78, '#c95c48');
+          sky.addColorStop(1, '#f4a950');
+        } else {
+          sky.addColorStop(0, '#0f2447');
+          sky.addColorStop(0.45, '#1e4e79');
+          sky.addColorStop(0.78, '#d97757');
+          sky.addColorStop(1, '#fde68a');
+        }
+      } else {
+        sky.addColorStop(0, '#1d1138');
+        sky.addColorStop(0.42, '#5c2653');
+        sky.addColorStop(0.75, '#c95c48');
+        sky.addColorStop(1, '#f4a950');
+      }
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      // Setting sun orb
+      const sunX = viewW * 0.72;
+      const sunY = viewH * 0.72;
+      const sunR = Math.min(viewW, viewH) * 0.22;
+      const sunGrad = ctx.createRadialGradient(sunX, sunY, sunR * 0.1, sunX, sunY, sunR * 2.2);
+      sunGrad.addColorStop(0, 'rgba(255, 247, 205, 0.92)');
+      sunGrad.addColorStop(0.32, 'rgba(252, 202, 102, 0.45)');
+      sunGrad.addColorStop(1, 'rgba(252, 202, 102, 0)');
+      ctx.fillStyle = sunGrad;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, sunR * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // World-space camera transform for Open World
+      ctx.save();
+      if (isOpenWorld) ctx.translate(-cam.x, -cam.y);
+
+      // Parallax clouds
+      for (const c of clouds) {
+        ctx.fillStyle = goldenGustTimer > 0
+          ? `rgba(254, 240, 138, ${c.alpha * 1.3})`
+          : `rgba(255, 232, 214, ${c.alpha})`;
+        ctx.beginPath();
+        ctx.moveTo(c.x + c.r, c.y);
+        ctx.ellipse(c.x, c.y, c.r, c.r * 0.42, 0, 0, Math.PI * 2);
+        ctx.moveTo(c.x - c.r * 0.45 + c.r * 0.65, c.y + 8);
+        ctx.ellipse(c.x - c.r * 0.45, c.y + 8, c.r * 0.65, c.r * 0.34, 0, 0, Math.PI * 2);
+        ctx.moveTo(c.x + c.r * 0.48 + c.r * 0.58, c.y + 6);
+        ctx.ellipse(c.x + c.r * 0.48, c.y + 6, c.r * 0.58, c.r * 0.32, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Golden swirling wind vortices
+      for (const w of windStreams) {
+        ctx.save();
+        ctx.translate(w.x, w.y);
+        const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, w.r);
+        aura.addColorStop(0, 'rgba(254, 240, 138, 0.28)');
+        aura.addColorStop(0.7, 'rgba(245, 158, 11, 0.14)');
+        aura.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(0, 0, w.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.rotate(w.phase);
+        ctx.strokeStyle = goldenGustTimer > 0 ? '#fef08a' : 'rgba(252, 202, 102, 0.72)';
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = 'round';
+        for (let s = 0; s < 3; s++) {
+          const sa = (s * Math.PI * 2) / 3;
+          ctx.beginPath();
+          ctx.arc(0, 0, w.r * 0.62, sa, sa + 1.45);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Direction arrow inside wind current
+        const ang = Math.atan2(w.vy, w.vx);
+        ctx.save();
+        ctx.translate(w.x, w.y);
+        ctx.rotate(ang);
+        ctx.strokeStyle = 'rgba(255, 251, 235, 0.8)';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-12, 0);
+        ctx.lineTo(12, 0);
+        ctx.lineTo(4, -7);
+        ctx.moveTo(12, 0);
+        ctx.lineTo(4, 7);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Patrolling thunder-storm obstacles (dark storm core + electric warning arcs)
+      for (const st of crosswinds) {
+        ctx.save();
+        ctx.translate(st.x, st.y);
+        if (st.stunTimer > 0) {
+          ctx.globalAlpha = 0.28 + Math.sin(timeGlobal * 14) * 0.08;
+        }
+        const sg = ctx.createRadialGradient(0, 0, 6, 0, 0, st.r);
+        sg.addColorStop(0, st.boltFlash > 0.2 ? 'rgba(251, 113, 133, 0.72)' : 'rgba(15, 23, 42, 0.82)');
+        sg.addColorStop(0.5, 'rgba(30, 58, 95, 0.58)');
+        sg.addColorStop(1, 'rgba(30, 58, 95, 0)');
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(0, 0, st.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Outer crosswind swirl ring
+        ctx.strokeStyle = st.stunTimer > 0 ? 'rgba(148, 163, 184, 0.45)' : 'rgba(125, 211, 252, 0.68)';
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.arc(0, 0, st.r * 0.86, st.phase, st.phase + Math.PI * 1.65);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Pulsing danger thunder core
+        const pulse = 1 + Math.sin(timeGlobal * 8 + st.phase) * 0.1;
+        ctx.fillStyle = st.boltFlash > 0.2 ? 'rgba(254, 240, 138, 0.82)' : 'rgba(190, 18, 60, 0.52)';
+        ctx.strokeStyle = st.boltFlash > 0.2 ? '#fef08a' : '#fb7185';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(0, 0, st.coreR * pulse, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Sharp lightning bolt icon inside core
+        ctx.fillStyle = st.boltFlash > 0.2 ? '#fff' : '#fde047';
+        ctx.beginPath();
+        ctx.moveTo(3, -11);
+        ctx.lineTo(-6, 1);
+        ctx.lineTo(0, 1);
+        ctx.lineTo(-3, 12);
+        ctx.lineTo(7, -1);
+        ctx.lineTo(1, -1);
+        ctx.closePath();
+        ctx.fill();
+
+        // Orbiting electric arc spark when active
+        if (st.stunTimer <= 0 && (st.boltFlash > 0.15 || Math.sin(st.phase * 2.1) > 0.55)) {
+          ctx.strokeStyle = 'rgba(254, 240, 138, 0.85)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          const a = st.phase * 1.8;
+          ctx.moveTo(Math.cos(a) * st.coreR, Math.sin(a) * st.coreR);
+          ctx.lineTo(Math.cos(a + 0.35) * (st.r * 0.68), Math.sin(a + 0.35) * (st.r * 0.68));
+          ctx.lineTo(Math.cos(a + 0.15) * (st.r * 0.85), Math.sin(a + 0.15) * (st.r * 0.85));
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Floating Sky Islands & Brass Mailboxes
+      for (const isl of islands) {
+        const iy = isl.y + Math.sin(isl.bobPhase) * 6;
+        ctx.save();
+        ctx.translate(isl.x, iy);
+
+        // Underside rock cone
+        ctx.fillStyle = '#4c324a';
+        ctx.beginPath();
+        ctx.moveTo(-isl.w * 0.45, 0);
+        ctx.lineTo(isl.w * 0.45, 0);
+        ctx.lineTo(isl.w * 0.18, 34);
+        ctx.lineTo(-isl.w * 0.08, 44);
+        ctx.lineTo(-isl.w * 0.28, 26);
+        ctx.closePath();
+        ctx.fill();
+
+        // Lush terrace top
+        ctx.fillStyle = '#15803d';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, isl.w * 0.52, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath();
+        ctx.ellipse(-6, -3, isl.w * 0.36, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Brass Mailbox
+        if (isl.needMail || isl.deliveredFlash > 0) {
+          const pulse = 1 + Math.sin(timeGlobal * 5 + isl.bobPhase) * 0.1;
+          ctx.save();
+          ctx.translate(isl.mailboxX, isl.mailboxY);
+
+          // Beacon ring
+          if (isl.needMail) {
+            ctx.strokeStyle = 'rgba(254, 240, 138, 0.75)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, 26 * pulse, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Post
+          ctx.fillStyle = '#78350f';
+          ctx.fillRect(-3.5, 6, 7, 28);
+
+          // Box body
+          ctx.fillStyle = isl.deliveredFlash > 0 ? '#86efac' : '#f59e0b';
+          ctx.strokeStyle = '#fef3c7';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(-16, -12, 32, 22, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          // Mail slot emblem
+          ctx.fillStyle = '#451a03';
+          ctx.fillRect(-9, -4, 18, 4);
+          // Flag
+          ctx.strokeStyle = '#fb7185';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(15, 2);
+          ctx.lineTo(15, -18);
+          ctx.stroke();
+          ctx.fillStyle = '#fb7185';
+          ctx.fillRect(15, -18, 9, 6);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // Open World Grand Sky Beacons (6 across 3 realms)
+      if (isOpenWorld) {
+        for (const b of owBeacons) {
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          const p = 1 + Math.sin(timeGlobal * 3.8 + b.pulse) * 0.08;
+          // Light pillar when lit
+          if (b.lit) {
+            const beam = ctx.createLinearGradient(0, -40, 0, -240);
+            beam.addColorStop(0, 'rgba(254, 240, 138, 0.55)');
+            beam.addColorStop(1, 'rgba(254, 240, 138, 0)');
+            ctx.fillStyle = beam;
+            ctx.fillRect(-18, -240, 36, 200);
+          }
+          // Pedestal cloud rock
+          ctx.fillStyle = '#3b2442';
+          ctx.beginPath();
+          ctx.moveTo(-46, 0); ctx.lineTo(46, 0); ctx.lineTo(22, 46); ctx.lineTo(-18, 54); ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = b.lit ? '#fef08a' : '#94a3b8';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 50, 14, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Brass beacon spire
+          ctx.fillStyle = '#78350f';
+          ctx.fillRect(-10, -56, 20, 56);
+          ctx.strokeStyle = b.lit ? '#fef08a' : '#f59e0b';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(-10, -56, 20, 56);
+          // Beacon crystal orb
+          ctx.fillStyle = b.lit ? '#fef08a' : 'rgba(148, 163, 184, 0.45)';
+          ctx.beginPath();
+          ctx.arc(0, -64, 16 * p, 0, Math.PI * 2);
+          ctx.fill();
+          if (!b.lit) {
+            ctx.strokeStyle = 'rgba(254, 240, 138, 0.85)';
+            ctx.lineWidth = 2.4;
+            ctx.setLineDash([6, 6]);
+            ctx.beginPath();
+            ctx.arc(0, -42, 44 * p, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+          ctx.restore();
+        }
+      }
+
+      // Live dotted toss preview arc when charging (or subtle preview near mailbox)
+      if (mode === 'playing' && tossCharging) {
+        const v = getTossVector(tossCharge);
+        let px = kite.x;
+        let py = kite.y + 8;
+        let pvx = v.vx;
+        let pvy = v.vy;
+        ctx.fillStyle = nextParcelUrgent ? 'rgba(251, 113, 133, 0.85)' : 'rgba(254, 240, 138, 0.85)';
+        for (let step = 0; step < 16; step++) {
+          const sdt = 0.06;
+          pvy += 280 * sdt;
+          for (const w of windStreams) {
+            if (Math.hypot(px - w.x, py - w.y) < w.r + 20) {
+              pvx += w.vx * 1.9 * sdt;
+              pvy += (w.vy * 1.2 - 140) * sdt;
+            }
+          }
+          px += pvx * sdt;
+          py += pvy * sdt;
+          ctx.globalAlpha = 1 - step / 18;
+          ctx.beginPath();
+          ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // Tossed Parcels
+      for (const p of parcels) {
+        if (p.trail.length > 1) {
+          ctx.strokeStyle = p.urgent
+            ? 'rgba(251, 113, 133, 0.65)'
+            : p.windHits > 0
+              ? 'rgba(254, 240, 138, 0.85)'
+              : 'rgba(255, 255, 255, 0.45)';
+          ctx.lineWidth = p.windHits > 0 ? 4 : 2.5;
+          ctx.beginPath();
+          p.trail.forEach((pt, idx) => {
+            if (idx === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          });
+          ctx.stroke();
+        }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.urgent ? '#fb7185' : '#fffbeb';
+        ctx.strokeStyle = p.urgent ? '#fff1f2' : '#d97706';
+        ctx.lineWidth = 2;
+        ctx.fillRect(-10, -7, 20, 14);
+        ctx.strokeRect(-10, -7, 20, 14);
+        ctx.beginPath();
+        ctx.moveTo(-10, -7);
+        ctx.lineTo(0, 1);
+        ctx.lineTo(10, -7);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Kite ribbon trail
+      if (kite.ribbon.length > 1) {
+        ctx.strokeStyle = boostActiveTimer > 0 ? '#7dd3fc' : nextParcelUrgent ? '#fb7185' : '#f59e0b';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        kite.ribbon.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.stroke();
+      }
+
+      // Faceless Glowing Winged Kite
+      ctx.save();
+      ctx.translate(kite.x, kite.y);
+      ctx.rotate(kite.angle);
+      if (kite.hitCd > 0 && Math.floor(kite.hitCd * 12) % 2 === 0) {
+        ctx.globalAlpha = 0.48;
+      }
+
+      if (boostActiveTimer > 0 || goldenGustTimer > 0) {
+        ctx.fillStyle = boostActiveTimer > 0 ? 'rgba(125, 211, 252, 0.28)' : 'rgba(254, 240, 138, 0.24)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 38, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Wing body
+      const wingGrad = ctx.createLinearGradient(-22, -20, 26, 20);
+      wingGrad.addColorStop(0, '#fef08a');
+      wingGrad.addColorStop(0.55, '#f59e0b');
+      wingGrad.addColorStop(1, '#fb7185');
+      ctx.fillStyle = wingGrad;
+      ctx.strokeStyle = '#fffbeb';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(28, 0);
+      ctx.lineTo(-10, -24);
+      ctx.lineTo(-22, 0);
+      ctx.lineTo(-10, 24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Inner wooden spar
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-20, 0);
+      ctx.lineTo(26, 0);
+      ctx.moveTo(-10, -22);
+      ctx.lineTo(-10, 22);
+      ctx.stroke();
+
+      // Active parcel badge under kite (red glow when urgent!)
+      if (nextParcelUrgent) {
+        ctx.fillStyle = '#fb7185';
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(-10, 14, 16, 11);
+        ctx.strokeRect(-10, 14, 16, 11);
+      }
+      ctx.restore();
+
+      // Particles
+      for (const pt of particles) {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Floating Popups
+      ctx.textAlign = 'center';
+      for (const pp of popups) {
+        ctx.globalAlpha = Math.min(1, pp.life * 1.4);
+        ctx.font = `900 ${Math.round(16 * pp.scale)}px system-ui, "Cairo", sans-serif`;
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(20, 10, 35, 0.85)';
+        ctx.strokeText(pp.text, pp.x, pp.y);
+        ctx.fillStyle = pp.color;
+        ctx.fillText(pp.text, pp.x, pp.y);
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.restore(); // end world-space camera transform
+
+      if (hitFlash > 0.04) {
+        ctx.fillStyle = `rgba(251, 113, 133, ${hitFlash * 0.35})`;
+        ctx.fillRect(0, 0, viewW, viewH);
+      }
+
+      // Open World Screen-Space Minimap (top-right under HUD)
+      if (isOpenWorld && mode === 'playing') {
+        const mw = viewW < 640 ? 116 : 156;
+        const mh = Math.round(mw * (OW_H / OW_W));
+        const mx = viewW - mw - 12;
+        const my = viewW < 640 ? 74 : 78;
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 10, 32, 0.72)';
+        ctx.strokeStyle = 'rgba(252, 202, 102, 0.65)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(mx, my, mw, mh, 10);
+        ctx.fill();
+        ctx.stroke();
+        // 3 Realm bands
+        ctx.fillStyle = 'rgba(92, 38, 83, 0.38)'; ctx.fillRect(mx + 2, my + 2, mw * 0.32, mh - 4);
+        ctx.fillStyle = 'rgba(201, 92, 72, 0.25)'; ctx.fillRect(mx + mw * 0.33, my + 2, mw * 0.33, mh - 4);
+        ctx.fillStyle = 'rgba(30, 78, 121, 0.38)'; ctx.fillRect(mx + mw * 0.66, my + 2, mw * 0.32, mh - 4);
+        // Storms
+        ctx.fillStyle = 'rgba(251, 113, 133, 0.65)';
+        for (const st of crosswinds) {
+          if (st.stunTimer > 0) continue;
+          ctx.beginPath();
+          ctx.arc(mx + (st.x / OW_W) * mw, my + (st.y / OW_H) * mh, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Beacons
+        for (const b of owBeacons) {
+          ctx.fillStyle = b.lit ? '#fef08a' : '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(mx + (b.x / OW_W) * mw, my + (b.y / OW_H) * mh, b.lit ? 3.5 : 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Kite dot
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(mx + (kite.x / OW_W) * mw, my + (kite.y / OW_H) * mh, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function loop(stamp) {
+      if (!lastStamp) lastStamp = stamp;
+      const dt = Math.min(0.05, Math.max(0, (stamp - lastStamp) / 1000));
+      lastStamp = stamp;
+      update(dt);
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    // ---------------------------------------------------------
+    // Input Binding (Unified Pointer Events + Multi-touch + Keys)
+    // ---------------------------------------------------------
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+        e.preventDefault();
+      }
+      keys[e.code] = true;
+      if (e.code === 'Space' && mode === 'playing' && !e.repeat) {
+        unlockAudio();
+        tossCharging = true;
+      }
+      if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyB') && mode === 'playing') {
+        triggerBoost();
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      keys[e.code] = false;
+      if (e.code === 'Space' && tossCharging) fireParcel();
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (mode !== 'playing') return;
+      unlockAudio();
+      if (e.pointerType === 'mouse') {
+        if (e.button === 0) tossCharging = true;
+      } else {
+        if (steerPointerId === null) {
+          steerPointerId = e.pointerId;
+          pointerTarget = { x: e.clientX, y: e.clientY };
+        } else {
+          // Second finger anywhere on canvas tosses parcel!
+          tossCharging = true;
+        }
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (mode !== 'playing') return;
+      if (e.pointerType === 'mouse') {
+        mouseFollowActive = true;
+        pointerTarget = { x: e.clientX, y: e.clientY };
+      } else if (e.pointerId === steerPointerId) {
+        pointerTarget = { x: e.clientX, y: e.clientY };
+      }
+    });
+
+    function releaseCanvasPointer(e) {
+      if (e.pointerType === 'mouse') {
+        if (tossCharging) fireParcel();
+      } else if (e.pointerId === steerPointerId) {
+        steerPointerId = null;
+        pointerTarget = null;
+      } else if (tossCharging) {
+        fireParcel();
+      }
+    }
+    canvas.addEventListener('pointerup', releaseCanvasPointer);
+    canvas.addEventListener('pointercancel', releaseCanvasPointer);
+
+    // Touch VirtualJoystick (bottom-left) — matches reference VirtualJoystick.tsx
+    const vjoyPad = $('vjoyPad');
+    const vjoyKnob = $('vjoyKnob');
+    function resetJoy() {
+      joyState.active = false;
+      joyState.pointerId = null;
+      joyState.x = 0;
+      joyState.y = 0;
+      vjoyKnob.style.transform = 'translate3d(0, 0, 0)';
+    }
+    function updateJoyPos(clientX, clientY) {
+      const dx = clientX - joyState.cx;
+      const dy = clientY - joyState.cy;
+      const d = Math.hypot(dx, dy);
+      const maxR = joyState.maxR;
+      const clamped = Math.min(d, maxR);
+      const ang = Math.atan2(dy, dx);
+      const kx = d > 0 ? Math.cos(ang) * clamped : 0;
+      const ky = d > 0 ? Math.sin(ang) * clamped : 0;
+      vjoyKnob.style.transform = `translate3d(${kx.toFixed(1)}px, ${ky.toFixed(1)}px, 0)`;
+      const norm = d / maxR;
+      const dead = 0.12;
+      if (norm < dead) {
+        joyState.x = 0;
+        joyState.y = 0;
+      } else {
+        const mag = Math.min(1, (norm - dead) / (1 - dead));
+        joyState.x = Math.cos(ang) * mag;
+        joyState.y = Math.sin(ang) * mag;
+      }
+    }
+    vjoyPad.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      unlockAudio();
+      isTouchDevice = true;
+      document.body.classList.add('is-touch');
+      const rect = vjoyPad.getBoundingClientRect();
+      joyState.active = true;
+      joyState.pointerId = e.pointerId;
+      joyState.cx = rect.left + rect.width * 0.5;
+      joyState.cy = rect.top + rect.height * 0.5;
+      joyState.maxR = Math.max(24, rect.width * 0.31);
+      try { vjoyPad.setPointerCapture(e.pointerId); } catch {}
+      updateJoyPos(e.clientX, e.clientY);
+    });
+    vjoyPad.addEventListener('pointermove', (e) => {
+      if (!joyState.active || e.pointerId !== joyState.pointerId) return;
+      e.preventDefault();
+      updateJoyPos(e.clientX, e.clientY);
+    });
+    const endJoy = (e) => {
+      if (e.pointerId !== joyState.pointerId) return;
+      resetJoy();
+    };
+    vjoyPad.addEventListener('pointerup', endJoy);
+    vjoyPad.addEventListener('pointercancel', endJoy);
+
+    // Activate touch dock immediately when any touch/pen input occurs
+    window.addEventListener('pointerdown', (e) => {
+      if ((e.pointerType === 'touch' || e.pointerType === 'pen') && !isTouchDevice) {
+        isTouchDevice = true;
+        document.body.classList.add('is-touch');
+        $('controlsNote').textContent = I18N[lang].ctrlTouch;
+      }
+    }, { passive: true });
+
+    // Touch buttons (Boost LEFT, Toss RIGHT)
+    const btnTouchToss = $('btnTouchToss');
+    btnTouchToss.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      unlockAudio();
+      tossCharging = true;
+      btnTouchToss.classList.add('pressed');
+    });
+    const endTouchToss = (e) => {
+      e.preventDefault();
+      btnTouchToss.classList.remove('pressed');
+      if (tossCharging) fireParcel();
+    };
+    btnTouchToss.addEventListener('pointerup', endTouchToss);
+    btnTouchToss.addEventListener('pointercancel', endTouchToss);
+
+    $('btnTouchBoost').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      triggerBoost();
+    });
+
+    // Header & Menu Buttons
+    $('btnStart').addEventListener('click', () => startGame(1, false));
+    $('btnOpenWorld').addEventListener('click', () => startOpenWorld());
+    $('btnNext').addEventListener('click', () => {
+      SFX.click();
+      if (mode === 'win' && stage >= TOTAL_STAGES) startOpenWorld();
+      else if (mode === 'win') startGame(stage + 1, true);
+      else startGame(stage, false);
+    });
+    $('btnReplay').addEventListener('click', () => {
+      SFX.click();
+      if (isOpenWorld) startOpenWorld();
+      else startGame(stage, mode === 'win');
+    });
+    $('btnFullscreen').addEventListener('click', toggleFullscreen);
+    function goPortal() {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'nq-exit-game' }, window.location.origin);
+        return;
+      }
+      if (window.history.length > 1) window.history.back();
+      else window.location.href = '/';
+    }
+
+    $('btnBack').addEventListener('click', goPortal);
+
+    const menuEl = $('menuDropdown');
+    $('btnMenu').addEventListener('click', (e) => {
+      e.stopPropagation();
+      SFX.click();
+      const willOpen = !menuEl.classList.contains('open');
+      menuEl.classList.toggle('open', willOpen);
+      if (willOpen && mode === 'playing') mode = 'paused';
+      else if (!willOpen && mode === 'paused') mode = 'playing';
+    });
+    $('menuResume').addEventListener('click', () => {
+      menuEl.classList.remove('open');
+      if (mode === 'paused') mode = 'playing';
+    });
+    $('menuRestart').addEventListener('click', () => {
+      menuEl.classList.remove('open');
+      if (isOpenWorld) startOpenWorld();
+      else startGame(stage, false);
+    });
+    $('menuOpenWorld').addEventListener('click', () => {
+      menuEl.classList.remove('open');
+      if (isOpenWorld) startGame(1, false);
+      else startOpenWorld();
+    });
+    $('menuMute').addEventListener('click', () => {
+      muted = !muted;
+      applyLang();
+    });
+    $('menuLang').addEventListener('click', () => {
+      lang = lang === 'ar' ? 'en' : 'ar';
+      try { localStorage.setItem(STORAGE_LANG, lang); } catch {}
+      applyLang();
+    });
+    $('menuExit').addEventListener('click', goPortal);
+    document.addEventListener('click', (e) => {
+      if (menuEl.classList.contains('open') && !menuEl.contains(e.target) && e.target !== $('btnMenu')) {
+        menuEl.classList.remove('open');
+        if (mode === 'paused') mode = 'playing';
+      }
+    });
+
+    // Boot
+    applyLang();
+    initClouds();
+    const bootParams = new URLSearchParams(window.location.search);
+    if (bootParams.get('mode') === 'openworld') {
+      startOpenWorld();
+    } else {
+      setupStage(1);
+      if (bootParams.get('autostart') === '1') startGame(1, false);
+    }
+    requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>

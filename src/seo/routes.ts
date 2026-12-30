@@ -86,6 +86,9 @@ export const ROUTE_SEO: Record<RoutePath, RouteSeo> = {
   '/oasis-memory': cardSeo('oasis-memory'),
   '/caravan-match': cardSeo('caravan-match'),
   '/scroll-guardian': cardSeo('scroll-guardian'),
+  '/cloud-courier': cardSeo('cloud-courier'),
+  '/echo-lighthouse': cardSeo('echo-lighthouse'),
+  '/neon-drift-escape': cardSeo('neon-drift-escape'),
 
   '/noor-words/gallery': {
     path: '/noor-words/gallery',

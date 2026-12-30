@@ -35,7 +35,10 @@ export type RoutePath =
   | '/oasis-guardians'
   | '/orbital-tether'
   | '/dawn-bee'
-  | '/sunshield-mirror';
+  | '/sunshield-mirror'
+  | '/cloud-courier'
+  | '/echo-lighthouse'
+  | '/neon-drift-escape';
 
 export interface AlMizanProgress {
   score: number;
@@ -152,6 +155,9 @@ const VALID_ROUTES = new Set<string>([
   '/orbital-tether',
   '/dawn-bee',
   '/sunshield-mirror',
+  '/cloud-courier',
+  '/echo-lighthouse',
+  '/neon-drift-escape',
 ]);
 
 const DEFAULT_NOOR_WORDS_STARS: Record<number, number> = {
