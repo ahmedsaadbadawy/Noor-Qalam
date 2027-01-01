@@ -38,7 +38,13 @@
       --border: rgba(34, 211, 238, 0.42);
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
 
     html, body {
       margin: 0;
@@ -1964,37 +1970,64 @@
     canvas.addEventListener('pointerup', endSteer);
     canvas.addEventListener('pointercancel', endSteer);
 
-    // Interactive Steering Buttons (slide-friendly across left/right pad)
+    // Interactive Steering Buttons (slide-friendly across left/right buttons; clears outside bounds)
     const steerPad = $('steerPad');
-    function dirFromPadPoint(clientX) {
-      const rect = steerPad.getBoundingClientRect();
-      return clientX < rect.left + rect.width * 0.5 ? -1 : 1;
+    const btnSteerLeftEl = $('btnSteerLeft');
+    const btnSteerRightEl = $('btnSteerRight');
+    function dirFromPadPoint(clientX, clientY) {
+      const elUnder = typeof document.elementFromPoint === 'function'
+        ? document.elementFromPoint(clientX, clientY)
+        : null;
+      if (elUnder) {
+        if (elUnder === btnSteerLeftEl || btnSteerLeftEl.contains(elUnder)) return -1;
+        if (elUnder === btnSteerRightEl || btnSteerRightEl.contains(elUnder)) return 1;
+      }
+      const lRect = btnSteerLeftEl.getBoundingClientRect();
+      if (clientX >= lRect.left && clientX <= lRect.right && clientY >= lRect.top && clientY <= lRect.bottom) return -1;
+      const rRect = btnSteerRightEl.getBoundingClientRect();
+      if (clientX >= rRect.left && clientX <= rRect.right && clientY >= rRect.top && clientY <= rRect.bottom) return 1;
+      return 0;
     }
-    const bindSteerBtn = (el, fixedDir) => {
-      el.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        unlockAudio();
-        isTouchDevice = true;
-        document.body.classList.add('is-touch');
-        padSteerPointers.set(e.pointerId, fixedDir);
-        try { el.setPointerCapture(e.pointerId); } catch {}
-        recomputeTouchSteer();
-      });
-      el.addEventListener('pointermove', (e) => {
-        if (!padSteerPointers.has(e.pointerId)) return;
-        padSteerPointers.set(e.pointerId, dirFromPadPoint(e.clientX));
-        recomputeTouchSteer();
-      });
-      const endPad = (e) => {
-        padSteerPointers.delete(e.pointerId);
-        recomputeTouchSteer();
-      };
-      el.addEventListener('pointerup', endPad);
-      el.addEventListener('pointercancel', endPad);
+    const handlePadDown = (e) => {
+      const dir = dirFromPadPoint(e.clientX, e.clientY);
+      if (dir === 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      unlockAudio();
+      isTouchDevice = true;
+      document.body.classList.add('is-touch');
+      padSteerPointers.set(e.pointerId, dir);
+      try { steerPad.setPointerCapture(e.pointerId); } catch {}
+      recomputeTouchSteer();
     };
-    bindSteerBtn($('btnSteerLeft'), -1);
-    bindSteerBtn($('btnSteerRight'), 1);
+    const handlePadMove = (e) => {
+      if (!padSteerPointers.has(e.pointerId)) return;
+      e.preventDefault();
+      const dir = dirFromPadPoint(e.clientX, e.clientY);
+      if (padSteerPointers.get(e.pointerId) !== dir) {
+        padSteerPointers.set(e.pointerId, dir);
+        recomputeTouchSteer();
+      }
+    };
+    const handlePadEnd = (e) => {
+      if (!padSteerPointers.has(e.pointerId)) return;
+      padSteerPointers.delete(e.pointerId);
+      try {
+        if (steerPad.hasPointerCapture(e.pointerId)) steerPad.releasePointerCapture(e.pointerId);
+      } catch {}
+      recomputeTouchSteer();
+    };
+    steerPad.addEventListener('pointerdown', handlePadDown);
+    steerPad.addEventListener('pointermove', handlePadMove);
+    steerPad.addEventListener('pointerup', handlePadEnd);
+    steerPad.addEventListener('pointercancel', handlePadEnd);
+    steerPad.addEventListener('lostpointercapture', handlePadEnd);
+    window.addEventListener('blur', () => {
+      keys = {};
+      activeSteerPointers.clear();
+      padSteerPointers.clear();
+      recomputeTouchSteer();
+    });
 
     window.addEventListener('pointerdown', (e) => {
       if ((e.pointerType === 'touch' || e.pointerType === 'pen') && !isTouchDevice) {
@@ -2077,6 +2110,11 @@
         if (mode === 'paused') mode = 'playing';
       }
     });
+
+    // Block long-press Copy/Paste callouts & text selection on game controls
+    document.addEventListener('contextmenu', (e) => e.preventDefault(), { capture: true });
+    document.addEventListener('selectstart', (e) => e.preventDefault(), { capture: true });
+    document.addEventListener('dragstart', (e) => e.preventDefault(), { capture: true });
 
     applyLang();
     initRain();

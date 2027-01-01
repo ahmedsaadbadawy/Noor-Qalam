@@ -38,7 +38,13 @@
       --border: rgba(56, 189, 248, 0.36);
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
 
     html, body {
       margin: 0;
@@ -218,8 +224,8 @@
     .vjoy {
       pointer-events: auto;
       position: relative;
-      width: 108px;
-      height: 108px;
+      width: 126px;
+      height: 126px;
       border-radius: 999px;
       background: rgba(6, 22, 38, 0.56);
       border: 2px solid rgba(125, 211, 252, 0.55);
@@ -233,8 +239,8 @@
     .vjoy-ring { width: 52%; height: 52%; border-radius: 999px; border: 1.5px dashed rgba(254, 240, 138, 0.38); pointer-events: none; }
     .vjoy-knob {
       position: absolute;
-      width: 44px;
-      height: 44px;
+      width: 52px;
+      height: 52px;
       border-radius: 999px;
       background: radial-gradient(circle at 35% 30%, #fef08a, #0284c7);
       border: 2px solid #f0f9ff;
@@ -295,8 +301,8 @@
 
     @media (min-width: 700px) and (min-height: 600px) {
       .touch-dock { padding: 0 28px; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); gap: 18px; }
-      .vjoy { width: 128px; height: 128px; }
-      .vjoy-knob { width: 52px; height: 52px; }
+      .vjoy { width: 146px; height: 146px; }
+      .vjoy-knob { width: 60px; height: 60px; }
       .touch-gold { width: 80px; height: 80px; min-width: 80px; min-height: 80px; }
       .touch-pulse { width: 96px; height: 96px; min-width: 96px; min-height: 96px; }
     }
@@ -379,8 +385,8 @@
       .stat-value { font-size: 13px; }
       .stage-hint { display: none !important; }
       .touch-dock { bottom: 10px; }
-      .vjoy { width: 92px; height: 92px; }
-      .vjoy-knob { width: 38px; height: 38px; }
+      .vjoy { width: 106px; height: 106px; }
+      .vjoy-knob { width: 44px; height: 44px; }
       .touch-gold { width: 60px; height: 60px; min-width: 60px; min-height: 60px; }
       .touch-pulse { width: 72px; height: 72px; min-width: 72px; min-height: 72px; }
       .modal-card { padding: 16px 18px; }
@@ -2081,6 +2087,11 @@
         if (mode === 'paused') mode = 'playing';
       }
     });
+
+    // Block long-press Copy/Paste callouts & text selection on game controls
+    document.addEventListener('contextmenu', (e) => e.preventDefault(), { capture: true });
+    document.addEventListener('selectstart', (e) => e.preventDefault(), { capture: true });
+    document.addEventListener('dragstart', (e) => e.preventDefault(), { capture: true });
 
     applyLang();
     initRain();

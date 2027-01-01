@@ -43,6 +43,9 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
 
     html, body {
@@ -266,8 +269,8 @@
     .vjoy {
       pointer-events: auto;
       position: relative;
-      width: 112px;
-      height: 112px;
+      width: 130px;
+      height: 130px;
       border-radius: 999px;
       background: rgba(24, 15, 42, 0.56);
       border: 2px solid rgba(252, 202, 102, 0.45);
@@ -295,8 +298,8 @@
     }
     .vjoy-knob {
       position: relative;
-      width: 46px;
-      height: 46px;
+      width: 54px;
+      height: 54px;
       border-radius: 999px;
       background: radial-gradient(circle at 32% 30%, #fef08a, #f59e0b);
       border: 2px solid #fff7ed;
@@ -352,8 +355,8 @@
 
     /* Larger tablet ergonomics */
     @media (min-width: 700px) and (min-height: 600px) {
-      .vjoy { width: 132px; height: 132px; }
-      .vjoy-knob { width: 54px; height: 54px; }
+      .vjoy { width: 150px; height: 150px; }
+      .vjoy-knob { width: 62px; height: 62px; }
       .touch-boost { width: 78px; height: 78px; min-width: 78px; min-height: 78px; }
       .touch-toss { width: 96px; height: 96px; min-width: 96px; min-height: 96px; }
       .touch-dock { padding: 0 28px; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
@@ -465,8 +468,8 @@
       .stat-value { font-size: 13px; }
       .stage-hint { display: none !important; }
       .touch-dock { bottom: 10px; }
-      .vjoy { width: 96px; height: 96px; }
-      .vjoy-knob { width: 38px; height: 38px; }
+      .vjoy { width: 110px; height: 110px; }
+      .vjoy-knob { width: 44px; height: 44px; }
       .touch-toss { width: 72px; height: 72px; min-width: 72px; min-height: 72px; }
       .touch-boost { width: 60px; height: 60px; min-width: 60px; min-height: 60px; }
       .modal-card { padding: 16px 18px; }
@@ -2550,6 +2553,11 @@
         if (mode === 'paused') mode = 'playing';
       }
     });
+
+    // Block long-press Copy/Paste callouts & text selection on game controls
+    document.addEventListener('contextmenu', (e) => e.preventDefault(), { capture: true });
+    document.addEventListener('selectstart', (e) => e.preventDefault(), { capture: true });
+    document.addEventListener('dragstart', (e) => e.preventDefault(), { capture: true });
 
     // Boot
     applyLang();
