@@ -1471,7 +1471,7 @@ export const Rahmani: React.FC = () => {
                 <VirtualJoystick
                   onChange={handleJoystick}
                   accent="amber"
-                  size={isPhoneLandscape ? 82 : isCompactLandscape ? 92 : 112}
+                  size={isPhoneLandscape ? 96 : isCompactLandscape ? 108 : 130}
                   ariaLabel={isAr ? 'عصا توجيه السفينة' : 'Ship Steering Joystick'}
                 />
               </div>

@@ -7,7 +7,15 @@ import { playSound } from '../utils/sound';
 import { useIslamicFactPopup } from '../components/IslamicFactPopup';
 import { MobileMenuDropdown } from '../components/MobileMenuDropdown';
 import { VirtualJoystick } from '../components/VirtualJoystick';
-import { JoystickOutput } from '../utils/mobileControls';
+import { SlideDirectionPad } from '../components/SlideDirectionPad';
+import {
+  JoystickOutput,
+  mergeHorizontalInput,
+  shouldTriggerJoystickJump,
+  SlideDirection,
+} from '../utils/mobileControls';
+
+const HAS_DEDICATED_JUMP_BUTTON = true;
 
 const CW = 960;
 const CH = 540;
@@ -523,7 +531,21 @@ export const OasisBouncer: React.FC = () => {
   const [worldBanner, setWorldBanner] = useState<string | null>(null);
 
   const inputRef = useRef({ left: false, right: false, jumpQueued: false, slamQueued: false, dashQueued: false });
+  const keyDirRef = useRef({ left: false, right: false });
+  const joyDirRef = useRef({ left: false, right: false });
+  const touchDirRef = useRef<SlideDirection>(null);
   const joyJumpHeldRef = useRef(false);
+  const syncHorizontalInput = useCallback(() => {
+    const merged = mergeHorizontalInput(
+      keyDirRef.current.left,
+      keyDirRef.current.right,
+      touchDirRef.current,
+      joyDirRef.current.left,
+      joyDirRef.current.right
+    );
+    inputRef.current.left = merged.left;
+    inputRef.current.right = merged.right;
+  }, []);
   const levelRef = useRef<BouncerLevel>(BOUNCER_LEVELS[0]);
   const modeRef = useRef(mode);
   modeRef.current = mode;
@@ -621,8 +643,8 @@ export const OasisBouncer: React.FC = () => {
     const down = (e: KeyboardEvent) => {
       if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key)) e.preventDefault();
       const k = e.key.toLowerCase();
-      if (k === 'arrowleft' || k === 'a') inputRef.current.left = true;
-      if (k === 'arrowright' || k === 'd') inputRef.current.right = true;
+      if (k === 'arrowleft' || k === 'a') { keyDirRef.current.left = true; syncHorizontalInput(); }
+      if (k === 'arrowright' || k === 'd') { keyDirRef.current.right = true; syncHorizontalInput(); }
       if (k === 'arrowup' || k === 'w' || k === ' ') inputRef.current.jumpQueued = true;
       if (k === 'arrowdown' || k === 's') inputRef.current.slamQueued = true;
       if (k === 'shift' || k === 'k' || k === 'x') inputRef.current.dashQueued = true;
@@ -633,16 +655,23 @@ export const OasisBouncer: React.FC = () => {
     };
     const up = (e: KeyboardEvent) => {
       const k = e.key.toLowerCase();
-      if (k === 'arrowleft' || k === 'a') inputRef.current.left = false;
-      if (k === 'arrowright' || k === 'd') inputRef.current.right = false;
+      if (k === 'arrowleft' || k === 'a') { keyDirRef.current.left = false; syncHorizontalInput(); }
+      if (k === 'arrowright' || k === 'd') { keyDirRef.current.right = false; syncHorizontalInput(); }
+    };
+    const onBlur = () => {
+      keyDirRef.current.left = false;
+      keyDirRef.current.right = false;
+      syncHorizontalInput();
     };
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
+    window.addEventListener('blur', onBlur);
     return () => {
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', onBlur);
     };
-  }, [levelIdx, resetLevel, startOpenWorld]);
+  }, [levelIdx, resetLevel, startOpenWorld, syncHorizontalInput]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -1399,57 +1428,65 @@ export const OasisBouncer: React.FC = () => {
           dir="ltr"
         >
           <VirtualJoystick
+            hasDedicatedJumpButton={HAS_DEDICATED_JUMP_BUTTON}
             onChange={(st: JoystickOutput) => {
-              inputRef.current.left = st.left;
-              inputRef.current.right = st.right;
-              if (st.dy < -0.7 && !joyJumpHeldRef.current) {
-                inputRef.current.jumpQueued = true;
-                joyJumpHeldRef.current = true;
-              } else if (st.dy >= -0.45) {
+              joyDirRef.current.left = st.left;
+              joyDirRef.current.right = st.right;
+              syncHorizontalInput();
+              // Disable upward jump when a dedicated Jump button exists in the controls
+              if (shouldTriggerJoystickJump(st.ny, HAS_DEDICATED_JUMP_BUTTON, 0.7)) {
+                if (!joyJumpHeldRef.current) {
+                  inputRef.current.jumpQueued = true;
+                  joyJumpHeldRef.current = true;
+                }
+              } else if (st.ny >= -0.45) {
                 joyJumpHeldRef.current = false;
               }
             }}
             accent="teal"
-            size={isPhoneLandscape ? 82 : isCompactLandscape ? 92 : 108}
-            ariaLabel={isAr ? 'عصا التحكم بالقفز والحركة' : 'Movement Joystick'}
+            size={isPhoneLandscape ? 96 : isCompactLandscape ? 108 : 126}
+            ariaLabel={isAr ? 'عصا التحكم بالحركة' : 'Movement Joystick'}
           />
           <div className={`flex items-center justify-end gap-1.5 sm:gap-2 ${isPhoneLandscape ? 'flex-nowrap' : 'flex-wrap'}`}>
-            <button onPointerDown={() => { inputRef.current.slamQueued = true; }} className={`${isPhoneLandscape ? 'px-2.5 h-10 text-xs opacity-90' : 'px-2.5 sm:px-4 h-12 text-xs sm:text-sm'} rounded-2xl bg-[#fde047]/25 border border-[#fde047]/60 text-[#fef08a] font-extrabold flex items-center gap-1 cursor-pointer touch-none select-none active:scale-95`}>
+            <button onContextMenu={(e) => e.preventDefault()} onPointerDown={() => { inputRef.current.slamQueued = true; }} style={{ WebkitTouchCallout: 'none' }} className={`${isPhoneLandscape ? 'px-3 h-10 text-xs opacity-90' : 'px-3 sm:px-4 h-12 text-xs sm:text-sm'} rounded-2xl bg-[#fde047]/25 border border-[#fde047]/60 text-[#fef08a] font-extrabold flex items-center gap-1 cursor-pointer touch-none select-none active:scale-95`}>
               <Icon name="arrow_downward" size={isPhoneLandscape ? 15 : 17} /><span>{isAr ? 'ضربة' : 'Slam'}</span>
             </button>
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <button onPointerDown={() => { inputRef.current.dashQueued = true; }} className={`${isPhoneLandscape ? 'px-2.5 h-10 text-xs opacity-90' : 'px-2.5 sm:px-4 h-12 text-xs sm:text-sm'} rounded-2xl font-extrabold flex items-center gap-1 border cursor-pointer touch-none select-none active:scale-95 ${hud.dashReady >= 1 ? 'bg-[#5eead4] text-[#042f2e] border-white shadow-lg' : 'bg-white/10 text-white/40 border-white/15'}`}>
-                <Icon name="bolt" size={isPhoneLandscape ? 15 : 17} /><span>{isAr ? 'اندفاع' : 'Dash'}</span>
-              </button>
-              <button onPointerDown={() => { inputRef.current.jumpQueued = true; }} className={`${isPhoneLandscape ? 'px-3 h-10 text-xs opacity-90' : 'px-3 sm:px-4 h-12 text-xs sm:text-sm'} rounded-2xl bg-[#5eead4]/25 border border-[#5eead4]/60 text-[#99f6e4] font-extrabold flex items-center gap-1 cursor-pointer touch-none select-none active:scale-95`}>
-                <Icon name="arrow_upward" size={isPhoneLandscape ? 15 : 17} /><span>{isAr ? 'قفز' : 'Jump'}</span>
-              </button>
-            </div>
+            <button onContextMenu={(e) => e.preventDefault()} onPointerDown={() => { inputRef.current.jumpQueued = true; }} style={{ WebkitTouchCallout: 'none' }} className={`${isPhoneLandscape ? 'px-3.5 h-10 text-xs opacity-90' : 'px-3.5 sm:px-5 h-12 text-xs sm:text-sm'} rounded-2xl bg-[#5eead4]/25 border border-[#5eead4]/60 text-[#99f6e4] font-extrabold flex items-center gap-1 cursor-pointer touch-none select-none active:scale-95`}>
+              <Icon name="arrow_upward" size={isPhoneLandscape ? 15 : 17} /><span>{isAr ? 'قفز' : 'Jump'}</span>
+            </button>
           </div>
         </div>
 
         {/* Desktop Buttons & Keyboard Hint */}
         <div className="hidden lg:flex w-full items-center justify-between gap-1.5 pt-1 shrink-0" dir="ltr">
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <button onPointerDown={() => { inputRef.current.left = true; }} onPointerUp={() => { inputRef.current.left = false; }} onPointerLeave={() => { inputRef.current.left = false; }} onPointerCancel={() => { inputRef.current.left = false; }} className="w-12 h-12 sm:w-14 rounded-2xl bg-white/15 active:bg-[#5eead4] active:text-[#042f2e] border border-white/20 flex items-center justify-center cursor-pointer touch-none select-none"><Icon name="arrow_back" size={20} /></button>
-            <button onPointerDown={() => { inputRef.current.right = true; }} onPointerUp={() => { inputRef.current.right = false; }} onPointerLeave={() => { inputRef.current.right = false; }} onPointerCancel={() => { inputRef.current.right = false; }} className="w-12 h-12 sm:w-14 rounded-2xl bg-white/15 active:bg-[#5eead4] active:text-[#042f2e] border border-white/20 flex items-center justify-center cursor-pointer touch-none select-none"><Icon name="arrow_forward" size={20} /></button>
-          </div>
+          <SlideDirectionPad
+            dir="ltr"
+            containerClassName="flex items-center gap-1.5 sm:gap-2"
+            onDirectionChange={(dir) => {
+              touchDirRef.current = dir;
+              syncHorizontalInput();
+            }}
+            leftAriaLabel={isAr ? 'يسار' : 'Move Left'}
+            rightAriaLabel={isAr ? 'يمين' : 'Move Right'}
+            activeClassName="is-slide-active-teal"
+            leftButtonClassName="w-12 h-12 sm:w-14 rounded-2xl bg-white/15 active:bg-[#5eead4] active:text-[#042f2e] border border-white/20 flex items-center justify-center cursor-pointer transition-transform"
+            rightButtonClassName="w-12 h-12 sm:w-14 rounded-2xl bg-white/15 active:bg-[#5eead4] active:text-[#042f2e] border border-white/20 flex items-center justify-center cursor-pointer transition-transform"
+            leftContent={<Icon name="arrow_back" size={20} />}
+            rightContent={<Icon name="arrow_forward" size={20} />}
+          />
           {levelIdx === 0 && !isOW && (
             <p className="text-xs text-white/65" dir={isAr ? 'rtl' : 'ltr'}>
-              {isAr ? 'A/D حركة · Space قفز مزدوج · S/أسفل بالهواء للضربة الصادمة · Shift اندفاع!' : 'A/D move · Space double-jump · S/Down midair Ground-Slam · Shift dash!'}
+              {isAr ? 'A/D حركة · Space قفز مزدوج · S/أسفل بالهواء للضربة الصادمة!' : 'A/D move · Space double-jump · S/Down midair Ground-Slam!'}
             </p>
           )}
           <div className="flex items-center gap-1.5 sm:gap-2">
             <button onClick={() => (isOW ? startOpenWorld(false) : resetLevel(levelIdx))} className="flex w-11 h-12 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 items-center justify-center cursor-pointer">
               <Icon name="restart_alt" size={19} />
             </button>
-            <button onPointerDown={() => { inputRef.current.slamQueued = true; }} className="px-4 h-12 rounded-2xl bg-[#fde047]/25 border border-[#fde047]/60 text-[#fef08a] font-extrabold text-sm flex items-center gap-1 cursor-pointer touch-none select-none">
+            <button onContextMenu={(e) => e.preventDefault()} onPointerDown={() => { inputRef.current.slamQueued = true; }} style={{ WebkitTouchCallout: 'none' }} className="px-4 h-12 rounded-2xl bg-[#fde047]/25 border border-[#fde047]/60 text-[#fef08a] font-extrabold text-sm flex items-center gap-1 cursor-pointer touch-none select-none">
               <Icon name="arrow_downward" size={16} /><span>{isAr ? 'ضربة' : 'Slam'}</span>
             </button>
-            <button onPointerDown={() => { inputRef.current.dashQueued = true; }} className={`px-4 h-12 rounded-2xl font-extrabold text-sm flex items-center gap-1 border cursor-pointer touch-none select-none ${hud.dashReady >= 1 ? 'bg-[#5eead4] text-[#042f2e] border-white shadow-lg' : 'bg-white/10 text-white/40 border-white/15'}`}>
-              <Icon name="bolt" size={16} /><span>{isAr ? 'اندفاع' : 'Dash'}</span>
-            </button>
-            <button onPointerDown={() => { inputRef.current.jumpQueued = true; }} className="px-4 h-12 rounded-2xl bg-[#5eead4]/25 border border-[#5eead4]/60 text-[#99f6e4] font-extrabold text-sm flex items-center gap-1 cursor-pointer touch-none select-none">
+            <button onContextMenu={(e) => e.preventDefault()} onPointerDown={() => { inputRef.current.jumpQueued = true; }} style={{ WebkitTouchCallout: 'none' }} className="px-4 h-12 rounded-2xl bg-[#5eead4]/25 border border-[#5eead4]/60 text-[#99f6e4] font-extrabold text-sm flex items-center gap-1 cursor-pointer touch-none select-none">
               <Icon name="arrow_upward" size={16} /><span>{isAr ? 'قفز' : 'Jump'}</span>
             </button>
           </div>

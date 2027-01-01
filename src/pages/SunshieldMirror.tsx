@@ -1557,7 +1557,7 @@ export const SunshieldMirror: React.FC = () => {
               <VirtualJoystick
                 onChange={onMoveJoy}
                 accent="teal"
-                size={isPhoneLandscape ? 82 : isCompactLandscape ? 92 : 108}
+                size={isPhoneLandscape ? 96 : isCompactLandscape ? 108 : 126}
                 ariaLabel={isAr ? 'عصا الطيران' : 'Flight Joystick'}
               />
               <button
@@ -1573,7 +1573,7 @@ export const SunshieldMirror: React.FC = () => {
               <VirtualJoystick
                 onChange={onAimJoy}
                 accent="amber"
-                size={isPhoneLandscape ? 82 : isCompactLandscape ? 92 : 108}
+                size={isPhoneLandscape ? 96 : isCompactLandscape ? 108 : 126}
                 ariaLabel={isAr ? 'عصا تدوير الدرع' : 'Shield Aim Joystick'}
               />
             </div>

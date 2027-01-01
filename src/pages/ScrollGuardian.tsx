@@ -1275,7 +1275,7 @@ export const ScrollGuardian: React.FC = () => {
             <VirtualJoystick
               onChange={handleJoystick}
               accent="amber"
-              size={isPhoneLandscape ? 78 : isCompactLandscape ? 88 : 96}
+              size={isPhoneLandscape ? 92 : isCompactLandscape ? 104 : 114}
               ariaLabel={isAr ? 'عصا التحكم بحركة الحارس' : 'Guardian movement joystick'}
             />
 

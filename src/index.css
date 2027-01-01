@@ -410,6 +410,83 @@
   animation: cmDropIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Instant visual highlight when sliding across dedicated touch direction buttons */
+.is-slide-active {
+  transform: scale(0.94);
+  filter: brightness(1.22);
+  border-color: rgba(252, 202, 102, 0.9) !important;
+  box-shadow: 0 0 14px rgba(252, 202, 102, 0.45);
+}
+
+.is-slide-active-teal {
+  transform: scale(0.94);
+  background-color: #5eead4 !important;
+  color: #042f2e !important;
+  border-color: #99f6e4 !important;
+  box-shadow: 0 0 14px rgba(94, 234, 212, 0.45);
+}
+
+/* Disable long-press text selection and Copy/Paste callout menus on all game controls */
+.action-game-shell button,
+.action-game-shell button *,
+.action-game-dock-float,
+.action-game-dock-float *,
+.touch-none,
+.touch-none *,
+[role="application"],
+[role="application"] *,
+.cm-board-shell,
+.cm-board-shell *,
+canvas,
+button.select-none,
+button.select-none * {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  -webkit-touch-callout: none !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.action-game-shell input,
+.action-game-shell textarea,
+.action-game-shell select,
+.action-game-shell [contenteditable="true"] {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  -webkit-touch-callout: default !important;
+}
+
+/* Caravan Match smooth GPU-composited tile dragging */
+.cm-board-shell {
+  contain: layout paint;
+}
+
+.cm-tile {
+  transform: translate3d(0, 0, 0);
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 120ms ease, opacity 120ms ease;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.cm-tile-dragging {
+  transition: none !important;
+  will-change: transform;
+  z-index: 35 !important;
+}
+
+.cm-tile-neighbor {
+  transition: none !important;
+  will-change: transform;
+  z-index: 25 !important;
+}
+
+.cm-tile-snapback {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+  will-change: transform;
+}
+
 /* Landscape fit utilities for action games (phones & tablets rotated to landscape) */
 @media (orientation: landscape) and (max-height: 820px) {
   .action-game-shell {

@@ -1,0 +1,2109 @@
+<!doctype html>
+<!--
+  =====================================================================
+  ECHO LIGHTHOUSE (حارس المنارة وموجات الصوت)
+  Standalone HTML5 Game — Canvas 2D + Vanilla JavaScript + CSS
+  Zero external dependencies. Procedural Web Audio API sound effects.
+  LocalStorage key: nq_echo_lighthouse_best_v1
+
+  HOW TO EMBED / LINK IN YOUR MAIN GAMES WEBSITE:
+  1. Direct link (recommended for full mobile/landscape experience):
+     <a href="/echo-lighthouse.html">Play Echo Lighthouse</a>
+  2. Embedded iframe (supports fullscreen fallback automatically):
+     <iframe
+       src="/echo-lighthouse.html"
+       title="Echo Lighthouse"
+       style="width:100%;height:640px;border:0;border-radius:16px;"
+       allow="fullscreen"
+       loading="lazy"
+     ></iframe>
+  3. Optional direct-start link:
+     /echo-lighthouse.html?autostart=1
+  =====================================================================
+-->
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#061826" />
+  <title>حارس المنارة وموجات الصوت | Echo Lighthouse</title>
+  <meta name="description" content="وجّه القوارب الخشبية والفوانيس العائمة وسط البحر العاصف بموجات سونار مضيئة وذهبية من المنارة نحو المرفأ الآمن." />
+  <style>
+    :root {
+      --bg-sea: #051320;
+      --cyan: #38bdf8;
+      --gold: #fcca66;
+      --gold-bright: #fef08a;
+      --panel: rgba(7, 25, 42, 0.94);
+      --border: rgba(56, 189, 248, 0.36);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-sea);
+      color: #f0f9ff;
+      font-family: system-ui, -apple-system, "Segoe UI", "Cairo", Tahoma, Arial, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .game-shell {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      background: var(--bg-sea);
+    }
+
+    canvas#gameCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .hud {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      pointer-events: none;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+      min-width: 0;
+    }
+
+    .icon-btn {
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      min-height: 48px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: rgba(6, 22, 38, 0.8);
+      color: #bae6fd;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      touch-action: manipulation;
+      transition: transform 120ms ease, background 120ms ease;
+    }
+    .icon-btn:hover { background: rgba(12, 42, 68, 0.94); }
+    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn svg { width: 22px; height: 22px; }
+
+    .hud-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .stat-box {
+      background: rgba(6, 22, 38, 0.74);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 12px;
+      padding: 5px 10px;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+      min-width: 56px;
+    }
+    .stat-label { font-size: 10px; color: #7dd3fc; font-weight: 600; }
+    .stat-value { font-size: 15px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+    .stat-value.gold { color: var(--gold-bright); }
+    .stat-value.hearts { color: #fda4af; letter-spacing: 1px; }
+
+    .stage-hint {
+      position: relative;
+      z-index: 18;
+      align-self: center;
+      margin-top: 4px;
+      padding: 6px 14px;
+      border-radius: 12px;
+      background: rgba(6, 22, 38, 0.8);
+      border: 1px solid rgba(252, 202, 102, 0.35);
+      color: #fef3c7;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      max-width: 90vw;
+      pointer-events: none;
+    }
+    .stage-hint.hidden { display: none; }
+
+    .menu-dropdown {
+      position: fixed;
+      top: calc(64px + env(safe-area-inset-top, 0px));
+      inset-inline-end: calc(10px + env(safe-area-inset-right, 0px));
+      z-index: 60;
+      width: 240px;
+      max-width: 85vw;
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+    .menu-dropdown.open { display: flex; }
+
+    .menu-item {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .menu-item:active { transform: scale(0.97); }
+    .menu-item.danger { border-color: rgba(251, 113, 133, 0.45); color: #fecdd3; }
+
+    /* Touch Controls: Golden Reef-Reveal (skill) LEFT, Luminous Pulse (primary) RIGHT */
+    .touch-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      z-index: 25;
+      padding: 0 calc(16px + env(safe-area-inset-right, 0px)) 0 calc(16px + env(safe-area-inset-left, 0px));
+      display: none;
+      align-items: flex-end;
+      justify-content: flex-end;
+      gap: 14px;
+      direction: ltr;
+      pointer-events: none;
+    }
+    body.is-touch .touch-dock.active { display: flex; }
+    body.is-touch.is-ow .touch-dock { justify-content: space-between; }
+    .touch-actions { display: flex; align-items: flex-end; gap: 12px; pointer-events: none; }
+    .vjoy {
+      pointer-events: auto;
+      position: relative;
+      width: 126px;
+      height: 126px;
+      border-radius: 999px;
+      background: rgba(6, 22, 38, 0.56);
+      border: 2px solid rgba(125, 211, 252, 0.55);
+      touch-action: none;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    body.is-touch.is-ow .vjoy { display: flex; }
+    .vjoy-ring { width: 52%; height: 52%; border-radius: 999px; border: 1.5px dashed rgba(254, 240, 138, 0.38); pointer-events: none; }
+    .vjoy-knob {
+      position: absolute;
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 30%, #fef08a, #0284c7);
+      border: 2px solid #f0f9ff;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .touch-btn {
+      pointer-events: auto;
+      position: relative;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      touch-action: none;
+      transition: transform 90ms ease, background 120ms ease, border-color 120ms ease, opacity 120ms ease;
+    }
+    .touch-btn:active, .touch-btn.pressed { transform: scale(0.91); }
+
+    .touch-gold {
+      width: 68px;
+      height: 68px;
+      min-width: 68px;
+      min-height: 68px;
+      border: 2.5px solid #fef08a;
+      background: radial-gradient(circle at 35% 30%, #fef08a, #d97706);
+      color: #271502;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.45);
+    }
+    .touch-gold.disabled {
+      opacity: 0.48;
+      filter: grayscale(0.35);
+    }
+
+    .touch-pulse {
+      width: 84px;
+      height: 84px;
+      min-width: 84px;
+      min-height: 84px;
+      border: 2.5px solid #7dd3fc;
+      background: radial-gradient(circle at 35% 30%, #38bdf8, #0369a1);
+      color: #f0f9ff;
+      font-size: 12px;
+      box-shadow: 0 10px 26px rgba(2, 132, 199, 0.45);
+    }
+    .touch-pulse.gold-ready {
+      border-color: #fef08a;
+      background: radial-gradient(circle at 35% 30%, #fef08a, #d97706);
+      color: #271502;
+      box-shadow: 0 10px 30px rgba(245, 158, 11, 0.55);
+    }
+
+    @media (min-width: 700px) and (min-height: 600px) {
+      .touch-dock { padding: 0 28px; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); gap: 18px; }
+      .vjoy { width: 146px; height: 146px; }
+      .vjoy-knob { width: 60px; height: 60px; }
+      .touch-gold { width: 80px; height: 80px; min-width: 80px; min-height: 80px; }
+      .touch-pulse { width: 96px; height: 96px; min-width: 96px; min-height: 96px; }
+    }
+
+    /* Modals */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(3, 12, 22, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .overlay.hidden { display: none; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: linear-gradient(160deg, rgba(11, 38, 62, 0.98), rgba(4, 16, 28, 0.98));
+      border: 2px solid var(--gold);
+      border-radius: 26px;
+      padding: 24px 22px;
+      text-align: center;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+      animation: popIn 220ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-title { margin: 0 0 8px; font-size: clamp(24px, 5vw, 33px); font-weight: 900; color: var(--gold-bright); }
+    .modal-sub { margin: 0 0 18px; font-size: 14px; line-height: 1.55; color: #bae6fd; }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .metric-cell {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      border-radius: 14px;
+      padding: 10px;
+    }
+    .metric-cell .lbl { font-size: 11px; color: #7dd3fc; }
+    .metric-cell .val { font-size: 20px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .primary-btn, .secondary-btn {
+      min-height: 50px;
+      padding: 0 24px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 0;
+      touch-action: manipulation;
+    }
+    .primary-btn {
+      background: linear-gradient(135deg, #fef08a, #f59e0b);
+      color: #241403;
+    }
+    .secondary-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+    }
+    .primary-btn:active, .secondary-btn:active { transform: scale(0.95); }
+    .controls-note { margin-top: 14px; font-size: 12px; color: #cbd5e1; line-height: 1.5; }
+
+    @media (orientation: landscape) and (max-height: 520px) {
+      .hud { padding: 4px 8px; }
+      .stat-box { padding: 3px 8px; min-width: 50px; }
+      .stat-value { font-size: 13px; }
+      .stage-hint { display: none !important; }
+      .touch-dock { bottom: 10px; }
+      .vjoy { width: 106px; height: 106px; }
+      .vjoy-knob { width: 44px; height: 44px; }
+      .touch-gold { width: 60px; height: 60px; min-width: 60px; min-height: 60px; }
+      .touch-pulse { width: 72px; height: 72px; min-width: 72px; min-height: 72px; }
+      .modal-card { padding: 16px 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .modal-card { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell" id="gameShell">
+    <canvas id="gameCanvas" aria-label="Echo Lighthouse game area"></canvas>
+
+    <header class="hud">
+      <div class="hud-group">
+        <button type="button" class="icon-btn" id="btnBack" aria-label="رجوع">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" id="backIcon">
+            <path d="M5 12h14M13 6l6 6-6 6"/>
+          </svg>
+        </button>
+
+        <div class="hud-stats">
+          <div class="stat-box">
+            <span class="stat-label" id="lblWave">الموجة</span>
+            <span class="stat-value" id="valWave">1</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label" id="lblScore">النقاط</span>
+            <span class="stat-value gold" id="valScore">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label" id="lblDocked">المرفأ</span>
+            <span class="stat-value" id="valDocked">0/4</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label" id="lblLives">السلامة</span>
+            <span class="stat-value hearts" id="valLives">♥♥♥</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <button type="button" class="icon-btn" id="btnFullscreen" aria-label="ملء الشاشة" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" id="fsIcon">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="btnMenu" aria-label="القائمة">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="stage-hint hidden" id="stageHint"></div>
+
+    <nav class="menu-dropdown" id="menuDropdown" aria-label="Game Menu">
+      <button type="button" class="menu-item" id="menuResume"><span id="txtResume">استئناف</span><span>▶</span></button>
+      <button type="button" class="menu-item" id="menuRestart"><span id="txtRestart">إعادة الموجة</span><span>↻</span></button>
+      <button type="button" class="menu-item" id="menuOpenWorld"><span id="txtMenuOW">العالم المفتوح</span><span>∞</span></button>
+      <button type="button" class="menu-item" id="menuMute"><span id="txtMute">الصوت: مفعّل</span><span id="icoMute">🔊</span></button>
+      <button type="button" class="menu-item" id="menuLang"><span id="txtLang">English</span><span>🌐</span></button>
+      <button type="button" class="menu-item danger" id="menuExit"><span id="txtExit">البوابة الرئيسية</span><span>⌂</span></button>
+    </nav>
+
+    <!-- Touch Controls: Open World Joystick LEFT, Golden Skill LEFT & Luminous Primary RIGHT -->
+    <div class="touch-dock" id="touchDock">
+      <div class="vjoy" id="vjoyPad" role="application" aria-label="التحكم في سفينة المنارة">
+        <div class="vjoy-ring"></div>
+        <div class="vjoy-knob" id="vjoyKnob"></div>
+      </div>
+      <div class="touch-actions">
+        <button type="button" class="touch-btn touch-gold" id="btnTouchGold" aria-label="موجة ذهبية كاشفة">
+          <span style="font-size:18px;line-height:1;">✦</span>
+          <span id="txtTouchGold">ذهبية</span>
+        </button>
+        <button type="button" class="touch-btn touch-pulse" id="btnTouchPulse" aria-label="موجة مضيئة">
+          <span style="font-size:21px;line-height:1;">◎</span>
+          <span id="txtTouchPulse">مضيئة</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="overlay" id="titleOverlay">
+      <div class="modal-card">
+        <svg viewBox="0 0 96 76" width="96" height="76" style="margin:0 auto 8px;display:block;" aria-hidden="true">
+          <path d="M18 68 L30 22 L46 22 L58 68 Z" fill="#f8fafc" stroke="#0c4a6e" stroke-width="2"/>
+          <path d="M26 38 L50 38 L53 50 L23 50 Z" fill="#dc2626"/>
+          <rect x="29" y="13" width="18" height="10" rx="2" fill="#fef08a"/>
+          <path d="M25 13 Q38 1 51 13 Z" fill="#0f172a"/>
+          <path d="M48 18 L92 4 L92 32 Z" fill="rgba(254,240,138,0.34)"/>
+          <circle cx="38" cy="18" r="14" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.7"/>
+          <circle cx="38" cy="18" r="24" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity="0.4"/>
+        </svg>
+        <h1 class="modal-title" id="titleHeading">حارس المنارة وموجات الصوت</h1>
+        <p class="modal-sub" id="titleDesc">أطلق موجات مضيئة سريعة لتوجيه القوارب بعيداً عن الصخور، واضغط مطوّلاً لموجة ذهبية تكشف الشعاب المغمورة وتهدّئ العاصفة!</p>
+        <div class="modal-grid">
+          <div class="metric-cell">
+            <div class="lbl" id="lblTitleBest">أعلى نتيجة</div>
+            <div class="val" id="valTitleBest">0</div>
+          </div>
+          <div class="metric-cell">
+            <div class="lbl" id="lblTitleBonus">مكافأة الأمان</div>
+            <div class="val">+200</div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="primary-btn" id="btnStart">أضئ المنارة</button>
+          <button type="button" class="secondary-btn" id="btnOpenWorld">العالم المفتوح ∞</button>
+        </div>
+        <p class="controls-note" id="controlsNote"></p>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="resultOverlay">
+      <div class="modal-card">
+        <h2 class="modal-title" id="resTitle">نجا الأسطول!</h2>
+        <p class="modal-sub" id="resSub"></p>
+        <div class="modal-grid">
+          <div class="metric-cell">
+            <div class="lbl" id="lblResScore">النقاط</div>
+            <div class="val" id="valResScore">0</div>
+          </div>
+          <div class="metric-cell">
+            <div class="lbl" id="lblResBest">الأعلى</div>
+            <div class="val" id="valResBest">0</div>
+          </div>
+          <div class="metric-cell">
+            <div class="lbl" id="lblResSaved">قوارب سالمة</div>
+            <div class="val" id="valResSaved">0</div>
+          </div>
+          <div class="metric-cell">
+            <div class="lbl" id="lblResBonus">مكافأة عدم الاصطدام</div>
+            <div class="val" id="valResBonus">0</div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="primary-btn" id="btnNext">الموجة التالية</button>
+          <button type="button" class="secondary-btn" id="btnReplay">إعادة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const STORAGE_BEST = 'nq_echo_lighthouse_best_v1';
+    const STORAGE_OW = 'nq_echo_lighthouse_ow_v1';
+    const STORAGE_LANG = 'nq_lang_pref_v1';
+    const TOTAL_WAVES = 6;
+    const OW_W = 2800;
+    const OW_H = 1800;
+    function detectTouchDevice() {
+      const coarse = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+      const anyCoarse = window.matchMedia?.('(any-pointer: coarse)').matches ?? false;
+      const noHover = window.matchMedia?.('(hover: none)').matches ?? false;
+      const touchPts = (navigator.maxTouchPoints ?? 0) > 0;
+      return coarse || noHover || (anyCoarse && touchPts) || (touchPts && window.innerWidth <= 1400) || window.innerWidth <= 1024;
+    }
+    let isTouchDevice = detectTouchDevice();
+    function syncTouchClass() {
+      isTouchDevice = isTouchDevice || detectTouchDevice();
+      document.body.classList.toggle('is-touch', isTouchDevice);
+      if (window.innerWidth > 1024 && !(window.matchMedia?.('(pointer: coarse)').matches) && !(window.matchMedia?.('(hover: none)').matches) && (navigator.maxTouchPoints ?? 0) === 0) {
+        isTouchDevice = false;
+        document.body.classList.remove('is-touch');
+      }
+    }
+    syncTouchClass();
+
+    let lang = (() => {
+      try { return localStorage.getItem(STORAGE_LANG) === 'en' ? 'en' : 'ar'; } catch { return 'ar'; }
+    })();
+
+    const I18N = {
+      ar: {
+        title: 'حارس المنارة وموجات الصوت',
+        desc: 'أطلق موجات مضيئة سريعة لتوجيه القوارب بعيداً عن الصخور، واضغط مطوّلاً لموجة ذهبية تكشف الشعاب المغمورة وتهدّئ العاصفة!',
+        start: 'أضئ المنارة',
+        wave: 'الموجة',
+        score: 'النقاط',
+        docked: 'المرفأ',
+        lives: 'السلامة',
+        best: 'أعلى نتيجة',
+        bestShort: 'الأعلى',
+        bonusLbl: 'مكافأة الأمان',
+        saved: 'قوارب سالمة',
+        noCrash: 'مكافأة عدم الاصطدام',
+        resume: 'استئناف',
+        restart: 'إعادة الموجة',
+        soundOn: 'الصوت: مفعّل',
+        soundOff: 'الصوت: مكتوم',
+        switchLang: 'English',
+        exit: 'البوابة الرئيسية',
+        pulse: 'مضيئة',
+        goldPulse: 'ذهبية',
+        hintWave1: 'نقرة سريعة = موجة مضيئة تدفع القوارب · ضغط مطوّل = موجة ذهبية تكشف الصخور المخفية!',
+        ctrlDesktop: 'حرّك الماوس لتوجيه الشعاع · نقر سريع (مضيء) · ضغط مطوّل (ذهبي)',
+        ctrlTouch: 'اسحب على البحر للتوجيه · زر اليسار (ذهبية) · زر اليمين (مضيئة)',
+        winTitle: 'مرفأ آمن!',
+        winSub: 'أُرشِدت جميع قوارب الموجة بسلام نحو الأرصفة المضيئة.',
+        loseTitle: 'غارقت القوارب في العاصفة',
+        loseSub: 'استخدم الموجة الذهبية لكشف الشعاب المغمورة مبكراً وتهدئة الموج.',
+        next: 'الموجة التالية',
+        retry: 'إعادة المحاولة',
+        dockPopup: 'رسو آمن',
+        lanternPopup: 'فانوس +50',
+        crashPopup: 'اصطدام!',
+        reefReveal: 'كُشفت الشعاب!',
+        lightning: 'برق!',
+        openWorldBtn: 'العالم المفتوح ∞',
+        waveModeBtn: 'طور الموجات',
+        owHarbors: 'الموانئ',
+        owAwakened: '✦ أُضيء ميناء +350!',
+        owAllAwakened: 'أيقظت جميع موانئ الأرخبيل 6/6! واصل الإبحار!',
+        owHint: 'قُد سفينة المنارة في الأرخبيل · أطلق موجات ذهبية لإيقاظ الموانئ الستة وإرشاد القوارب!',
+        ctrlOWDesktop: 'WASD / الأسهم لتحريك السفينة · الماوس للتصويب · نقر (مضيئة) · مطوّل (ذهبية)',
+        ctrlOWTouch: 'عصا التحكم للإبحار · اسحب للتصويب · ذهبية يسار · مضيئة يمين',
+        champTitle: 'سيد البحار المضيئة 6/6!',
+        champSub: 'أكملت جميع الموجات! استكشف الآن أرخبيل العالم المفتوح بسفينة المنارة.',
+        enterOW: 'دخول العالم المفتوح ∞',
+      },
+      en: {
+        title: 'Echo Lighthouse',
+        desc: 'Fire quick luminous waves to steer boats past rocks, and hold for golden pulses that reveal hidden reefs & calm stormy seas!',
+        start: 'Light the Beacon',
+        wave: 'Wave',
+        score: 'Score',
+        docked: 'Harbor',
+        lives: 'Safety',
+        best: 'Best Score',
+        bestShort: 'Best',
+        bonusLbl: 'No-Crash Bonus',
+        saved: 'Boats Saved',
+        noCrash: 'No-Crash Bonus',
+        resume: 'Resume',
+        restart: 'Restart Wave',
+        soundOn: 'Sound: On',
+        soundOff: 'Sound: Muted',
+        switchLang: 'العربية',
+        exit: 'Main Portal',
+        pulse: 'Pulse',
+        goldPulse: 'Gold',
+        hintWave1: 'Quick tap = Luminous nudge wave · Long hold = Golden wave reveals submerged rocks!',
+        ctrlDesktop: 'Move mouse to aim beam · Quick click (Luminous) · Hold (Golden pulse)',
+        ctrlTouch: 'Drag on sea to aim · Left button (Golden) · Right button (Luminous)',
+        winTitle: 'Harbor Safe!',
+        winSub: 'The convoy docked safely under your guiding echo waves.',
+        loseTitle: 'Storm Overwhelmed',
+        loseSub: 'Use golden pulses early to spot hidden underwater reefs and calm waves.',
+        next: 'Next Wave',
+        retry: 'Try Again',
+        dockPopup: 'Docked!',
+        lanternPopup: 'Lantern +50',
+        crashPopup: 'Crash!',
+        reefReveal: 'Reefs Revealed!',
+        lightning: 'Lightning!',
+        openWorldBtn: 'Open World ∞',
+        waveModeBtn: 'Waves Mode',
+        owHarbors: 'Harbors',
+        owAwakened: '✦ Harbor Awakened +350!',
+        owAllAwakened: 'All 6 Harbors lit! Keep sailing endlessly!',
+        owHint: 'Sail the Beacon Ship across the archipelago · Use Golden waves to awaken all 6 harbors!',
+        ctrlOWDesktop: 'WASD / Arrows to sail · Mouse to aim · Click (Luminous) · Hold (Golden)',
+        ctrlOWTouch: 'Joystick to sail · Drag sea to aim · Left Golden · Right Luminous',
+        champTitle: 'Master of the Sea 6/6!',
+        champSub: 'All waves conquered! Sail freely through the Open World Archipelago now.',
+        enterOW: 'Enter Open World ∞',
+      },
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const shell = $('gameShell');
+    const canvas = $('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let bestScore = (() => {
+      try { return parseInt(localStorage.getItem(STORAGE_BEST) || '0', 10) || 0; } catch { return 0; }
+    })();
+    function saveBest(val) {
+      if (val > bestScore) {
+        bestScore = val;
+        try { localStorage.setItem(STORAGE_BEST, String(bestScore)); } catch {}
+      }
+    }
+
+    // ---------------------------------------------------------
+    // Procedural Web Audio API SFX
+    // ---------------------------------------------------------
+    let audioCtx = null;
+    let muted = false;
+    function unlockAudio() {
+      if (muted) return;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    }
+    function playTone(f1, f2, dur, type = 'sine', vol = 0.08, delay = 0) {
+      if (muted || !audioCtx || audioCtx.state !== 'running') return;
+      const t = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(f1, t);
+      if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(35, f2), t + dur);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(vol, t + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+    }
+    function playThunder() {
+      if (muted || !audioCtx || audioCtx.state !== 'running') return;
+      const len = audioCtx.sampleRate * 0.65;
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.42));
+      }
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      const filt = audioCtx.createBiquadFilter();
+      filt.type = 'lowpass';
+      filt.frequency.value = 180;
+      const gain = audioCtx.createGain();
+      gain.gain.value = 0.14;
+      src.connect(filt);
+      filt.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.start();
+    }
+    const SFX = {
+      cyan: () => playTone(560, 260, 0.34, 'sine', 0.09),
+      gold: () => {
+        playTone(280, 140, 0.58, 'triangle', 0.11);
+        playTone(420, 620, 0.42, 'sine', 0.07, 0.05);
+      },
+      dock: (combo) => {
+        const base = 440 + Math.min(combo, 5) * 45;
+        playTone(base, base * 1.25, 0.18, 'triangle', 0.09);
+        playTone(base * 1.5, base * 1.5, 0.28, 'sine', 0.08, 0.09);
+      },
+      lantern: () => playTone(760, 990, 0.2, 'sine', 0.06),
+      crash: () => playTone(160, 58, 0.42, 'sawtooth', 0.12),
+      win: () => [440, 554, 659, 880].forEach((f, i) => playTone(f, f, 0.28, 'triangle', 0.08, i * 0.1)),
+      click: () => playTone(480, 540, 0.05, 'sine', 0.04),
+    };
+
+    // ---------------------------------------------------------
+    // Localization & Fullscreen
+    // ---------------------------------------------------------
+    function applyLang() {
+      const t = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      $('backIcon').innerHTML = lang === 'ar'
+        ? '<path d="M5 12h14M13 6l6 6-6 6"/>'
+        : '<path d="M19 12H5m6 6-6-6 6-6"/>';
+      $('titleHeading').textContent = t.title;
+      $('titleDesc').textContent = t.desc;
+      $('btnStart').textContent = t.start;
+      $('lblWave').textContent = isOpenWorld ? (lang === 'ar' ? 'المنطقة' : 'Zone') : t.wave;
+      $('lblScore').textContent = t.score;
+      $('lblDocked').textContent = isOpenWorld ? t.owHarbors : t.docked;
+      $('lblLives').textContent = t.lives;
+      $('lblTitleBest').textContent = t.best;
+      $('lblTitleBonus').textContent = t.bonusLbl;
+      $('lblResScore').textContent = t.score;
+      $('lblResBest').textContent = t.bestShort;
+      $('lblResSaved').textContent = t.saved;
+      $('lblResBonus').textContent = t.noCrash;
+      $('txtResume').textContent = t.resume;
+      $('txtRestart').textContent = t.restart;
+      $('txtMenuOW').textContent = isOpenWorld ? t.waveModeBtn : t.openWorldBtn;
+      $('btnOpenWorld').textContent = t.openWorldBtn;
+      $('txtMute').textContent = muted ? t.soundOff : t.soundOn;
+      $('icoMute').textContent = muted ? '🔇' : '🔊';
+      $('txtLang').textContent = t.switchLang;
+      $('txtExit').textContent = t.exit;
+      $('txtTouchPulse').textContent = t.pulse;
+      $('txtTouchGold').textContent = t.goldPulse;
+      $('stageHint').textContent = isOpenWorld ? t.owHint : t.hintWave1;
+      $('controlsNote').textContent = isOpenWorld
+        ? (isTouchDevice ? t.ctrlOWTouch : t.ctrlOWDesktop)
+        : (isTouchDevice ? t.ctrlTouch : t.ctrlDesktop);
+      $('valTitleBest').textContent = String(bestScore);
+    }
+
+    let isFs = false;
+    function syncFsIcon() {
+      $('btnFullscreen').setAttribute('aria-pressed', String(isFs));
+      $('fsIcon').innerHTML = isFs
+        ? '<path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>'
+        : '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>';
+    }
+    function toggleFullscreen() {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!isFs) {
+        isFs = true;
+        const req = shell.requestFullscreen || shell.webkitRequestFullscreen;
+        if (req) Promise.resolve(req.call(shell)).catch(() => {});
+      } else {
+        isFs = false;
+        if (fsEl) {
+          const ex = document.exitFullscreen || document.webkitExitFullscreen;
+          if (ex) Promise.resolve(ex.call(document)).catch(() => {});
+        }
+      }
+      syncFsIcon();
+      setTimeout(resizeCanvas, 80);
+    }
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement) { isFs = false; syncFsIcon(); resizeCanvas(); }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isFs) { isFs = false; syncFsIcon(); }
+    });
+
+    // ---------------------------------------------------------
+    // Responsive High-DPI Canvas & Layout Geometry
+    // ---------------------------------------------------------
+    let viewW = 1280;
+    let viewH = 720;
+    let dpr = 1;
+    let isPortrait = false;
+    let lhPos = { x: 110, y: 360 };
+    let harbor = { x: 1160, y: 360, r: 74 };
+
+    let isOpenWorld = false;
+    let readyForResize = false;
+    function computeAnchors() {
+      isPortrait = viewH > viewW * 1.05;
+      if (isOpenWorld) return;
+      if (isPortrait) {
+        lhPos = { x: viewW * 0.5, y: viewH - 96 };
+        harbor = { x: viewW * 0.5, y: 122, r: Math.min(72, viewW * 0.19) };
+      } else {
+        lhPos = { x: Math.max(82, viewW * 0.1), y: viewH * 0.54 };
+        harbor = { x: viewW - Math.max(92, viewW * 0.11), y: viewH * 0.5, r: Math.min(82, viewH * 0.15) };
+      }
+    }
+
+    function resizeCanvas() {
+      const rect = shell.getBoundingClientRect();
+      viewW = Math.max(320, rect.width);
+      viewH = Math.max(240, rect.height);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(viewW * dpr);
+      canvas.height = Math.round(viewH * dpr);
+      canvas.style.width = `${viewW}px`;
+      canvas.style.height = `${viewH}px`;
+      computeAnchors();
+      if (readyForResize && isOpenWorld) {
+        lhPos.x = Math.max(54, Math.min(OW_W - 54, lhPos.x));
+        lhPos.y = Math.max(88, Math.min(OW_H - 54, lhPos.y));
+        cam.x = Math.max(0, Math.min(Math.max(0, OW_W - viewW), cam.x));
+        cam.y = Math.max(0, Math.min(Math.max(0, OW_H - viewH), cam.y));
+      }
+    }
+    window.addEventListener('resize', () => {
+      syncTouchClass();
+      $('controlsNote').textContent = isTouchDevice ? I18N[lang].ctrlTouch : I18N[lang].ctrlDesktop;
+      resizeCanvas();
+    });
+    resizeCanvas();
+
+    // ---------------------------------------------------------
+    // Game State
+    // ---------------------------------------------------------
+    let mode = 'title'; // title | playing | paused | win | lose
+    let runToken = 0;
+    let wave = 1;
+    let score = 0;
+    let lives = 3;
+    let dockedThisWave = 0;
+    let targetBoats = 4;
+    let spawnedBoats = 0;
+    let crashedThisWave = 0;
+    let convoyCombo = 0;
+    let comboTimer = 0;
+    let aimAngle = 0;
+    let pulseCd = 0;
+    let holdActive = false;
+    let holdTime = 0;
+    let spawnTimer = 1.2;
+    let lanternTimer = 4;
+    let lightningTimer = 10;
+    let lightningFlash = 0;
+    let beamBlackout = 0;
+    let calmTimer = 0;
+    let shakeMag = 0;
+    let globalT = 0;
+    let lastStamp = 0;
+
+    let owHarbors = [];
+    let owHarborsLit = 0;
+    let owCelebrated = false;
+    let owUnlocked = (() => {
+      try { return localStorage.getItem(STORAGE_OW) === '1'; } catch { return false; }
+    })();
+    const cam = { x: 0, y: 0 };
+    const shipVel = { x: 0, y: 0 };
+    const keys = {};
+    const joyState = { active: false, pointerId: null, x: 0, y: 0, cx: 0, cy: 0, maxR: 34 };
+
+    let waves = [];
+    let boats = [];
+    let lanterns = [];
+    let rocks = [];
+    let rain = [];
+    let particles = [];
+    let popups = [];
+    readyForResize = true;
+
+    function initRain() {
+      const count = viewW < 640 ? 48 : 88;
+      rain = Array.from({ length: count }, () => ({
+        x: Math.random() * viewW,
+        y: Math.random() * viewH,
+        len: 14 + Math.random() * 14,
+        sp: 340 + Math.random() * 200,
+      }));
+    }
+
+    function buildRocks(wNum) {
+      rocks = [];
+      const rockCount = Math.min(9, 4 + wNum);
+      for (let i = 0; i < rockCount; i++) {
+        let rx = viewW * 0.5;
+        let ry = viewH * 0.5;
+        let rr = 18 + Math.random() * 14;
+        for (let attempt = 0; attempt < 22; attempt++) {
+          if (isPortrait) {
+            rx = 56 + Math.random() * Math.max(80, viewW - 112);
+            ry = harbor.y + 100 + Math.random() * Math.max(90, lhPos.y - harbor.y - 210);
+          } else {
+            rx = lhPos.x + 135 + Math.random() * Math.max(120, harbor.x - lhPos.x - 270);
+            ry = 110 + Math.random() * Math.max(90, viewH - 200);
+          }
+          if (
+            Math.hypot(rx - lhPos.x, ry - lhPos.y) > 120 &&
+            Math.hypot(rx - harbor.x, ry - harbor.y) > harbor.r + 56 &&
+            rocks.every((o) => Math.hypot(o.x - rx, o.y - ry) > o.r + rr + 46)
+          ) break;
+        }
+        const hidden = i >= Math.max(2, rockCount - Math.ceil(wNum * 0.8));
+        rocks.push({
+          x: rx,
+          y: ry,
+          r: rr,
+          hidden,
+          revealTimer: hidden ? 0 : 999,
+          verts: Array.from({ length: 7 }, (_, vi) => {
+            const a = (vi / 7) * Math.PI * 2;
+            const rad = rr * (0.76 + Math.random() * 0.34);
+            return { x: Math.cos(a) * rad, y: Math.sin(a) * rad };
+          }),
+        });
+      }
+    }
+
+    function spawnBoat() {
+      let x, y;
+      if (isPortrait) {
+        x = Math.random() < 0.5 ? 24 : viewW - 24;
+        y = harbor.y + 150 + Math.random() * Math.max(80, lhPos.y - harbor.y - 260);
+      } else {
+        x = lhPos.x + 150 + Math.random() * Math.max(80, (harbor.x - lhPos.x) * 0.45);
+        y = Math.random() < 0.5 ? 64 : viewH - 42;
+      }
+      const dx = harbor.x - x;
+      const dy = harbor.y - y;
+      const len = Math.hypot(dx, dy) || 1;
+      const baseSpeed = (34 + Math.min(wave, 8) * 3.5) * (viewW < 640 ? 0.86 : 1);
+      boats.push({
+        x,
+        y,
+        vx: (dx / len) * baseSpeed,
+        vy: (dy / len) * baseSpeed,
+        r: 16,
+        heading: Math.atan2(dy, dx),
+        bob: Math.random() * Math.PI * 2,
+        shieldGlow: 0,
+      });
+      spawnedBoats += 1;
+    }
+
+    function spawnLantern() {
+      let x, y;
+      if (isPortrait) {
+        x = 60 + Math.random() * Math.max(60, viewW - 120);
+        y = lhPos.y - 120;
+      } else {
+        x = lhPos.x + 130;
+        y = 100 + Math.random() * Math.max(80, viewH - 180);
+      }
+      lanterns.push({
+        x,
+        y,
+        vx: (harbor.x - x) * 0.045,
+        vy: (harbor.y - y) * 0.045,
+        phase: Math.random() * Math.PI * 2,
+      });
+    }
+
+    function setupWave(wNum) {
+      runToken += 1;
+      isOpenWorld = false;
+      document.body.classList.remove('is-ow');
+      owHarbors = [];
+      owHarborsLit = 0;
+      owCelebrated = false;
+      cam.x = 0;
+      cam.y = 0;
+      wave = wNum;
+      targetBoats = Math.min(10, 3 + wNum);
+      spawnedBoats = 0;
+      dockedThisWave = 0;
+      crashedThisWave = 0;
+      convoyCombo = 0;
+      comboTimer = 0;
+      lives = 3;
+      pulseCd = 0;
+      holdActive = false;
+      holdTime = 0;
+      spawnTimer = 0.8;
+      lanternTimer = 3.2;
+      lightningTimer = Math.max(6.5, 11 - wNum * 0.5);
+      lightningFlash = 0;
+      beamBlackout = 0;
+      calmTimer = 0;
+      waves = [];
+      boats = [];
+      lanterns = [];
+      particles = [];
+      popups = [];
+      computeAnchors();
+      aimAngle = Math.atan2(harbor.y - lhPos.y, harbor.x - lhPos.x);
+      initRain();
+      buildRocks(wNum);
+      $('stageHint').classList.toggle('hidden', wNum !== 1);
+      applyLang();
+      syncHud();
+    }
+
+    function setupOpenWorld() {
+      runToken += 1;
+      isOpenWorld = true;
+      document.body.classList.add('is-ow');
+      wave = 0;
+      targetBoats = 999;
+      spawnedBoats = 0;
+      dockedThisWave = 0;
+      crashedThisWave = 0;
+      convoyCombo = 0;
+      comboTimer = 0;
+      lives = 99;
+      pulseCd = 0;
+      holdActive = false;
+      holdTime = 0;
+      spawnTimer = 0.9;
+      lanternTimer = 2.5;
+      lightningTimer = 14;
+      lightningFlash = 0;
+      beamBlackout = 0;
+      calmTimer = 0;
+      owHarborsLit = 0;
+      owCelebrated = false;
+      waves = [];
+      boats = [];
+      lanterns = [];
+      particles = [];
+      popups = [];
+      shipVel.x = 0;
+      shipVel.y = 0;
+
+      lhPos = { x: 420, y: OW_H * 0.5 };
+      harbor = { x: 760, y: 460, r: 78 };
+      cam.x = Math.max(0, Math.min(OW_W - viewW, lhPos.x - viewW * 0.5));
+      cam.y = Math.max(0, Math.min(OW_H - viewH, lhPos.y - viewH * 0.5));
+      aimAngle = 0;
+
+      initRain();
+
+      // 6 Sea Harbors / Beacon Towers across 3 archipelago zones
+      owHarbors = [
+        { x: 760, y: 460, r: 78, lit: false },
+        { x: 860, y: 1340, r: 78, lit: false },
+        { x: 1480, y: 520, r: 78, lit: false },
+        { x: 1620, y: 1380, r: 78, lit: false },
+        { x: 2320, y: 480, r: 78, lit: false },
+        { x: 2380, y: 1280, r: 78, lit: false },
+      ];
+
+      // 24 reefs across the archipelago (half hidden underwater!)
+      rocks = [];
+      for (let i = 0; i < 24; i++) {
+        let rx = 280 + Math.random() * (OW_W - 560);
+        let ry = 180 + Math.random() * (OW_H - 360);
+        const rr = 19 + Math.random() * 17;
+        for (let att = 0; att < 14; att++) {
+          if (
+            Math.hypot(rx - lhPos.x, ry - lhPos.y) > 160 &&
+            owHarbors.every((h) => Math.hypot(rx - h.x, ry - h.y) > h.r + 75) &&
+            rocks.every((o) => Math.hypot(rx - o.x, ry - o.y) > o.r + rr + 64)
+          ) break;
+          rx = 280 + Math.random() * (OW_W - 560);
+          ry = 180 + Math.random() * (OW_H - 360);
+        }
+        const hidden = i % 2 === 1;
+        rocks.push({
+          x: rx, y: ry, r: rr, hidden,
+          revealTimer: hidden ? 0 : 999,
+          verts: Array.from({ length: 7 }, (_, vi) => {
+            const a = (vi / 7) * Math.PI * 2;
+            const rad = rr * (0.76 + Math.random() * 0.34);
+            return { x: Math.cos(a) * rad, y: Math.sin(a) * rad };
+          }),
+        });
+      }
+
+      // Seed 4 boats nearby immediately so the world feels alive
+      for (let i = 0; i < 4; i++) {
+        const ang = (i / 4) * Math.PI * 2;
+        boats.push({
+          x: Math.max(100, Math.min(OW_W - 100, lhPos.x + Math.cos(ang) * 260)),
+          y: Math.max(100, Math.min(OW_H - 100, lhPos.y + Math.sin(ang) * 210)),
+          vx: 16, vy: 0, r: 16, heading: ang, bob: i * 1.4, shieldGlow: 0,
+        });
+      }
+
+      $('stageHint').classList.remove('hidden');
+      applyLang();
+      syncHud();
+    }
+
+    function nearestHarborTo(x, y) {
+      if (!isOpenWorld || !owHarbors.length) return harbor;
+      let best = owHarbors[0];
+      let bestD = Infinity;
+      for (const h of owHarbors) {
+        const d = Math.hypot(h.x - x, h.y - y) + (h.lit ? 420 : 0);
+        if (d < bestD) { bestD = d; best = h; }
+      }
+      return best;
+    }
+
+    function syncHud() {
+      if (isOpenWorld) {
+        const z = cam.x < OW_W * 0.31 ? 1 : cam.x < OW_W * 0.62 ? 2 : 3;
+        $('valWave').textContent = `Z${z}`;
+        $('valScore').textContent = String(score);
+        $('valDocked').textContent = `${owHarborsLit}/6`;
+        $('valLives').textContent = '∞';
+      } else {
+        $('valWave').textContent = String(wave);
+        $('valScore').textContent = String(score);
+        $('valDocked').textContent = `${dockedThisWave}/${targetBoats}`;
+        $('valLives').textContent = '♥'.repeat(Math.max(0, lives));
+      }
+    }
+
+    function addPopup(x, y, text, color = '#fef08a', scale = 1) {
+      popups.push({ x, y, text, color, scale, life: 1.05, vy: -38 });
+    }
+    function spawnBurst(x, y, color, count = 12) {
+      const cap = Math.max(4, Math.round(count * (viewW < 640 ? 0.6 : 1)));
+      for (let i = 0; i < cap; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 35 + Math.random() * 120;
+        particles.push({
+          x, y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp,
+          r: 2 + Math.random() * 3,
+          life: 0.5 + Math.random() * 0.35,
+          maxLife: 0.85,
+          color,
+        });
+      }
+    }
+
+    function emitEchoPulse(isGolden) {
+      if (mode !== 'playing' || pulseCd > 0) return;
+      unlockAudio();
+      pulseCd = isGolden ? 0.42 : 0.22;
+      waves.push({
+        x: lhPos.x,
+        y: lhPos.y,
+        r: 24,
+        maxR: Math.hypot(viewW, viewH) * 0.92,
+        speed: isGolden ? 290 : 460,
+        angle: aimAngle,
+        spread: isGolden ? 0.95 : 0.58,
+        gold: isGolden,
+        life: 1,
+      });
+      if (isGolden) {
+        calmTimer = 4.2;
+        SFX.gold();
+        shakeMag = 4;
+        addPopup(lhPos.x, lhPos.y - 54, I18N[lang].reefReveal, '#fef08a', 0.95);
+      } else {
+        SFX.cyan();
+      }
+    }
+
+    function finishWave(won) {
+      mode = won ? 'win' : 'lose';
+      $('touchDock').classList.remove('active');
+      const isChamp = won && wave >= TOTAL_WAVES;
+      let bonus = 0;
+      if (won) {
+        if (crashedThisWave === 0) bonus = 200;
+        score += bonus;
+        SFX.win();
+        if (isChamp) {
+          owUnlocked = true;
+          try { localStorage.setItem(STORAGE_OW, '1'); } catch {}
+        }
+      }
+      saveBest(score);
+      const t = I18N[lang];
+      $('resTitle').textContent = isChamp ? t.champTitle : won ? t.winTitle : t.loseTitle;
+      $('resSub').textContent = isChamp ? t.champSub : won ? t.winSub : t.loseSub;
+      $('valResScore').textContent = String(score);
+      $('valResBest').textContent = String(bestScore);
+      $('valResSaved').textContent = String(dockedThisWave);
+      $('valResBonus').textContent = bonus > 0 ? `+${bonus}` : '0';
+      $('btnNext').textContent = isChamp ? t.enterOW : won ? t.next : t.retry;
+      $('resultOverlay').classList.remove('hidden');
+      syncHud();
+    }
+
+    function startGame(wNum = 1, keepScore = false) {
+      unlockAudio();
+      if (!keepScore) score = 0;
+      setupWave(wNum);
+      mode = 'playing';
+      $('titleOverlay').classList.add('hidden');
+      $('resultOverlay').classList.add('hidden');
+      $('menuDropdown').classList.remove('open');
+      $('touchDock').classList.add('active');
+    }
+
+    function startOpenWorld() {
+      unlockAudio();
+      score = 0;
+      setupOpenWorld();
+      mode = 'playing';
+      $('titleOverlay').classList.add('hidden');
+      $('resultOverlay').classList.add('hidden');
+      $('menuDropdown').classList.remove('open');
+      $('touchDock').classList.add('active');
+    }
+
+    // ---------------------------------------------------------
+    // Simulation Update
+    // ---------------------------------------------------------
+    function update(dt) {
+      globalT += dt;
+      if (shakeMag > 0) shakeMag = Math.max(0, shakeMag - dt * 20);
+
+      for (const r of rain) {
+        r.x -= 95 * dt;
+        r.y += r.sp * dt;
+        if (r.y > viewH + 20) { r.y = -20; r.x = Math.random() * (viewW + 120); }
+        if (r.x < -30) r.x = viewW + 40;
+      }
+
+      if (mode !== 'playing') {
+        aimAngle = Math.atan2(harbor.y - lhPos.y, harbor.x - lhPos.x) + Math.sin(globalT * 0.7) * 0.35;
+        return;
+      }
+
+      if (pulseCd > 0) pulseCd -= dt;
+      if (calmTimer > 0) calmTimer -= dt;
+      if (comboTimer > 0) {
+        comboTimer -= dt;
+        if (comboTimer <= 0) convoyCombo = 0;
+      }
+
+      if (holdActive) {
+        holdTime += dt;
+        $('btnTouchPulse').classList.toggle('gold-ready', holdTime >= 0.26);
+      } else {
+        $('btnTouchPulse').classList.remove('gold-ready');
+      }
+
+      // Dramatic Lightning flashes
+      if (lightningFlash > 0) lightningFlash = Math.max(0, lightningFlash - dt * 1.15);
+      if (beamBlackout > 0) beamBlackout = Math.max(0, beamBlackout - dt);
+      lightningTimer -= dt;
+      if (lightningTimer <= 0) {
+        lightningFlash = 1;
+        beamBlackout = 0.85;
+        lightningTimer = Math.max(7.5, 13 - wave * 0.55) + Math.random() * 4;
+        for (const rk of rocks) if (rk.hidden) rk.revealTimer = Math.max(rk.revealTimer, 1.35);
+        playThunder();
+        addPopup(viewW * 0.5, Math.max(96, viewH * 0.16), I18N[lang].lightning, '#e0f2fe', 1.15);
+      }
+
+      // Pilotable Mobile Beacon Ship in Open World!
+      if (isOpenWorld) {
+        let sx = 0, sy = 0;
+        if (keys['ArrowLeft'] || keys['KeyA']) sx -= 1;
+        if (keys['ArrowRight'] || keys['KeyD']) sx += 1;
+        if (keys['ArrowUp'] || keys['KeyW']) sy -= 1;
+        if (keys['ArrowDown'] || keys['KeyS']) sy += 1;
+        if (sx === 0 && sy === 0 && joyState.active) { sx = joyState.x; sy = joyState.y; }
+        shipVel.x = shipVel.x * Math.pow(0.09, dt) + sx * 680 * dt;
+        shipVel.y = shipVel.y * Math.pow(0.09, dt) + sy * 680 * dt;
+        const sm = Math.hypot(shipVel.x, shipVel.y);
+        if (sm > 260) { shipVel.x = (shipVel.x / sm) * 260; shipVel.y = (shipVel.y / sm) * 260; }
+        lhPos.x = Math.max(54, Math.min(OW_W - 54, lhPos.x + shipVel.x * dt));
+        lhPos.y = Math.max(88, Math.min(OW_H - 54, lhPos.y + shipVel.y * dt));
+        const tx = Math.max(0, Math.min(OW_W - viewW, lhPos.x - viewW * 0.5));
+        const ty = Math.max(0, Math.min(OW_H - viewH, lhPos.y - viewH * 0.5));
+        cam.x += (tx - cam.x) * Math.min(1, dt * 6);
+        cam.y += (ty - cam.y) * Math.min(1, dt * 6);
+        harbor = nearestHarborTo(lhPos.x, lhPos.y);
+      }
+
+      // Spawners
+      if (isOpenWorld) {
+        spawnTimer -= dt;
+        if (spawnTimer <= 0 && boats.length < 7) {
+          const ang = Math.random() * Math.PI * 2;
+          const dist = Math.min(viewW, viewH) * 0.58 + 90;
+          const bx = Math.max(60, Math.min(OW_W - 60, lhPos.x + Math.cos(ang) * dist));
+          const by = Math.max(90, Math.min(OW_H - 60, lhPos.y + Math.sin(ang) * dist));
+          const h = nearestHarborTo(bx, by);
+          const hd = Math.atan2(h.y - by, h.x - bx);
+          boats.push({ x: bx, y: by, vx: Math.cos(hd) * 38, vy: Math.sin(hd) * 38, r: 16, heading: hd, bob: Math.random() * 6, shieldGlow: 0 });
+          spawnTimer = 3.2;
+        }
+        lanternTimer -= dt;
+        if (lanternTimer <= 0 && lanterns.length < 5) {
+          const lx = Math.max(80, Math.min(OW_W - 80, lhPos.x + (Math.random() - 0.5) * viewW * 0.9));
+          const ly = Math.max(90, Math.min(OW_H - 80, lhPos.y + (Math.random() - 0.5) * viewH * 0.9));
+          lanterns.push({ x: lx, y: ly, vx: (Math.random() - 0.5) * 18, vy: (Math.random() - 0.5) * 18, phase: Math.random() * 6 });
+          lanternTimer = 4.5;
+        }
+      } else {
+        if (spawnedBoats < targetBoats) {
+          spawnTimer -= dt;
+          if (spawnTimer <= 0) {
+            spawnBoat();
+            spawnTimer = Math.max(2.1, 4.1 - wave * 0.25);
+          }
+        }
+        lanternTimer -= dt;
+        if (lanternTimer <= 0 && lanterns.length < 3) {
+          spawnLantern();
+          lanternTimer = 5.5 + Math.random() * 3;
+        }
+      }
+
+      // Reveal timer on hidden reefs
+      for (const rk of rocks) {
+        if (rk.hidden && rk.revealTimer > 0) rk.revealTimer -= dt;
+      }
+
+      // Expanding Sonar Waves & Interactions
+      for (let i = waves.length - 1; i >= 0; i--) {
+        const w = waves[i];
+        const prevR = w.r;
+        w.r += w.speed * dt;
+        w.life = Math.max(0, 1 - w.r / w.maxR);
+
+        // Reveal hidden underwater reefs & awaken Sea Harbors when struck by Golden Wave
+        if (w.gold) {
+          if (isOpenWorld) {
+            for (const h of owHarbors) {
+              if (h.lit) continue;
+              const hd = Math.hypot(h.x - w.x, h.y - w.y);
+              if (hd >= prevR - 22 && hd <= w.r + 22) {
+                const ha = Math.atan2(h.y - w.y, h.x - w.x);
+                let hdiff = ha - w.angle;
+                while (hdiff > Math.PI) hdiff -= Math.PI * 2;
+                while (hdiff < -Math.PI) hdiff += Math.PI * 2;
+                if (Math.abs(hdiff) <= w.spread + 0.25) {
+                  h.lit = true;
+                  owHarborsLit += 1;
+                  score += 350;
+                  saveBest(score);
+                  calmTimer = 6;
+                  SFX.win();
+                  spawnBurst(h.x, h.y, '#fef08a', 24);
+                  addPopup(h.x, h.y - 44, I18N[lang].owAwakened, '#fef08a', 1.25);
+                  if (owHarborsLit >= 6 && !owCelebrated) {
+                    owCelebrated = true;
+                    addPopup(lhPos.x, lhPos.y - 72, I18N[lang].owAllAwakened, '#7dd3fc', 1.15);
+                  }
+                }
+              }
+            }
+          }
+          for (const rk of rocks) {
+            if (!rk.hidden) continue;
+            const d = Math.hypot(rk.x - w.x, rk.y - w.y);
+            if (d >= prevR - 14 && d <= w.r + 14) {
+              const a = Math.atan2(rk.y - w.y, rk.x - w.x);
+              let diff = a - w.angle;
+              while (diff > Math.PI) diff -= Math.PI * 2;
+              while (diff < -Math.PI) diff += Math.PI * 2;
+              if (Math.abs(diff) <= w.spread + 0.15) {
+                rk.revealTimer = 6.2;
+                spawnBurst(rk.x, rk.y, '#fef08a', 6);
+              }
+            }
+          }
+        }
+
+        // Guide boats within directional safe corridor
+        for (const b of boats) {
+          const d = Math.hypot(b.x - w.x, b.y - w.y);
+          if (d >= prevR - 18 && d <= w.r + 18) {
+            const a = Math.atan2(b.y - w.y, b.x - w.x);
+            let diff = a - w.angle;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            if (Math.abs(diff) <= w.spread) {
+              // Nudge smoothly toward harbor + slightly outward from wave center
+              const hx = harbor.x - b.x;
+              const hy = harbor.y - b.y;
+              const hlen = Math.hypot(hx, hy) || 1;
+              const rx = Math.cos(a);
+              const ry = Math.sin(a);
+              const push = w.gold ? 58 : 78;
+              b.vx += (rx * 0.55 + (hx / hlen) * 0.7) * push;
+              b.vy += (ry * 0.55 + (hy / hlen) * 0.7) * push;
+              b.shieldGlow = w.gold ? 1 : 0.6;
+            }
+          }
+        }
+
+        // Gently guide floating paper lanterns too
+        for (const ln of lanterns) {
+          const d = Math.hypot(ln.x - w.x, ln.y - w.y);
+          if (d >= prevR - 20 && d <= w.r + 20) {
+            const hx = harbor.x - ln.x;
+            const hy = harbor.y - ln.y;
+            const hlen = Math.hypot(hx, hy) || 1;
+            ln.vx += (hx / hlen) * 65;
+            ln.vy += (hy / hlen) * 65;
+          }
+        }
+
+        if (w.r >= w.maxR) waves.splice(i, 1);
+      }
+
+      // Boats movement, gentle rock deflection vs crashes, harbor docking
+      const stormDrift = calmTimer > 0 ? 0.2 : 1;
+      for (let i = boats.length - 1; i >= 0; i--) {
+        const b = boats[i];
+        b.bob += dt * 4;
+        if (b.shieldGlow > 0) b.shieldGlow = Math.max(0, b.shieldGlow - dt * 1.4);
+
+        // Mild stormy current pushing toward nearest rock edge
+        b.vx += Math.sin(globalT * 1.1 + b.bob) * 14 * stormDrift * dt;
+        b.vy += Math.cos(globalT * 0.9 + b.bob) * 14 * stormDrift * dt;
+
+        // Clamp speed & apply water drag
+        const drag = Math.pow(0.55, dt);
+        const targetHx = harbor.x - b.x;
+        const targetHy = harbor.y - b.y;
+        const hLen = Math.hypot(targetHx, targetHy) || 1;
+        b.vx = b.vx * drag + (targetHx / hLen) * 18 * dt;
+        b.vy = b.vy * drag + (targetHy / hLen) * 18 * dt;
+
+        const sp = Math.hypot(b.vx, b.vy);
+        const maxSp = 128;
+        if (sp > maxSp) { b.vx = (b.vx / sp) * maxSp; b.vy = (b.vy / sp) * maxSp; }
+
+        const boundW = isOpenWorld ? OW_W : viewW;
+        const boundH = isOpenWorld ? OW_H : viewH;
+        b.x = Math.max(20, Math.min(boundW - 20, b.x + b.vx * dt));
+        b.y = Math.max(66, Math.min(boundH - 22, b.y + b.vy * dt));
+        if (sp > 6) b.heading = Math.atan2(b.vy, b.vx);
+
+        // Docked in Harbor! (in Open World checks all 6 harbors)
+        const dockH = isOpenWorld ? owHarbors.find((h) => Math.hypot(b.x - h.x, b.y - h.y) < h.r) : (Math.hypot(b.x - harbor.x, b.y - harbor.y) < harbor.r ? harbor : null);
+        if (dockH) {
+          dockedThisWave += 1;
+          convoyCombo += 1;
+          comboTimer = 5.5;
+          const pts = 150 * Math.min(convoyCombo, 4);
+          score += pts;
+          if (isOpenWorld && !dockH.lit) {
+            dockH.lit = true;
+            owHarborsLit += 1;
+            score += 200;
+            addPopup(dockH.x, dockH.y - 44, I18N[lang].owAwakened, '#fef08a', 1.25);
+            if (owHarborsLit >= 6 && !owCelebrated) {
+              owCelebrated = true;
+              addPopup(lhPos.x, lhPos.y - 72, I18N[lang].owAllAwakened, '#7dd3fc', 1.15);
+            }
+          }
+          saveBest(score);
+          SFX.dock(convoyCombo);
+          spawnBurst(b.x, b.y, '#fef08a', 14);
+          addPopup(
+            b.x, b.y - 16,
+            convoyCombo >= 2 ? `${I18N[lang].dockPopup} ×${Math.min(convoyCombo, 4)}` : `+${pts}`,
+            '#fef08a',
+            convoyCombo >= 2 ? 1.15 : 1
+          );
+          boats.splice(i, 1);
+          if (!isOpenWorld && dockedThisWave >= targetBoats) {
+            const tok = runToken;
+            setTimeout(() => { if (mode === 'playing' && tok === runToken) finishWave(true); }, 350);
+          }
+          continue;
+        }
+
+        // Rock collision
+        let crashed = false;
+        for (const rk of rocks) {
+          if (Math.hypot(b.x - rk.x, b.y - rk.y) < rk.r + b.r * 0.72) {
+            crashed = true;
+            rk.revealTimer = Math.max(rk.revealTimer, 4);
+            break;
+          }
+        }
+        if (crashed) {
+          crashedThisWave += 1;
+          convoyCombo = 0;
+          shakeMag = 9;
+          SFX.crash();
+          spawnBurst(b.x, b.y, '#fb7185', 18);
+          addPopup(b.x, b.y - 14, I18N[lang].crashPopup, '#fda4af', 1.15);
+          boats.splice(i, 1);
+          if (!isOpenWorld) {
+            lives -= 1;
+            if (lives <= 0) {
+              finishWave(false);
+              return;
+            }
+            spawnedBoats = Math.max(0, spawnedBoats - 1);
+          }
+        }
+      }
+
+      // Floating paper lanterns
+      const lBoundW = isOpenWorld ? OW_W : viewW;
+      const lBoundH = isOpenWorld ? OW_H : viewH;
+      for (let i = lanterns.length - 1; i >= 0; i--) {
+        const ln = lanterns[i];
+        ln.phase += dt * 3;
+        ln.x += ln.vx * dt;
+        ln.y += ln.vy * dt;
+        ln.vx *= Math.pow(0.7, dt);
+        ln.vy *= Math.pow(0.7, dt);
+        const lnHit = isOpenWorld
+          ? owHarbors.some((h) => Math.hypot(ln.x - h.x, ln.y - h.y) < h.r + 10)
+          : Math.hypot(ln.x - harbor.x, ln.y - harbor.y) < harbor.r + 10;
+        if (lnHit) {
+          score += 50;
+          saveBest(score);
+          SFX.lantern();
+          spawnBurst(ln.x, ln.y, '#fde68a', 8);
+          addPopup(ln.x, ln.y - 12, I18N[lang].lanternPopup, '#fde68a', 0.95);
+          lanterns.splice(i, 1);
+        } else if (ln.x < -40 || ln.x > lBoundW + 40 || ln.y < -40 || ln.y > lBoundH + 40) {
+          lanterns.splice(i, 1);
+        }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.life -= dt;
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const pp = popups[i];
+        pp.life -= dt;
+        pp.y += pp.vy * dt;
+        if (pp.life <= 0) popups.splice(i, 1);
+      }
+
+      syncHud();
+    }
+
+    // ---------------------------------------------------------
+    // Renderer (Stormy Twilight Sea, Beacon Cone, Echo Arcs)
+    // ---------------------------------------------------------
+    function draw() {
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      if (shakeMag > 0.2) ctx.translate((Math.random() - 0.5) * shakeMag, (Math.random() - 0.5) * shakeMag);
+
+      // Stormy twilight sea background
+      const sea = ctx.createLinearGradient(0, 0, 0, viewH);
+      sea.addColorStop(0, '#041220');
+      sea.addColorStop(0.5, '#07243a');
+      sea.addColorStop(1, '#083047');
+      ctx.fillStyle = sea;
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      // Rolling wave crests
+      ctx.strokeStyle = calmTimer > 0 ? 'rgba(254, 240, 138, 0.14)' : 'rgba(125, 211, 252, 0.14)';
+      ctx.lineWidth = 2;
+      const stepY = 48;
+      for (let y = 50; y < viewH; y += stepY) {
+        ctx.beginPath();
+        for (let x = 0; x <= viewW; x += 36) {
+          const wy = y + Math.sin(x * 0.02 + globalT * (calmTimer > 0 ? 1.2 : 2.6) + y * 0.05) * (calmTimer > 0 ? 3 : 6);
+          if (x === 0) ctx.moveTo(x, wy);
+          else ctx.lineTo(x, wy);
+        }
+        ctx.stroke();
+      }
+
+      // World-space camera transform for Open World Archipelago
+      ctx.save();
+      if (isOpenWorld) ctx.translate(-cam.x, -cam.y);
+
+      // Safe Harbor Pier(s) & Golden Lantern Ring(s)
+      const renderHarbors = isOpenWorld ? owHarbors : [harbor];
+      for (const h of renderHarbors) {
+        const isLit = !isOpenWorld || h.lit;
+        ctx.save();
+        ctx.translate(h.x, h.y);
+        const hg = ctx.createRadialGradient(0, 0, 10, 0, 0, h.r * 1.4);
+        hg.addColorStop(0, isLit ? 'rgba(254, 240, 138, 0.36)' : 'rgba(56, 189, 248, 0.28)');
+        hg.addColorStop(0.65, isLit ? 'rgba(245, 158, 11, 0.16)' : 'rgba(14, 116, 144, 0.12)');
+        hg.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = hg;
+        ctx.beginPath();
+        ctx.arc(0, 0, h.r * 1.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = isLit ? 'rgba(254, 240, 138, 0.72)' : 'rgba(125, 211, 252, 0.72)';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.arc(0, 0, h.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#78350f';
+        ctx.strokeStyle = isLit ? '#fde68a' : '#7dd3fc';
+        ctx.lineWidth = 1.8;
+        ctx.fillRect(-18, -8, 36, 16);
+        ctx.strokeRect(-18, -8, 36, 16);
+        ctx.fillStyle = isLit ? '#fef08a' : '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(-18, 0, 5, 0, Math.PI * 2);
+        ctx.arc(18, 0, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Volumetric Lighthouse Beam Cone
+      if (beamBlackout <= 0) {
+        const beamLen = Math.hypot(viewW, viewH) * 0.75;
+        const spread = holdActive && holdTime >= 0.26 ? 0.42 : 0.28;
+        ctx.save();
+        ctx.translate(lhPos.x, lhPos.y);
+        ctx.rotate(aimAngle);
+        const bg = ctx.createLinearGradient(0, 0, beamLen, 0);
+        if (holdActive && holdTime >= 0.26) {
+          bg.addColorStop(0, 'rgba(254, 240, 138, 0.45)');
+          bg.addColorStop(1, 'rgba(254, 240, 138, 0)');
+        } else {
+          bg.addColorStop(0, 'rgba(125, 211, 252, 0.34)');
+          bg.addColorStop(1, 'rgba(125, 211, 252, 0)');
+        }
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(beamLen, -Math.tan(spread) * beamLen * 0.65);
+        ctx.lineTo(beamLen, Math.tan(spread) * beamLen * 0.65);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Rocks & Hidden Submerged Reefs
+      for (const rk of rocks) {
+        const visible = !rk.hidden || rk.revealTimer > 0 || lightningFlash > 0.2;
+        if (!visible) {
+          // Subtle ripple hint so observant players sense danger
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(rk.x, rk.y, rk.r * (0.8 + Math.sin(globalT * 2.5 + rk.x) * 0.08), 0, Math.PI * 2);
+          ctx.stroke();
+          continue;
+        }
+        ctx.save();
+        ctx.translate(rk.x, rk.y);
+        const alpha = rk.hidden ? Math.min(1, Math.max(lightningFlash, rk.revealTimer / 1.8)) : 1;
+        ctx.globalAlpha = alpha;
+        // Subtle water-foam rim around rock
+        ctx.strokeStyle = rk.hidden ? 'rgba(254, 240, 138, 0.28)' : 'rgba(186, 230, 253, 0.2)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, rk.r * (1.14 + Math.sin(globalT * 2.2 + rk.x) * 0.05), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = rk.hidden ? '#92400e' : '#1e293b';
+        ctx.strokeStyle = rk.hidden ? '#fef08a' : '#64748b';
+        ctx.lineWidth = rk.hidden ? 2.4 : 2;
+        ctx.beginPath();
+        rk.verts.forEach((v, idx) => {
+          if (idx === 0) ctx.moveTo(v.x, v.y);
+          else ctx.lineTo(v.x, v.y);
+        });
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Concentric Sonar Wave Arcs
+      for (const w of waves) {
+        ctx.save();
+        ctx.translate(w.x, w.y);
+        ctx.strokeStyle = w.gold
+          ? `rgba(254, 240, 138, ${w.life * 0.9})`
+          : `rgba(56, 189, 248, ${w.life * 0.92})`;
+        ctx.lineWidth = w.gold ? 8 : 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(0, 0, w.r, w.angle - w.spread, w.angle + w.spread);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Floating Paper Lanterns
+      for (const ln of lanterns) {
+        const pulse = 1 + Math.sin(ln.phase) * 0.14;
+        ctx.save();
+        ctx.translate(ln.x, ln.y);
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.25)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 18 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Wooden Boats
+      for (const b of boats) {
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.rotate(b.heading);
+        if (b.shieldGlow > 0) {
+          ctx.strokeStyle = `rgba(125, 211, 252, ${b.shieldGlow * 0.8})`;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, 22, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        // Hull
+        ctx.fillStyle = '#92400e';
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(18, 0);
+        ctx.quadraticCurveTo(4, -11, -14, -8);
+        ctx.lineTo(-14, 8);
+        ctx.quadraticCurveTo(4, 11, 18, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Sail
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.moveTo(-4, -9);
+        ctx.lineTo(6, 0);
+        ctx.lineTo(-4, 9);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Cliffside Lighthouse
+      ctx.save();
+      ctx.translate(lhPos.x, lhPos.y);
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(0, 0, 34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // Charge ring while holding
+      if (holdActive) {
+        const pct = Math.min(1, holdTime / 0.26);
+        ctx.strokeStyle = pct >= 1 ? '#fef08a' : '#38bdf8';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(0, 0, 42, -Math.PI / 2, -Math.PI / 2 + pct * Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.fillStyle = beamBlackout > 0 ? '#334155' : '#fef08a';
+      ctx.beginPath();
+      ctx.arc(0, 0, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Particles & Popups (world space)
+      for (const pt of particles) {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.textAlign = 'center';
+      for (const pp of popups) {
+        ctx.globalAlpha = Math.min(1, pp.life * 1.3);
+        ctx.font = `900 ${Math.round(16 * pp.scale)}px system-ui, "Cairo", sans-serif`;
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(4, 15, 28, 0.85)';
+        ctx.strokeText(pp.text, pp.x, pp.y);
+        ctx.fillStyle = pp.color;
+        ctx.fillText(pp.text, pp.x, pp.y);
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.restore(); // end world-space camera transform
+
+      // Storm Rain Streaks (screen space)
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.26)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      for (const r of rain) {
+        ctx.moveTo(r.x, r.y);
+        ctx.lineTo(r.x - 5, r.y + r.len);
+      }
+      ctx.stroke();
+
+      // Lightning Flash Screen Overlay
+      if (lightningFlash > 0.05) {
+        ctx.fillStyle = `rgba(224, 242, 254, ${lightningFlash * 0.42})`;
+        ctx.fillRect(0, 0, viewW, viewH);
+      }
+
+      // Open World Radar Minimap (top-right under HUD)
+      if (isOpenWorld && mode === 'playing') {
+        const mw = viewW < 640 ? 116 : 156;
+        const mh = Math.round(mw * (OW_H / OW_W));
+        const mx = viewW - mw - 12;
+        const my = viewW < 640 ? 74 : 78;
+        ctx.save();
+        ctx.fillStyle = 'rgba(4, 18, 32, 0.78)';
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.65)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(mx, my, mw, mh, 10);
+        ctx.fill();
+        ctx.stroke();
+        // Harbors
+        for (const h of owHarbors) {
+          ctx.fillStyle = h.lit ? '#fef08a' : '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(mx + (h.x / OW_W) * mw, my + (h.y / OW_H) * mh, h.lit ? 3.8 : 3.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Boats
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+        for (const b of boats) {
+          ctx.beginPath();
+          ctx.arc(mx + (b.x / OW_W) * mw, my + (b.y / OW_H) * mh, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Beacon Ship marker
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(mx + (lhPos.x / OW_W) * mw, my + (lhPos.y / OW_H) * mh, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function loop(stamp) {
+      if (!lastStamp) lastStamp = stamp;
+      const dt = Math.min(0.05, Math.max(0, (stamp - lastStamp) / 1000));
+      lastStamp = stamp;
+      update(dt);
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    // ---------------------------------------------------------
+    // Input Binding (Pointer Events: Aim + Short Tap / Long Hold)
+    // ---------------------------------------------------------
+    let aimPointerId = null;
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (mode !== 'playing') return;
+      if (e.pointerType === 'mouse' || e.pointerId === aimPointerId) {
+        aimAngle = Math.atan2((e.clientY + cam.y) - lhPos.y, (e.clientX + cam.x) - lhPos.x);
+      }
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (mode !== 'playing') return;
+      unlockAudio();
+      aimPointerId = e.pointerId;
+      aimAngle = Math.atan2((e.clientY + cam.y) - lhPos.y, (e.clientX + cam.x) - lhPos.x);
+      holdActive = true;
+      holdTime = 0;
+    });
+
+    function releasePulse(e) {
+      if (e.pointerId !== aimPointerId && aimPointerId !== null) return;
+      if (holdActive) {
+        emitEchoPulse(holdTime >= 0.26);
+        holdActive = false;
+        holdTime = 0;
+      }
+      aimPointerId = null;
+    }
+    canvas.addEventListener('pointerup', releasePulse);
+    canvas.addEventListener('pointercancel', () => { holdActive = false; holdTime = 0; aimPointerId = null; });
+
+    window.addEventListener('pointerdown', (e) => {
+      if ((e.pointerType === 'touch' || e.pointerType === 'pen') && !isTouchDevice) {
+        isTouchDevice = true;
+        document.body.classList.add('is-touch');
+        $('controlsNote').textContent = I18N[lang].ctrlTouch;
+      }
+    }, { passive: true });
+
+    const btnTouchGold = $('btnTouchGold');
+    btnTouchGold.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      unlockAudio();
+      btnTouchGold.classList.add('pressed');
+      emitEchoPulse(true);
+    });
+    const endTouchGold = () => btnTouchGold.classList.remove('pressed');
+    btnTouchGold.addEventListener('pointerup', endTouchGold);
+    btnTouchGold.addEventListener('pointercancel', endTouchGold);
+
+    const btnTouchPulse = $('btnTouchPulse');
+    btnTouchPulse.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      unlockAudio();
+      btnTouchPulse.classList.add('pressed');
+      holdActive = true;
+      holdTime = 0;
+    });
+    const endTouchBtn = (e) => {
+      e.preventDefault();
+      btnTouchPulse.classList.remove('pressed');
+      if (holdActive) {
+        emitEchoPulse(holdTime >= 0.26);
+        holdActive = false;
+        holdTime = 0;
+      }
+    };
+    btnTouchPulse.addEventListener('pointerup', endTouchBtn);
+    btnTouchPulse.addEventListener('pointercancel', () => { btnTouchPulse.classList.remove('pressed'); holdActive = false; holdTime = 0; });
+
+    // Open World Touch VirtualJoystick (bottom-left)
+    const vjoyPad = $('vjoyPad');
+    const vjoyKnob = $('vjoyKnob');
+    function resetJoy() {
+      joyState.active = false; joyState.pointerId = null; joyState.x = 0; joyState.y = 0;
+      vjoyKnob.style.transform = 'translate3d(0, 0, 0)';
+    }
+    function updateJoyPos(cx, cy) {
+      const dx = cx - joyState.cx, dy = cy - joyState.cy;
+      const d = Math.hypot(dx, dy);
+      const clamped = Math.min(d, joyState.maxR);
+      const ang = Math.atan2(dy, dx);
+      vjoyKnob.style.transform = `translate3d(${(d > 0 ? Math.cos(ang) * clamped : 0).toFixed(1)}px, ${(d > 0 ? Math.sin(ang) * clamped : 0).toFixed(1)}px, 0)`;
+      const norm = d / joyState.maxR;
+      if (norm < 0.12) { joyState.x = 0; joyState.y = 0; }
+      else { const mag = Math.min(1, (norm - 0.12) / 0.88); joyState.x = Math.cos(ang) * mag; joyState.y = Math.sin(ang) * mag; }
+    }
+    vjoyPad.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); e.stopPropagation(); unlockAudio();
+      const rect = vjoyPad.getBoundingClientRect();
+      joyState.active = true; joyState.pointerId = e.pointerId;
+      joyState.cx = rect.left + rect.width * 0.5; joyState.cy = rect.top + rect.height * 0.5;
+      joyState.maxR = Math.max(22, rect.width * 0.31);
+      try { vjoyPad.setPointerCapture(e.pointerId); } catch {}
+      updateJoyPos(e.clientX, e.clientY);
+    });
+    vjoyPad.addEventListener('pointermove', (e) => {
+      if (!joyState.active || e.pointerId !== joyState.pointerId) return;
+      e.preventDefault(); updateJoyPos(e.clientX, e.clientY);
+    });
+    vjoyPad.addEventListener('pointerup', (e) => { if (e.pointerId === joyState.pointerId) resetJoy(); });
+    vjoyPad.addEventListener('pointercancel', (e) => { if (e.pointerId === joyState.pointerId) resetJoy(); });
+
+    // Spacebar + WASD/Arrow keys desktop support
+    window.addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code) && mode === 'playing') {
+        e.preventDefault();
+      }
+      if (e.code === 'Space' && mode === 'playing' && !e.repeat) {
+        unlockAudio();
+        holdActive = true;
+        holdTime = 0;
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      keys[e.code] = false;
+      if (e.code === 'Space' && holdActive) {
+        emitEchoPulse(holdTime >= 0.26);
+        holdActive = false;
+        holdTime = 0;
+      }
+    });
+
+    // Header & Menu Controls
+    $('btnStart').addEventListener('click', () => startGame(1, false));
+    $('btnOpenWorld').addEventListener('click', () => startOpenWorld());
+    $('btnNext').addEventListener('click', () => {
+      SFX.click();
+      if (mode === 'win' && wave >= TOTAL_WAVES) startOpenWorld();
+      else startGame(mode === 'win' ? wave + 1 : wave, mode === 'win');
+    });
+    $('btnReplay').addEventListener('click', () => {
+      SFX.click();
+      if (isOpenWorld) startOpenWorld();
+      else startGame(wave, mode === 'win');
+    });
+    $('btnFullscreen').addEventListener('click', toggleFullscreen);
+    function goPortal() {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'nq-exit-game' }, window.location.origin);
+        return;
+      }
+      if (window.history.length > 1) window.history.back();
+      else window.location.href = '/';
+    }
+
+    $('btnBack').addEventListener('click', goPortal);
+
+    const menuEl = $('menuDropdown');
+    $('btnMenu').addEventListener('click', (e) => {
+      e.stopPropagation();
+      SFX.click();
+      const open = !menuEl.classList.contains('open');
+      menuEl.classList.toggle('open', open);
+      if (open && mode === 'playing') mode = 'paused';
+      else if (!open && mode === 'paused') mode = 'playing';
+    });
+    $('menuResume').addEventListener('click', () => {
+      menuEl.classList.remove('open');
+      if (mode === 'paused') mode = 'playing';
+    });
+    $('menuRestart').addEventListener('click', () => {
+      menuEl.classList.remove('open');
+      if (isOpenWorld) startOpenWorld();
+      else startGame(wave, false);
+    });
+    $('menuOpenWorld').addEventListener('click', () => {
+      menuEl.classList.remove('open');
+      if (isOpenWorld) startGame(1, false);
+      else startOpenWorld();
+    });
+    $('menuMute').addEventListener('click', () => { muted = !muted; applyLang(); });
+    $('menuLang').addEventListener('click', () => {
+      lang = lang === 'ar' ? 'en' : 'ar';
+      try { localStorage.setItem(STORAGE_LANG, lang); } catch {}
+      applyLang();
+    });
+    $('menuExit').addEventListener('click', goPortal);
+    document.addEventListener('click', (e) => {
+      if (menuEl.classList.contains('open') && !menuEl.contains(e.target) && e.target !== $('btnMenu')) {
+        menuEl.classList.remove('open');
+        if (mode === 'paused') mode = 'playing';
+      }
+    });
+
+    // Block long-press Copy/Paste callouts & text selection on game controls
+    document.addEventListener('contextmenu', (e) => e.preventDefault(), { capture: true });
+    document.addEventListener('selectstart', (e) => e.preventDefault(), { capture: true });
+    document.addEventListener('dragstart', (e) => e.preventDefault(), { capture: true });
+
+    applyLang();
+    initRain();
+    const bootParams = new URLSearchParams(window.location.search);
+    if (bootParams.get('mode') === 'openworld') {
+      startOpenWorld();
+    } else {
+      setupWave(1);
+      if (bootParams.get('autostart') === '1') startGame(1, false);
+    }
+    requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>

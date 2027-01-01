@@ -7,6 +7,7 @@ import { playSound } from '../utils/sound';
 import { useIslamicFactPopup } from '../components/IslamicFactPopup';
 import { MobileMenuDropdown } from '../components/MobileMenuDropdown';
 import { VirtualJoystick } from '../components/VirtualJoystick';
+import { SlideButtonGroup } from '../components/SlideButtonGroup';
 import type { JoystickOutput } from '../utils/mobileControls';
 
 const CW = 960;
@@ -315,12 +316,23 @@ export const PearlDiver: React.FC = () => {
   const awardedRef = useRef(false);
 
   const inputRef = useRef({ left: false, right: false, up: false, down: false, sonar: false });
-  const handleJoystick = useCallback((st: JoystickOutput) => {
-    inputRef.current.left = st.left;
-    inputRef.current.right = st.right;
-    inputRef.current.up = st.up;
-    inputRef.current.down = st.down;
+  const keyDirRef = useRef({ left: false, right: false, up: false, down: false });
+  const joyDirRef = useRef({ left: false, right: false, up: false, down: false });
+  const padDirRef = useRef<'left' | 'right' | 'up' | 'down' | null>(null);
+  const syncDirectionInput = useCallback(() => {
+    const p = padDirRef.current;
+    inputRef.current.left = keyDirRef.current.left || joyDirRef.current.left || p === 'left';
+    inputRef.current.right = keyDirRef.current.right || joyDirRef.current.right || p === 'right';
+    inputRef.current.up = keyDirRef.current.up || joyDirRef.current.up || p === 'up';
+    inputRef.current.down = keyDirRef.current.down || joyDirRef.current.down || p === 'down';
   }, []);
+  const handleJoystick = useCallback((st: JoystickOutput) => {
+    joyDirRef.current.left = st.left;
+    joyDirRef.current.right = st.right;
+    joyDirRef.current.up = st.up;
+    joyDirRef.current.down = st.down;
+    syncDirectionInput();
+  }, [syncDirectionInput]);
   const simRef = useRef({
     px: 110, py: 360, vx: 0, vy: 0, facing: 1,
     hp: 3, invuln: 0, sonarCd: 0, sonarWave: 0,
@@ -377,25 +389,31 @@ export const PearlDiver: React.FC = () => {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) e.preventDefault();
-      if (e.code === 'ArrowLeft' || e.code === 'KeyA') inputRef.current.left = true;
-      if (e.code === 'ArrowRight' || e.code === 'KeyD') inputRef.current.right = true;
-      if (e.code === 'ArrowUp' || e.code === 'KeyW') inputRef.current.up = true;
-      if (e.code === 'ArrowDown' || e.code === 'KeyS') inputRef.current.down = true;
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') { keyDirRef.current.left = true; syncDirectionInput(); }
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') { keyDirRef.current.right = true; syncDirectionInput(); }
+      if (e.code === 'ArrowUp' || e.code === 'KeyW') { keyDirRef.current.up = true; syncDirectionInput(); }
+      if (e.code === 'ArrowDown' || e.code === 'KeyS') { keyDirRef.current.down = true; syncDirectionInput(); }
       if (e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'KeyE') inputRef.current.sonar = true;
     };
     const onKeyUp = (e: KeyboardEvent) => {
-      if (e.code === 'ArrowLeft' || e.code === 'KeyA') inputRef.current.left = false;
-      if (e.code === 'ArrowRight' || e.code === 'KeyD') inputRef.current.right = false;
-      if (e.code === 'ArrowUp' || e.code === 'KeyW') inputRef.current.up = false;
-      if (e.code === 'ArrowDown' || e.code === 'KeyS') inputRef.current.down = false;
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') { keyDirRef.current.left = false; syncDirectionInput(); }
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') { keyDirRef.current.right = false; syncDirectionInput(); }
+      if (e.code === 'ArrowUp' || e.code === 'KeyW') { keyDirRef.current.up = false; syncDirectionInput(); }
+      if (e.code === 'ArrowDown' || e.code === 'KeyS') { keyDirRef.current.down = false; syncDirectionInput(); }
+    };
+    const onBlur = () => {
+      keyDirRef.current = { left: false, right: false, up: false, down: false };
+      syncDirectionInput();
     };
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
     };
-  }, []);
+  }, [syncDirectionInput]);
 
   useEffect(() => { resetStage(0, false); }, []);
 
@@ -1019,7 +1037,7 @@ export const PearlDiver: React.FC = () => {
           <VirtualJoystick
             onChange={handleJoystick}
             accent="teal"
-            size={isPhoneLandscape ? 82 : isCompactLandscape ? 92 : 112}
+            size={isPhoneLandscape ? 96 : isCompactLandscape ? 108 : 130}
             ariaLabel={isAr ? 'عصا التحكم بالغوص' : 'Dive Joystick'}
           />
           <button
@@ -1033,22 +1051,20 @@ export const PearlDiver: React.FC = () => {
 
         {/* Desktop controls (always LTR) */}
         <div className="hidden lg:flex w-full max-w-[960px] items-center justify-between gap-2 shrink-0" dir="ltr">
-          <div className="flex items-center gap-1.5">
-            <button onPointerDown={() => { inputRef.current.left = true; }} onPointerUp={() => { inputRef.current.left = false; }} onPointerLeave={() => { inputRef.current.left = false; }} onPointerCancel={() => { inputRef.current.left = false; }} className="w-11 h-11 rounded-xl bg-white/10 active:bg-white/25 border border-white/15 flex items-center justify-center cursor-pointer">
-              <Icon name="arrow_back" size={20} />
-            </button>
-            <div className="flex flex-col gap-1">
-              <button onPointerDown={() => { inputRef.current.up = true; }} onPointerUp={() => { inputRef.current.up = false; }} onPointerLeave={() => { inputRef.current.up = false; }} onPointerCancel={() => { inputRef.current.up = false; }} className="w-11 h-9 rounded-lg bg-white/10 active:bg-white/25 border border-white/15 flex items-center justify-center cursor-pointer">
-                <Icon name="arrow_upward" size={18} />
-              </button>
-              <button onPointerDown={() => { inputRef.current.down = true; }} onPointerUp={() => { inputRef.current.down = false; }} onPointerLeave={() => { inputRef.current.down = false; }} onPointerCancel={() => { inputRef.current.down = false; }} className="w-11 h-9 rounded-lg bg-white/10 active:bg-white/25 border border-white/15 flex items-center justify-center cursor-pointer">
-                <Icon name="arrow_downward" size={18} />
-              </button>
-            </div>
-            <button onPointerDown={() => { inputRef.current.right = true; }} onPointerUp={() => { inputRef.current.right = false; }} onPointerLeave={() => { inputRef.current.right = false; }} onPointerCancel={() => { inputRef.current.right = false; }} className="w-11 h-11 rounded-xl bg-white/10 active:bg-white/25 border border-white/15 flex items-center justify-center cursor-pointer">
-              <Icon name="arrow_forward" size={20} />
-            </button>
-          </div>
+          <SlideButtonGroup<'left' | 'up' | 'down' | 'right'>
+            dir="ltr"
+            containerClassName="flex items-center gap-1.5"
+            onActiveChange={(active) => {
+              padDirRef.current = active;
+              syncDirectionInput();
+            }}
+            items={[
+              { id: 'left', ariaLabel: isAr ? 'يسار' : 'Left', content: <Icon name="arrow_back" size={20} />, className: 'w-11 h-11 rounded-xl bg-white/10 active:bg-white/25 border border-white/15 flex items-center justify-center cursor-pointer transition-transform', activeClassName: 'is-slide-active-teal' },
+              { id: 'up', ariaLabel: isAr ? 'أعلى' : 'Up', content: <Icon name="arrow_upward" size={18} />, className: 'w-11 h-11 rounded-xl bg-white/10 active:bg-white/25 border border-white/15 flex items-center justify-center cursor-pointer transition-transform', activeClassName: 'is-slide-active-teal' },
+              { id: 'down', ariaLabel: isAr ? 'أسفل' : 'Down', content: <Icon name="arrow_downward" size={18} />, className: 'w-11 h-11 rounded-xl bg-white/10 active:bg-white/25 border border-white/15 flex items-center justify-center cursor-pointer transition-transform', activeClassName: 'is-slide-active-teal' },
+              { id: 'right', ariaLabel: isAr ? 'يمين' : 'Right', content: <Icon name="arrow_forward" size={20} />, className: 'w-11 h-11 rounded-xl bg-white/10 active:bg-white/25 border border-white/15 flex items-center justify-center cursor-pointer transition-transform', activeClassName: 'is-slide-active-teal' },
+            ]}
+          />
           {levelIdx === 0 && !isOpenWorld && (
             <p className="text-xs text-white/60">
               {isAr ? 'الأسهم / WASD للغوص الحر · Space نبضة سونار لإبعاد الألغام' : 'Arrows / WASD Free Swim · Space Sonar Pulse to Repel Mines'}

@@ -7,6 +7,7 @@ import { playSound } from '../utils/sound';
 import { useIslamicFactPopup } from '../components/IslamicFactPopup';
 import { MobileMenuDropdown } from '../components/MobileMenuDropdown';
 import { VirtualJoystick } from '../components/VirtualJoystick';
+import { SlideButtonGroup } from '../components/SlideButtonGroup';
 import type { JoystickOutput } from '../utils/mobileControls';
 
 const CW = 960;
@@ -618,12 +619,23 @@ export const SkyGlider: React.FC = () => {
   const [worldBanner, setWorldBanner] = useState<string | null>(null);
 
   const inputRef = useRef({ left: false, right: false, up: false, down: false, fireQueued: false });
-  const handleJoystick = useCallback((st: JoystickOutput) => {
-    inputRef.current.left = st.left;
-    inputRef.current.right = st.right;
-    inputRef.current.up = st.up;
-    inputRef.current.down = st.down;
+  const keyDirRef = useRef({ left: false, right: false, up: false, down: false });
+  const joyDirRef = useRef({ left: false, right: false, up: false, down: false });
+  const padDirRef = useRef<'left' | 'right' | 'up' | 'down' | null>(null);
+  const syncDirectionInput = useCallback(() => {
+    const p = padDirRef.current;
+    inputRef.current.left = keyDirRef.current.left || joyDirRef.current.left || p === 'left';
+    inputRef.current.right = keyDirRef.current.right || joyDirRef.current.right || p === 'right';
+    inputRef.current.up = keyDirRef.current.up || joyDirRef.current.up || p === 'up';
+    inputRef.current.down = keyDirRef.current.down || joyDirRef.current.down || p === 'down';
   }, []);
+  const handleJoystick = useCallback((st: JoystickOutput) => {
+    joyDirRef.current.left = st.left;
+    joyDirRef.current.right = st.right;
+    joyDirRef.current.up = st.up;
+    joyDirRef.current.down = st.down;
+    syncDirectionInput();
+  }, [syncDirectionInput]);
   const levelRef = useRef<SkyLevel>(SKY_LEVELS[0]);
   const modeRef = useRef(mode);
   modeRef.current = mode;
@@ -734,10 +746,10 @@ export const SkyGlider: React.FC = () => {
     const down = (e: KeyboardEvent) => {
       if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key)) e.preventDefault();
       const k = e.key.toLowerCase();
-      if (k === 'arrowleft' || k === 'a') inputRef.current.left = true;
-      if (k === 'arrowright' || k === 'd') inputRef.current.right = true;
-      if (k === 'arrowup' || k === 'w') inputRef.current.up = true;
-      if (k === 'arrowdown' || k === 's') inputRef.current.down = true;
+      if (k === 'arrowleft' || k === 'a') { keyDirRef.current.left = true; syncDirectionInput(); }
+      if (k === 'arrowright' || k === 'd') { keyDirRef.current.right = true; syncDirectionInput(); }
+      if (k === 'arrowup' || k === 'w') { keyDirRef.current.up = true; syncDirectionInput(); }
+      if (k === 'arrowdown' || k === 's') { keyDirRef.current.down = true; syncDirectionInput(); }
       if (k === ' ' || k === 'shift' || k === 'z' || k === 'k') inputRef.current.fireQueued = true;
       if (k === 'r') {
         if (modeRef.current === 'openworld') startOpenWorld(false);
@@ -746,18 +758,24 @@ export const SkyGlider: React.FC = () => {
     };
     const up = (e: KeyboardEvent) => {
       const k = e.key.toLowerCase();
-      if (k === 'arrowleft' || k === 'a') inputRef.current.left = false;
-      if (k === 'arrowright' || k === 'd') inputRef.current.right = false;
-      if (k === 'arrowup' || k === 'w') inputRef.current.up = false;
-      if (k === 'arrowdown' || k === 's') inputRef.current.down = false;
+      if (k === 'arrowleft' || k === 'a') { keyDirRef.current.left = false; syncDirectionInput(); }
+      if (k === 'arrowright' || k === 'd') { keyDirRef.current.right = false; syncDirectionInput(); }
+      if (k === 'arrowup' || k === 'w') { keyDirRef.current.up = false; syncDirectionInput(); }
+      if (k === 'arrowdown' || k === 's') { keyDirRef.current.down = false; syncDirectionInput(); }
+    };
+    const onBlur = () => {
+      keyDirRef.current = { left: false, right: false, up: false, down: false };
+      syncDirectionInput();
     };
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
+    window.addEventListener('blur', onBlur);
     return () => {
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', onBlur);
     };
-  }, [levelIdx, resetLevel, startOpenWorld]);
+  }, [levelIdx, resetLevel, startOpenWorld, syncDirectionInput]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -1507,7 +1525,7 @@ export const SkyGlider: React.FC = () => {
           <VirtualJoystick
             onChange={handleJoystick}
             accent="amber"
-            size={isPhoneLandscape ? 82 : isCompactLandscape ? 92 : 112}
+            size={isPhoneLandscape ? 96 : isCompactLandscape ? 108 : 130}
             ariaLabel={isAr ? 'عصا التحكم بالتحليق' : 'Flight Joystick'}
           />
           <button
@@ -1521,12 +1539,20 @@ export const SkyGlider: React.FC = () => {
 
         {/* Desktop Keyboard & Buttons Row */}
         <div className="hidden lg:flex w-full items-center justify-between gap-3 pt-1 shrink-0">
-          <div className="flex items-center gap-1.5" dir="ltr">
-            <button onPointerDown={() => { inputRef.current.left = true; }} onPointerUp={() => { inputRef.current.left = false; }} onPointerLeave={() => { inputRef.current.left = false; }} onPointerCancel={() => { inputRef.current.left = false; }} className="w-12 h-11 rounded-xl bg-white/15 active:bg-[#fde047] active:text-[#1c1404] border border-white/20 flex items-center justify-center cursor-pointer touch-none"><Icon name="arrow_back" size={20} /></button>
-            <button onPointerDown={() => { inputRef.current.up = true; }} onPointerUp={() => { inputRef.current.up = false; }} onPointerLeave={() => { inputRef.current.up = false; }} onPointerCancel={() => { inputRef.current.up = false; }} className="w-12 h-11 rounded-xl bg-white/15 active:bg-[#fde047] active:text-[#1c1404] border border-white/20 flex items-center justify-center cursor-pointer touch-none"><Icon name="arrow_upward" size={20} /></button>
-            <button onPointerDown={() => { inputRef.current.down = true; }} onPointerUp={() => { inputRef.current.down = false; }} onPointerLeave={() => { inputRef.current.down = false; }} onPointerCancel={() => { inputRef.current.down = false; }} className="w-12 h-11 rounded-xl bg-white/15 active:bg-[#fde047] active:text-[#1c1404] border border-white/20 flex items-center justify-center cursor-pointer touch-none"><Icon name="arrow_downward" size={20} /></button>
-            <button onPointerDown={() => { inputRef.current.right = true; }} onPointerUp={() => { inputRef.current.right = false; }} onPointerLeave={() => { inputRef.current.right = false; }} onPointerCancel={() => { inputRef.current.right = false; }} className="w-12 h-11 rounded-xl bg-white/15 active:bg-[#fde047] active:text-[#1c1404] border border-white/20 flex items-center justify-center cursor-pointer touch-none"><Icon name="arrow_forward" size={20} /></button>
-          </div>
+          <SlideButtonGroup<'left' | 'up' | 'down' | 'right'>
+            dir="ltr"
+            containerClassName="flex items-center gap-1.5"
+            onActiveChange={(active) => {
+              padDirRef.current = active;
+              syncDirectionInput();
+            }}
+            items={[
+              { id: 'left', ariaLabel: isAr ? 'يسار' : 'Left', content: <Icon name="arrow_back" size={20} />, className: 'w-12 h-11 rounded-xl bg-white/15 active:bg-[#fde047] active:text-[#1c1404] border border-white/20 flex items-center justify-center cursor-pointer transition-transform' },
+              { id: 'up', ariaLabel: isAr ? 'أعلى' : 'Up', content: <Icon name="arrow_upward" size={20} />, className: 'w-12 h-11 rounded-xl bg-white/15 active:bg-[#fde047] active:text-[#1c1404] border border-white/20 flex items-center justify-center cursor-pointer transition-transform' },
+              { id: 'down', ariaLabel: isAr ? 'أسفل' : 'Down', content: <Icon name="arrow_downward" size={20} />, className: 'w-12 h-11 rounded-xl bg-white/15 active:bg-[#fde047] active:text-[#1c1404] border border-white/20 flex items-center justify-center cursor-pointer transition-transform' },
+              { id: 'right', ariaLabel: isAr ? 'يمين' : 'Right', content: <Icon name="arrow_forward" size={20} />, className: 'w-12 h-11 rounded-xl bg-white/15 active:bg-[#fde047] active:text-[#1c1404] border border-white/20 flex items-center justify-center cursor-pointer transition-transform' },
+            ]}
+          />
 
           {levelIdx === 0 && !isOW && (
             <p className="text-xs text-white/65">

@@ -8,7 +8,14 @@ import { IslamicFactPopup } from '../components/IslamicFactPopup';
 import { IslamicFact, getNextIslamicFact } from '../data/islamicFacts';
 import { computeNextRockSpawnX } from '../utils/desertSpacing';
 import { MobileMenuDropdown } from '../components/MobileMenuDropdown';
-import { canShowDesertFact, formatSteppedTimer, quantizeElapsedSeconds } from '../utils/mobileControls';
+import { SlideDirectionPad } from '../components/SlideDirectionPad';
+import {
+  canShowDesertFact,
+  formatSteppedTimer,
+  mergeHorizontalInput,
+  quantizeElapsedSeconds,
+  SlideDirection,
+} from '../utils/mobileControls';
 
 type SkyMode = 'auto' | 'dawn' | 'day' | 'sunset' | 'night';
 type BiomeMode = 'auto' | 'oasis' | 'petra' | 'caravan';
@@ -76,7 +83,7 @@ interface FloatingText {
 const W = 1280;
 const H = 720;
 const GROUND_Y = 540;
-const BASE_WORLD_SPEED = 7.6;
+const BASE_WORLD_SPEED = 8.9;
 
 const SPEED_PRESETS = [
   { value: 0.6, ar: 'بطيء', en: 'Slow' },
@@ -242,7 +249,8 @@ export const DesertRun: React.FC = () => {
   const speedSettingRef = useRef(desertSpeed);
   const autoRampRef = useRef(desertAutoRamp);
   const isArRef = useRef(isAr);
-  const lastFactAtRef = useRef(0);
+  const lastFactAtRef = useRef(Date.now());
+  const bannerTimerRef = useRef<number | null>(null);
   const lastSteppedSecRef = useRef(0);
 
   useEffect(() => { skyModeRef.current = skyMode; }, [skyMode]);
@@ -263,7 +271,21 @@ export const DesertRun: React.FC = () => {
 
   const showBanner = useCallback((msg: string) => {
     setStageBanner(msg);
-    window.setTimeout(() => setStageBanner(null), 2600);
+    if (bannerTimerRef.current !== null) {
+      window.clearTimeout(bannerTimerRef.current);
+    }
+    bannerTimerRef.current = window.setTimeout(() => {
+      bannerTimerRef.current = null;
+      setStageBanner(null);
+    }, 3600);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (bannerTimerRef.current !== null) {
+        window.clearTimeout(bannerTimerRef.current);
+      }
+    };
   }, []);
 
   const stateRef = useRef({
@@ -287,6 +309,7 @@ export const DesertRun: React.FC = () => {
       dashCooldown: 0,
     },
     keys: new Set<string>(),
+    touchDir: null as SlideDirection,
     stars: Array.from({ length: 68 }, (_, i) => ({
       x: (i * 97) % W,
       y: 26 + ((i * 53) % 215),
@@ -403,6 +426,7 @@ export const DesertRun: React.FC = () => {
     s.scroll = 0;
     s.elapsedFrames = 0;
     lastSteppedSecRef.current = 0;
+    lastFactAtRef.current = Date.now();
     s.player = {
       x: 320,
       y: GROUND_Y - 62,
@@ -737,7 +761,7 @@ export const DesertRun: React.FC = () => {
         if (s.multiplierTimer > 0) s.multiplierTimer--;
         if (s.shakeTimer > 0) s.shakeTimer--;
 
-        const stage = 1 + Math.floor(s.score / 2600);
+        const stage = 1 + Math.floor(s.score / 18000);
         if (stage > s.lastStage) {
           s.lastStage = stage;
           setHudStage(stage);
@@ -766,7 +790,7 @@ export const DesertRun: React.FC = () => {
         }
 
         if (autoRampRef.current) {
-          s.rampBonus = Math.min(0.6, s.score * 0.00004);
+          s.rampBonus = Math.min(0.6, s.score * 0.00001);
         } else {
           s.rampBonus = 0;
         }
@@ -780,8 +804,13 @@ export const DesertRun: React.FC = () => {
         s.scroll += moveSpeed;
         s.score += moveSpeed * 0.14 * scoreMult;
 
-        if (s.keys.has('ArrowLeft') || s.keys.has('KeyA')) s.player.x = Math.max(120, s.player.x - 6.2);
-        if (s.keys.has('ArrowRight') || s.keys.has('KeyD')) s.player.x = Math.min(560, s.player.x + 6.2);
+        const horiz = mergeHorizontalInput(
+          s.keys.has('ArrowLeft') || s.keys.has('KeyA'),
+          s.keys.has('ArrowRight') || s.keys.has('KeyD'),
+          s.touchDir
+        );
+        if (horiz.axis < 0) s.player.x = Math.max(120, s.player.x - 7.4);
+        if (horiz.axis > 0) s.player.x = Math.min(900, s.player.x + 7.4);
 
         s.player.vy += 0.68;
         s.player.y += s.player.vy;
@@ -1547,30 +1576,29 @@ export const DesertRun: React.FC = () => {
           dir="ltr"
           className={`${isPhoneLandscape ? 'action-game-dock-float' : 'w-full max-w-[1280px] shrink-0'} flex items-center justify-between gap-2 sm:gap-3`}
         >
-          <div className="flex items-center gap-2">
-            <button
-              onPointerDown={() => stateRef.current.keys.add('ArrowLeft')}
-              onPointerUp={() => stateRef.current.keys.delete('ArrowLeft')}
-              onPointerCancel={() => stateRef.current.keys.delete('ArrowLeft')}
-              onPointerLeave={() => stateRef.current.keys.delete('ArrowLeft')}
-              aria-label={isAr ? 'يسار' : 'Left'}
-              className="w-13 h-12 sm:w-auto sm:min-h-[44px] sm:px-4 rounded-2xl sm:rounded-xl bg-white/15 hover:bg-white/20 border border-white/20 flex items-center justify-center gap-1.5 text-sm font-semibold cursor-pointer active:scale-95 active:bg-accent active:text-[#281b00] touch-none"
-            >
-              <Icon name="arrow_back" size={20} />
-              <span className="hidden sm:inline">{isAr ? 'يسار' : 'Left'}</span>
-            </button>
-            <button
-              onPointerDown={() => stateRef.current.keys.add('ArrowRight')}
-              onPointerUp={() => stateRef.current.keys.delete('ArrowRight')}
-              onPointerCancel={() => stateRef.current.keys.delete('ArrowRight')}
-              onPointerLeave={() => stateRef.current.keys.delete('ArrowRight')}
-              aria-label={isAr ? 'يمين' : 'Right'}
-              className="w-13 h-12 sm:w-auto sm:min-h-[44px] sm:px-4 rounded-2xl sm:rounded-xl bg-white/15 hover:bg-white/20 border border-white/20 flex items-center justify-center gap-1.5 text-sm font-semibold cursor-pointer active:scale-95 active:bg-accent active:text-[#281b00] touch-none"
-            >
-              <span className="hidden sm:inline">{isAr ? 'يمين' : 'Right'}</span>
-              <Icon name="arrow_forward" size={20} />
-            </button>
-          </div>
+          <SlideDirectionPad
+            dir="ltr"
+            containerClassName="flex items-center gap-2"
+            onDirectionChange={(dir) => {
+              stateRef.current.touchDir = dir;
+            }}
+            leftAriaLabel={isAr ? 'يسار' : 'Left'}
+            rightAriaLabel={isAr ? 'يمين' : 'Right'}
+            leftButtonClassName="w-13 h-12 sm:w-auto sm:min-h-[44px] sm:px-4 rounded-2xl sm:rounded-xl bg-white/15 hover:bg-white/20 border border-white/20 flex items-center justify-center gap-1.5 text-sm font-semibold cursor-pointer active:scale-95 active:bg-accent active:text-[#281b00] transition-transform"
+            rightButtonClassName="w-13 h-12 sm:w-auto sm:min-h-[44px] sm:px-4 rounded-2xl sm:rounded-xl bg-white/15 hover:bg-white/20 border border-white/20 flex items-center justify-center gap-1.5 text-sm font-semibold cursor-pointer active:scale-95 active:bg-accent active:text-[#281b00] transition-transform"
+            leftContent={
+              <>
+                <Icon name="arrow_back" size={20} />
+                <span className="hidden sm:inline">{isAr ? 'يسار' : 'Left'}</span>
+              </>
+            }
+            rightContent={
+              <>
+                <span className="hidden sm:inline">{isAr ? 'يمين' : 'Right'}</span>
+                <Icon name="arrow_forward" size={20} />
+              </>
+            }
+          />
 
           <div className="flex items-center gap-2">
             <button
@@ -1630,6 +1658,7 @@ export const DesertRun: React.FC = () => {
         fact={activeFact}
         lang={lang}
         onClose={() => {
+          lastFactAtRef.current = Date.now();
           setActiveFact(null);
           pausedRef.current = false;
           setPaused(false);

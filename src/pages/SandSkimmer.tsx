@@ -6,6 +6,8 @@ import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
 import { useIslamicFactPopup } from '../components/IslamicFactPopup';
 import { MobileMenuDropdown } from '../components/MobileMenuDropdown';
+import { SlideDirectionPad } from '../components/SlideDirectionPad';
+import { mergeHorizontalInput, SlideDirection } from '../utils/mobileControls';
 import { SkimmerHazard, SkimmerHazardKind, getSkimmerHazardPosition } from '../utils/sandSkimmerRules';
 
 const CW = 960;
@@ -593,6 +595,13 @@ export const SandSkimmer: React.FC = () => {
   const awardedRef = useRef(false);
 
   const inputRef = useRef({ left: false, right: false, jump: false, dash: false });
+  const keyDirRef = useRef({ left: false, right: false });
+  const touchDirRef = useRef<SlideDirection>(null);
+  const syncHorizontalInput = useCallback(() => {
+    const merged = mergeHorizontalInput(keyDirRef.current.left, keyDirRef.current.right, touchDirRef.current);
+    inputRef.current.left = merged.left;
+    inputRef.current.right = merged.right;
+  }, []);
   const simRef = useRef({
     px: 110, py: FLOOR_Y - 36, vx: 0, vy: 0, facing: 1,
     onGround: true, jumps: 2, hp: 3, invuln: 0,
@@ -649,22 +658,29 @@ export const SandSkimmer: React.FC = () => {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'Space'].includes(e.code)) e.preventDefault();
-      if (e.code === 'ArrowLeft' || e.code === 'KeyA') inputRef.current.left = true;
-      if (e.code === 'ArrowRight' || e.code === 'KeyD') inputRef.current.right = true;
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') { keyDirRef.current.left = true; syncHorizontalInput(); }
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') { keyDirRef.current.right = true; syncHorizontalInput(); }
       if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') inputRef.current.jump = true;
       if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyE') inputRef.current.dash = true;
     };
     const onKeyUp = (e: KeyboardEvent) => {
-      if (e.code === 'ArrowLeft' || e.code === 'KeyA') inputRef.current.left = false;
-      if (e.code === 'ArrowRight' || e.code === 'KeyD') inputRef.current.right = false;
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') { keyDirRef.current.left = false; syncHorizontalInput(); }
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') { keyDirRef.current.right = false; syncHorizontalInput(); }
+    };
+    const onBlur = () => {
+      keyDirRef.current.left = false;
+      keyDirRef.current.right = false;
+      syncHorizontalInput();
     };
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
     };
-  }, []);
+  }, [syncHorizontalInput]);
 
   useEffect(() => {
     resetStage(0, false);
@@ -1435,26 +1451,20 @@ export const SandSkimmer: React.FC = () => {
           className={`${isPhoneLandscape ? 'action-game-dock-float' : 'w-full max-w-[960px] shrink-0'} flex items-center justify-between gap-2`}
           dir="ltr"
         >
-          <div className="flex items-center gap-2">
-            <button
-              onPointerDown={() => { inputRef.current.left = true; }}
-              onPointerUp={() => { inputRef.current.left = false; }}
-              onPointerLeave={() => { inputRef.current.left = false; }}
-              onPointerCancel={() => { inputRef.current.left = false; }}
-              className="w-13 h-12 rounded-2xl bg-white/15 active:bg-white/25 border border-white/20 flex items-center justify-center cursor-pointer touch-none select-none"
-            >
-              <Icon name="arrow_back" size={22} />
-            </button>
-            <button
-              onPointerDown={() => { inputRef.current.right = true; }}
-              onPointerUp={() => { inputRef.current.right = false; }}
-              onPointerLeave={() => { inputRef.current.right = false; }}
-              onPointerCancel={() => { inputRef.current.right = false; }}
-              className="w-13 h-12 rounded-2xl bg-white/15 active:bg-white/25 border border-white/20 flex items-center justify-center cursor-pointer touch-none select-none"
-            >
-              <Icon name="arrow_forward" size={22} />
-            </button>
-          </div>
+          <SlideDirectionPad
+            dir="ltr"
+            containerClassName="flex items-center gap-2"
+            onDirectionChange={(dir) => {
+              touchDirRef.current = dir;
+              syncHorizontalInput();
+            }}
+            leftAriaLabel={isAr ? 'يسار' : 'Move Left'}
+            rightAriaLabel={isAr ? 'يمين' : 'Move Right'}
+            leftButtonClassName="w-13 h-12 rounded-2xl bg-white/15 active:bg-white/25 border border-white/20 flex items-center justify-center cursor-pointer transition-transform"
+            rightButtonClassName="w-13 h-12 rounded-2xl bg-white/15 active:bg-white/25 border border-white/20 flex items-center justify-center cursor-pointer transition-transform"
+            leftContent={<Icon name="arrow_back" size={22} />}
+            rightContent={<Icon name="arrow_forward" size={22} />}
+          />
           {levelIdx === 0 && !isOpenWorld && (
             <p className={isPhoneLandscape ? 'hidden' : 'hidden md:block text-xs text-white/60'} dir={isAr ? 'rtl' : 'ltr'}>
               {isAr ? '← / → للحركة · Space قفز مزدوج · Shift اندفاع وتحطيم الصناديق' : '← / → Move · Space Double Jump · Shift Whirl-Dash & Smash'}

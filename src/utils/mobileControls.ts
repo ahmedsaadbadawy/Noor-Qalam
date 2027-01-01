@@ -1,8 +1,8 @@
-export const DESERT_FACT_COOLDOWN_MS = 60_000;
+export const DESERT_FACT_COOLDOWN_MS = 180_000;
 export const DESERT_TIMER_STEP_SECONDS = 5;
 
 /**
- * Returns true if enough time (at least 60s) has elapsed since the previous fact popup.
+ * Returns true if enough time (at least 180s / 3 min) has elapsed since the previous fact popup.
  */
 export function canShowDesertFact(lastShownAtMs: number, nowMs: number): boolean {
   if (lastShownAtMs <= 0) return true;
@@ -65,3 +65,80 @@ export function computeJoystickState(
     down: ny > deadzone,
   };
 }
+
+export type SlideDirection = 'left' | 'right' | null;
+
+export interface RectLike {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/**
+ * Checks whether a client-space pointer point lies inside a bounding rect.
+ */
+export function pointInRect(x: number, y: number, rect: RectLike): boolean {
+  return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+}
+
+/**
+ * Resolves which horizontal control button ('left' | 'right') is currently under the pointer.
+ * Returns null as soon as the pointer moves outside both button rects.
+ */
+export function resolveSlideDirection(
+  x: number,
+  y: number,
+  leftRect: RectLike | null,
+  rightRect: RectLike | null
+): SlideDirection {
+  if (leftRect && pointInRect(x, y, leftRect)) return 'left';
+  if (rightRect && pointInRect(x, y, rightRect)) return 'right';
+  return null;
+}
+
+/**
+ * Resolves any named directional control under the pointer, returning null when outside all controls.
+ */
+export function resolveNamedControl<T extends string>(
+  x: number,
+  y: number,
+  targets: Array<{ id: T; rect: RectLike | null }>
+): T | null {
+  for (const target of targets) {
+    if (target.rect && pointInRect(x, y, target.rect)) {
+      return target.id;
+    }
+  }
+  return null;
+}
+
+/**
+ * Merges keyboard flags, slide-pad touch direction, and optional joystick flags without letting one source erase another.
+ */
+export function mergeHorizontalInput(
+  keyLeft: boolean,
+  keyRight: boolean,
+  touchDir: SlideDirection,
+  joyLeft = false,
+  joyRight = false
+): { left: boolean; right: boolean; axis: -1 | 0 | 1 } {
+  const left = Boolean(keyLeft || touchDir === 'left' || joyLeft);
+  const right = Boolean(keyRight || touchDir === 'right' || joyRight);
+  const axis: -1 | 0 | 1 = left === right ? 0 : right ? 1 : -1;
+  return { left, right, axis };
+}
+
+/**
+ * Determines whether upward joystick deflection should trigger a jump.
+ * Disabled whenever a dedicated Jump button exists in the game's controls.
+ */
+export function shouldTriggerJoystickJump(
+  normalizedY: number,
+  hasDedicatedJumpButton: boolean,
+  threshold = 0.7
+): boolean {
+  if (hasDedicatedJumpButton) return false;
+  return normalizedY < -threshold;
+}
+

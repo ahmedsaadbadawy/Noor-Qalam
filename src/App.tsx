@@ -106,6 +106,44 @@ const AppRouter: React.FC = () => {
   const isFirstLoadRef = useRef(true);
   const loadSeqRef = useRef(0);
 
+  // Prevent browser long-press Copy/Paste callouts & text selection on game controls
+  useEffect(() => {
+    const CONTROL_SELECTOR =
+      '.action-game-shell button, .action-game-dock-float, .touch-none, .cm-board-shell, [role="application"], canvas';
+    const EDITABLE_SELECTOR = 'input, textarea, select, [contenteditable="true"]';
+
+    const shouldBlock = (target: EventTarget | null): boolean => {
+      if (!(target instanceof Element)) return false;
+      if (target.closest(EDITABLE_SELECTOR)) return false;
+      return Boolean(target.closest(CONTROL_SELECTOR));
+    };
+
+    const onContextMenu = (e: MouseEvent) => {
+      if (shouldBlock(e.target)) {
+        e.preventDefault();
+      }
+    };
+    const onSelectStart = (e: Event) => {
+      if (shouldBlock(e.target)) {
+        e.preventDefault();
+      }
+    };
+    const onDragStart = (e: DragEvent) => {
+      if (shouldBlock(e.target)) {
+        e.preventDefault();
+      }
+    };
+
+    document.addEventListener('contextmenu', onContextMenu, { capture: true });
+    document.addEventListener('selectstart', onSelectStart, { capture: true });
+    document.addEventListener('dragstart', onDragStart, { capture: true });
+    return () => {
+      document.removeEventListener('contextmenu', onContextMenu, { capture: true });
+      document.removeEventListener('selectstart', onSelectStart, { capture: true });
+      document.removeEventListener('dragstart', onDragStart, { capture: true });
+    };
+  }, []);
+
   useEffect(() => {
     const seq = ++loadSeqRef.current;
     const isInitial = isFirstLoadRef.current;

@@ -6,6 +6,8 @@ import { Icon } from '../components/Icon';
 import { playSound } from '../utils/sound';
 import { useIslamicFactPopup } from '../components/IslamicFactPopup';
 import { MobileMenuDropdown } from '../components/MobileMenuDropdown';
+import { SlideDirectionPad } from '../components/SlideDirectionPad';
+import { mergeHorizontalInput, SlideDirection } from '../utils/mobileControls';
 
 const CW = 960;
 const CH = 540;
@@ -747,6 +749,13 @@ export const LanternQuest: React.FC = () => {
   const bannerTimerRef = useRef<number>(0);
 
   const inputRef = useRef({ left: false, right: false, jumpQueued: false, dashQueued: false });
+  const keyDirRef = useRef({ left: false, right: false });
+  const touchDirRef = useRef<SlideDirection>(null);
+  const syncHorizontalInput = useCallback(() => {
+    const merged = mergeHorizontalInput(keyDirRef.current.left, keyDirRef.current.right, touchDirRef.current);
+    inputRef.current.left = merged.left;
+    inputRef.current.right = merged.right;
+  }, []);
   const levelRef = useRef<LevelDef>(LANTERN_LEVELS[0]);
   const modeRef = useRef(mode);
   modeRef.current = mode;
@@ -921,8 +930,8 @@ export const LanternQuest: React.FC = () => {
         e.preventDefault();
       }
       const k = e.key.toLowerCase();
-      if (k === 'arrowleft' || k === 'a') inputRef.current.left = true;
-      if (k === 'arrowright' || k === 'd') inputRef.current.right = true;
+      if (k === 'arrowleft' || k === 'a') { keyDirRef.current.left = true; syncHorizontalInput(); }
+      if (k === 'arrowright' || k === 'd') { keyDirRef.current.right = true; syncHorizontalInput(); }
       if (k === 'arrowup' || k === 'w' || k === ' ') inputRef.current.jumpQueued = true;
       if (k === 'shift' || k === 'k' || k === 'x') inputRef.current.dashQueued = true;
       if (k === 'r') {
@@ -932,16 +941,23 @@ export const LanternQuest: React.FC = () => {
     };
     const up = (e: KeyboardEvent) => {
       const k = e.key.toLowerCase();
-      if (k === 'arrowleft' || k === 'a') inputRef.current.left = false;
-      if (k === 'arrowright' || k === 'd') inputRef.current.right = false;
+      if (k === 'arrowleft' || k === 'a') { keyDirRef.current.left = false; syncHorizontalInput(); }
+      if (k === 'arrowright' || k === 'd') { keyDirRef.current.right = false; syncHorizontalInput(); }
+    };
+    const onBlur = () => {
+      keyDirRef.current.left = false;
+      keyDirRef.current.right = false;
+      syncHorizontalInput();
     };
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
+    window.addEventListener('blur', onBlur);
     return () => {
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', onBlur);
     };
-  }, [levelIdx, resetLevel, startOpenWorld]);
+  }, [levelIdx, resetLevel, startOpenWorld, syncHorizontalInput]);
 
   // Main 60 FPS canvas loop
   useEffect(() => {
@@ -1946,28 +1962,20 @@ export const LanternQuest: React.FC = () => {
           className={`${isPhoneLandscape ? 'action-game-dock-float' : 'w-full pt-1 shrink-0'} flex items-center justify-between gap-2`}
           dir="ltr"
         >
-          <div className="flex items-center gap-2">
-            <button
-              onPointerDown={() => { inputRef.current.left = true; }}
-              onPointerUp={() => { inputRef.current.left = false; }}
-              onPointerLeave={() => { inputRef.current.left = false; }}
-              onPointerCancel={() => { inputRef.current.left = false; }}
-              className="w-13 h-12 sm:w-14 rounded-2xl bg-white/15 hover:bg-white/25 active:bg-[#fcca66] active:text-[#1c1404] border border-white/20 flex items-center justify-center cursor-pointer select-none touch-none"
-              aria-label="Move Left"
-            >
-              <Icon name="arrow_back" size={22} />
-            </button>
-            <button
-              onPointerDown={() => { inputRef.current.right = true; }}
-              onPointerUp={() => { inputRef.current.right = false; }}
-              onPointerLeave={() => { inputRef.current.right = false; }}
-              onPointerCancel={() => { inputRef.current.right = false; }}
-              className="w-13 h-12 sm:w-14 rounded-2xl bg-white/15 hover:bg-white/25 active:bg-[#fcca66] active:text-[#1c1404] border border-white/20 flex items-center justify-center cursor-pointer select-none touch-none"
-              aria-label="Move Right"
-            >
-              <Icon name="arrow_forward" size={22} />
-            </button>
-          </div>
+          <SlideDirectionPad
+            dir="ltr"
+            containerClassName="flex items-center gap-2"
+            onDirectionChange={(dir) => {
+              touchDirRef.current = dir;
+              syncHorizontalInput();
+            }}
+            leftAriaLabel={isAr ? 'تحرك لليسار' : 'Move Left'}
+            rightAriaLabel={isAr ? 'تحرك لليمين' : 'Move Right'}
+            leftButtonClassName="w-13 h-12 sm:w-14 rounded-2xl bg-white/15 hover:bg-white/25 active:bg-[#fcca66] active:text-[#1c1404] border border-white/20 flex items-center justify-center cursor-pointer transition-transform"
+            rightButtonClassName="w-13 h-12 sm:w-14 rounded-2xl bg-white/15 hover:bg-white/25 active:bg-[#fcca66] active:text-[#1c1404] border border-white/20 flex items-center justify-center cursor-pointer transition-transform"
+            leftContent={<Icon name="arrow_back" size={22} />}
+            rightContent={<Icon name="arrow_forward" size={22} />}
+          />
 
           {levelIdx === 0 && !isOpenWorld && (
             <p className={isPhoneLandscape ? 'hidden' : 'hidden md:block text-xs text-white/65'} dir={isAr ? 'rtl' : 'ltr'}>

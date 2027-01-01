@@ -1509,7 +1509,7 @@ export const OrbitalTether: React.FC = () => {
               <VirtualJoystick
                 onChange={onMoveJoy}
                 accent="teal"
-                size={isPhoneLandscape ? 82 : isCompactLandscape ? 92 : 108}
+                size={isPhoneLandscape ? 96 : isCompactLandscape ? 108 : 126}
                 ariaLabel={isAr ? 'حركة المركبة' : 'Move Ship'}
               />
               <div className="flex items-center gap-2">
@@ -1546,7 +1546,7 @@ export const OrbitalTether: React.FC = () => {
               <VirtualJoystick
                 onChange={onAimJoy}
                 accent="amber"
-                size={isPhoneLandscape ? 82 : isCompactLandscape ? 92 : 108}
+                size={isPhoneLandscape ? 96 : isCompactLandscape ? 108 : 126}
                 ariaLabel={isAr ? 'تصويب الخطاف' : 'Aim Hook'}
               />
             </div>

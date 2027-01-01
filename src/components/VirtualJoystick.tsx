@@ -6,6 +6,8 @@ interface VirtualJoystickProps {
   accent?: 'amber' | 'teal';
   size?: number;
   ariaLabel?: string;
+  /** When true, upward deflection keeps raw dy/ny axes intact but suppresses the digital `up` jump trigger. */
+  hasDedicatedJumpButton?: boolean;
 }
 
 const NEUTRAL: JoystickOutput = {
@@ -22,8 +24,9 @@ const NEUTRAL: JoystickOutput = {
 export const VirtualJoystick: React.FC<VirtualJoystickProps> = ({
   onChange,
   accent = 'teal',
-  size = 104,
+  size = 124,
   ariaLabel = 'Joystick',
+  hasDedicatedJumpButton = false,
 }) => {
   const baseRef = useRef<HTMLDivElement | null>(null);
   const knobRef = useRef<HTMLDivElement | null>(null);
@@ -49,11 +52,12 @@ export const VirtualJoystick: React.FC<VirtualJoystickProps> = ({
         center = { cx: rect.left + rect.width / 2, cy: rect.top + rect.height / 2 };
         centerRef.current = center;
       }
-      const next = computeJoystickState(clientX - center.cx, clientY - center.cy, maxRadius, 0.26);
+      const computed = computeJoystickState(clientX - center.cx, clientY - center.cy, maxRadius, 0.26);
+      const next = hasDedicatedJumpButton ? { ...computed, up: false } : computed;
       applyKnobTransform(next.dx, next.dy);
       onChange(next);
     },
-    [applyKnobTransform, maxRadius, onChange]
+    [applyKnobTransform, hasDedicatedJumpButton, maxRadius, onChange]
   );
 
   const reset = useCallback(() => {
@@ -115,7 +119,9 @@ export const VirtualJoystick: React.FC<VirtualJoystickProps> = ({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
-      style={{ width: size, height: size }}
+      onContextMenu={(e) => e.preventDefault()}
+      draggable={false}
+      style={{ width: size, height: size, WebkitTouchCallout: 'none', WebkitUserSelect: 'none' }}
       className={`pointer-events-auto relative rounded-full border-2 shadow-inner flex items-center justify-center touch-none select-none cursor-grab active:cursor-grabbing shrink-0 ${ringClass}`}
     >
       {/* Crosshair tick hints */}
