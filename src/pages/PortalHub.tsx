@@ -695,8 +695,8 @@ export const PortalHub: React.FC = () => {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-light-outline-variant/60 bg-light-surface-container-low py-6 mt-10">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-light-on-surface-variant">
+      <footer className="border-t border-light-outline-variant/60 bg-light-surface-container-low mt-10">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-light-on-surface-variant">
           <div className="flex items-center gap-2 font-display text-base text-light-primary font-bold">
             <Icon name="auto_awesome" size={18} className="text-accent" />
             {isAr ? 'نور وقلم' : 'Noor & Qalam'}
@@ -716,6 +716,62 @@ export const PortalHub: React.FC = () => {
             <Icon name="settings" size={14} />
             {isAr ? 'إدارة البيانات والنسخ الاحتياطي' : 'Data & Backup'}
           </button>
+        </div>
+
+        {/* Creator credit */}
+        <div className="relative overflow-hidden border-t border-accent/40 bg-light-primary text-white">
+          <div
+            className="pointer-events-none absolute inset-0 opacity-[0.07]"
+            style={{
+              backgroundImage: 'radial-gradient(circle at 1px 1px, #fff 1px, transparent 0)',
+              backgroundSize: '22px 22px',
+            }}
+            aria-hidden="true"
+          />
+          <div className="relative max-w-7xl mx-auto px-5 sm:px-8 py-5 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-3 text-center md:text-start">
+              <span className="hidden sm:inline-flex w-10 h-10 rounded-xl items-center justify-center border border-accent/50 bg-white/5 shrink-0" aria-hidden="true">
+                <Icon name="auto_awesome" size={18} className="text-accent" />
+              </span>
+              <p className="text-sm text-white/85 leading-relaxed">
+                {isAr ? 'صُمّم وطُوّر بواسطة' : 'Designed & developed by'}{' '}
+                <span className="block sm:inline font-display text-lg font-bold text-white" dir="ltr">
+                  Ahmed Saad Badawy
+                </span>
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-2" dir="ltr">
+              <a
+                href="https://github.com/ahmedsaadbadawy"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Ahmed Saad Badawy on GitHub"
+                className="inline-flex items-center gap-2 min-h-10 px-3.5 py-2 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 hover:border-accent/70 text-white text-xs font-semibold transition-colors"
+              >
+                <Icon name="github" size={15} className="text-accent" />
+                GitHub
+              </a>
+              <a
+                href="https://www.linkedin.com/in/ahmed-saad-badawy"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Ahmed Saad Badawy on LinkedIn"
+                className="inline-flex items-center gap-2 min-h-10 px-3.5 py-2 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 hover:border-accent/70 text-white text-xs font-semibold transition-colors"
+              >
+                <Icon name="linkedin" size={15} className="text-accent" />
+                LinkedIn
+              </a>
+              <a
+                href="tel:+201005330397"
+                aria-label="Call Ahmed Saad Badawy"
+                className="inline-flex items-center gap-2 min-h-10 px-3.5 py-2 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 hover:border-accent/70 text-white text-xs font-semibold transition-colors tabular-nums"
+              >
+                <Icon name="phone" size={15} className="text-accent" />
+                +201005330397
+              </a>
+            </div>
+          </div>
         </div>
       </footer>
 

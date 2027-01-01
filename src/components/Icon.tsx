@@ -91,6 +91,9 @@ import {
   Handshake,
   Users,
   HandHeart,
+  Github,
+  Linkedin,
+  Phone,
 } from 'lucide-react';
 
 export type IconName =
@@ -193,7 +196,10 @@ export type IconName =
   | 'favorite'
   | 'handshake'
   | 'person_search'
-  | 'volunteer_activism';
+  | 'volunteer_activism'
+  | 'github'
+  | 'linkedin'
+  | 'phone';
 
 interface IconProps {
   name: IconName | string;
@@ -305,6 +311,9 @@ const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: 
   handshake: Handshake,
   person_search: Users,
   volunteer_activism: HandHeart,
+  github: Github,
+  linkedin: Linkedin,
+  phone: Phone,
 };
 
 export const Icon: React.FC<IconProps> = ({
